@@ -1,10 +1,13 @@
 import js from '@eslint/js';
+import react from 'eslint-plugin-react';
 import globals from 'globals';
 
 export default [
   { ignores: ['node_modules/**', 'dist/**', 'src/data/**'] },
   js.configs.recommended,
   {
+    files: ['**/*.js', '**/*.mjs', '**/*.jsx'],
+    plugins: { react },
     languageOptions: {
       ecmaVersion: 2023,
       sourceType: 'module',
@@ -13,6 +16,10 @@ export default [
     },
     rules: {
       'no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^(React|_)' }],
+      // Components used only inside JSX count as used; a component that is not imported is an error.
+      'react/jsx-uses-vars': 'error',
+      'react/jsx-no-undef': 'error',
+      'react/jsx-key': 'error',
       eqeqeq: ['error', 'always'],
       'no-console': 'off',
     },
