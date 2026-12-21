@@ -105,10 +105,12 @@ export function searchGoods(query, limit = 20) {
  * Returns tonnes CO2e per tonne, before the yearly mark-up.
  */
 export function defaultValue(country, cn, role = 'good') {
-  const digits = cnDigits(cn);
-  const found = findGood(digits);
+  const typed = cnDigits(cn);
+  const found = findGood(typed);
   if (!found.ok) return found;
   const good = found.value;
+  // A code typed with 8 digits can name a good the tables list with 10: look up the full code.
+  const digits = good.key.length > typed.length && good.key.startsWith(typed) ? good.key : typed;
 
   const pick = (table, source) => {
     if (!table) return null;
@@ -118,9 +120,15 @@ export function defaultValue(country, cn, role = 'good') {
     return { direct, indirect, total: total ?? direct, routeMarker: routeMarker || '', source, matchedCn: formatCn(key) };
   };
 
+  // Known country: its own row, else the row for "other countries and territories".
+  // Annex IV (the highest value) is only for a precursor whose country of production is not known,
+  // as in Guidance No. 3 and in the Commission's operator template (sheet J_Precursors).
   let value = null;
-  if (isKnownCountry(country)) value = pick(COUNTRY_DEFAULTS[country], 'country');
-  if (!value && role === 'good') value = pick(COUNTRY_DEFAULTS[OTHER_COUNTRIES], 'other_countries');
+  if (isKnownCountry(country)) {
+    value = pick(COUNTRY_DEFAULTS[country], 'country') || pick(COUNTRY_DEFAULTS[OTHER_COUNTRIES], 'other_countries');
+  } else if (role === 'good') {
+    value = pick(COUNTRY_DEFAULTS[OTHER_COUNTRIES], 'other_countries');
+  }
   if (!value) {
     const key = longestPrefixKey(Object.keys(FALLBACK_DEFAULTS), digits);
     if (key) {
@@ -178,7 +186,16 @@ export function benchmark(cn, column, options = {}) {
     candidates = BENCHMARK_KEYS.filter((k) => k.startsWith(digits));
   }
   if (candidates.length === 0) {
-    return fail('no_benchmark', `The EU benchmark table has no entry for CN ${formatCn(digits)}.`, { field: 'cn' });
+    // Often the first six digits are right and the last two are a national code (for example an
+    // Indian export code). Offer the EU codes that share the first six digits.
+    const near = digits.length >= 6 ? BENCHMARK_KEYS.filter((k) => k.startsWith(digits.slice(0, 6))) : [];
+    return fail(
+      'no_benchmark',
+      near.length
+        ? `CN ${formatCn(digits)} is not an EU code. The first six digits match these EU codes; pick the one for your good.`
+        : `The EU benchmark table has no entry for CN ${formatCn(digits)}.`,
+      { field: 'cn', options: near.slice(0, 20).map((k) => ({ cn: formatCn(k), description: Object.hasOwn(GOODS, k) ? GOODS[k][1] : (BENCHMARKS[k].d || '') })) }
+    );
   }
 
   const picks = [];

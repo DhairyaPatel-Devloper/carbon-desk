@@ -36,10 +36,10 @@ export function engineInput(settings, request, tasks) {
     missing,
     input: {
       cn: request.product.cn,
-      country: settings.country,
+      country: request.country || settings.country,
       year: request.year,
       quantityT: request.quantityT,
-      priceEur: settings.priceEur ?? undefined,
+      priceEur: (request.priceEur !== undefined ? request.priceEur : settings.priceEur) ?? undefined,
       process: { fuels: fuel?.data?.fuels || [], outputT: production?.data?.outputT, verified: fuel?.data?.verified === true && production?.data !== undefined },
       inputs,
     },
@@ -49,10 +49,10 @@ export function engineInput(settings, request, tasks) {
 export function computeResult(settings, request, tasks) {
   const base = defaultRoute({
     cn: request.product.cn,
-    country: settings.country,
+    country: request.country || settings.country,
     year: request.year,
     quantityT: request.quantityT,
-    priceEur: settings.priceEur ?? undefined,
+    priceEur: (request.priceEur !== undefined ? request.priceEur : settings.priceEur) ?? undefined,
   });
   if (!base.ok) return { ready: false, error: base.error };
   const out = { ready: false, default: base.value, warnings: base.warnings, missing: [] };
@@ -85,6 +85,8 @@ export function computeResult(settings, request, tasks) {
     default: what.value.base.default,
     declarable: what.value.base.declarable,
     potential: what.value.base.potential,
+    // true only when the factory's own data is verified: then "declarable" is what the buyer can declare today
+    countsToday: what.value.base.countsToday,
     savingNow: what.value.base.savingNow,
     savingPotential: what.value.base.savingPotential,
     actions: what.value.actions,

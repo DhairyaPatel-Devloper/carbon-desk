@@ -48,8 +48,8 @@ const Panel = () => {
       {result.default ? (
         <Row>
           <Stat label="With no data (EU default)" value={eur(result.default.costEur)} hint={`${eur(result.default.costPerTonneEur, 2)} per tonne`} />
-          {ready ? <Stat label={result.declarable.verified ? 'Declarable today (verified)' : 'With your data today'} value={eur(result.declarable.costEur)} hint={`${eur(result.declarable.costPerTonneEur, 2)} per tonne`} /> : null}
-          {ready ? <Stat label="Saved for the buyer" value={eur(result.savingNow.totalEur)} /> : null}
+          {ready ? <Stat label={result.countsToday ? 'Declarable today (verified)' : 'With your data (estimate)'} value={eur(result.declarable.costEur)} hint={`${eur(result.declarable.costPerTonneEur, 2)} per tonne`} /> : null}
+          {ready ? <Stat label={result.countsToday ? 'Saved for the buyer' : 'Below the EU default'} value={eur(result.savingNow.totalEur)} hint={result.countsToday ? null : 'counts once your own data is verified'} /> : null}
         </Row>
       ) : null}
       {!ready && result.missing && result.missing.length ? (

@@ -92,7 +92,8 @@ export async function getRequest(ctx, id) {
 
 function pickTypes(types) {
   const standard = types.filter((x) => !x.subtask && x.level === 0);
-  const parent = standard.find((x) => x.name.toLowerCase() === 'task') || standard[0] || types.find((x) => !x.subtask);
+  // Match the English name Jira keeps for a work type, so a site in another language still gets "Task".
+  const parent = standard.find((x) => (x.untranslatedName || x.name).toLowerCase() === 'task') || standard[0] || types.find((x) => !x.subtask);
   const child = types.find((x) => x.subtask) || null;
   return { parent, child };
 }
@@ -105,8 +106,9 @@ function taskSpecs(request) {
       kind: 'fuel',
       title: `Fuel burned in ${request.year} (${product.name})`,
       body: doc(
-        p(`List every fuel burned in the factory in ${request.year}: furnace oil, gas, diesel, coal, coke and so on. Take the quantities from the purchase bills.`),
-        p('Enter them in Carbon Desk: Apps > Carbon Desk > open this request > Fuel.'),
+        p(`List the fuel burned in furnaces, ovens and boilers to make this product in ${request.year}: furnace oil, gas, coal, coke and so on. Take the quantities from the purchase bills.`),
+        p('Leave out diesel for generators and vehicles. If the same fuel also makes other products, enter the total here and, under Production, the tonnes of all those products together.'),
+        p('Enter it in Carbon Desk: Apps > Carbon Desk > open this request > Fuel.'),
         note('Electricity is not counted for iron, steel and aluminium goods under the EU rule, so it is not asked for.')
       ),
     },
@@ -114,7 +116,7 @@ function taskSpecs(request) {
       kind: 'production',
       title: `Tonnes produced in ${request.year}: ${product.name}`,
       body: doc(
-        p(`Enter the tonnes of ${product.name} made in ${request.year}. It must cover the same period as the fuel figures.`),
+        p(`Enter the tonnes of ${product.name} made in ${request.year}. If the fuel entered also made other products, enter the tonnes of all of them together. It must cover the same period as the fuel figures.`),
         p('Enter it in Carbon Desk: Apps > Carbon Desk > open this request > Production.')
       ),
     },
@@ -129,7 +131,7 @@ function taskSpecs(request) {
       inputName: input.name,
       title: `Supplier data: ${input.name} from ${input.supplierName}`,
       body: doc(
-        p(`Ask ${input.supplierName} for the emissions of the ${input.name} they supply (CN ${input.cn}), in tonnes of CO2 per tonne, and for the verification report if they have one.`),
+        p(`Ask ${input.supplierName} for the embedded emissions of the ${input.name} they supply (CN ${input.cn}), in tonnes of CO2e per tonne, and for the verifier's report if they have one.`),
         p('Send them their private link: Apps > Carbon Desk > open this request > Supplier link. They can answer on a phone without a Jira account.'),
         note('The link is not written here on purpose, so that only the people you send it to can use it. Their answer and proof file will appear on this work item.')
       ),
@@ -139,23 +141,30 @@ function taskSpecs(request) {
 }
 
 async function issueFor(ctx, { settings, request, types, spec }) {
-  const type = types.child || types.parent;
-  const created = await ctx.jira.createIssue({
-    projectKey: settings.projectKey,
-    issueTypeId: type.id,
-    summary: types.child ? spec.title : `${request.issueKey}: ${spec.title}`,
-    description: spec.body,
-    parentKey: types.child ? request.issueKey : undefined,
-    dueDate: request.dueDate,
-    labels: [LABEL],
-  });
+  const make = (type, asChild) =>
+    ctx.jira.createIssue({
+      projectKey: settings.projectKey,
+      issueTypeId: type.id,
+      summary: asChild ? spec.title : `${request.issueKey}: ${spec.title}`,
+      description: spec.body,
+      parentKey: asChild ? request.issueKey : undefined,
+      dueDate: request.dueDate,
+      labels: [LABEL],
+    });
+  let created = await make(types.child || types.parent, Boolean(types.child));
+  // Some projects refuse their sub-task type (a required extra field, for example). The main work
+  // type worked a moment ago for the request itself, so use it rather than leave the task without a home.
+  if (!created.ok && types.child && created.error.status === 400) created = await make(types.parent, false);
+  if (created.ok) await ctx.store.set(`issuekey:${created.value.key}`, { requestId: request.id });
   return created;
 }
 
 async function freshLink(ctx, task, request) {
   if (task.tokenHash) await ctx.store.del(tokenKey(task.tokenHash));
   const token = newToken();
-  const expires = new Date(ctx.now().getTime() + LINK_DAYS * 86400000).toISOString();
+  // A link lives 21 days, and never dies before two weeks after the date the answer is due.
+  const dueEnd = new Date(`${request.dueDate}T23:59:59Z`).getTime() + 14 * 86400000;
+  const expires = new Date(Math.max(ctx.now().getTime() + LINK_DAYS * 86400000, Number.isNaN(dueEnd) ? 0 : dueEnd)).toISOString();
   task.tokenHash = hashToken(token);
   task.tokenExpires = expires;
   task.submissions = 0; // a new link is a fresh start
@@ -193,12 +202,19 @@ export async function createRequest(ctx, input) {
     id: newId('req'),
     ...value,
     product,
-    status: 'collecting',
+    // Country and price are fixed when the request is made, so a later change in Settings does not
+    // silently rewrite a number that was already sent to a buyer.
+    country: settings.country,
+    priceEur: settings.priceEur ?? null,
     taskIds: [],
     actionTasks: [],
+    issueKey: null,
+    issueId: null,
     createdAt: ctx.now().toISOString(),
     createdBy: ctx.user?.displayName || null,
   };
+  // Save first. If storage is not working, nothing is created in Jira and a retry makes no duplicate.
+  await ctx.store.set(requestKey(request.id), request);
 
   const parent = await ctx.jira.createIssue({
     projectKey: settings.projectKey,
@@ -217,7 +233,7 @@ export async function createRequest(ctx, input) {
       h('What happens next'),
       ul(
         product.actualSupported
-          ? ['Each person who holds a piece of the data gets a task under this work item.', 'Suppliers answer through a private link and attach their proof.', 'Carbon Desk calculates the number with the EU method and shows what it saves the buyer.']
+          ? ['Each person who holds a piece of the data gets a task under this work item.', 'Suppliers answer through a private link and attach their proof.', 'Carbon Desk calculates the number with the EU method and shows how far it is below the EU default value.']
           : ['For this kind of good the app shows the EU default value and its cost. Actual numbers are calculated for iron, steel and aluminium goods.']
       ),
       note('Managed by the Carbon Desk app. Open Apps > Carbon Desk to see the number and what is still missing.')
@@ -225,15 +241,27 @@ export async function createRequest(ctx, input) {
     dueDate: value.dueDate,
     labels: [LABEL],
   });
-  if (!parent.ok) return parent;
+  if (!parent.ok) {
+    await ctx.store.del(requestKey(request.id));
+    return parent;
+  }
   request.issueKey = parent.value.key;
   request.issueId = parent.value.id;
-  await ctx.store.set(requestKey(request.id), request);
-  await ctx.store.set(issueKey(request.issueId), { requestId: request.id, taskId: null });
+  try {
+    await ctx.store.set(requestKey(request.id), request);
+    await ctx.store.set(issueKey(request.issueId), { requestId: request.id, taskId: null });
+    await ctx.store.set(`issuekey:${request.issueKey}`, { requestId: request.id });
+  } catch (err) {
+    // The work item exists but could not be linked. Say so on the work item, so nobody waits on it.
+    await bestEffort([], 'Jira comment', ctx.jira.comment(request.issueKey, doc(p('Carbon Desk created this work item but could not save the request. It is safe to delete. Please start the request again.'))));
+    await ctx.store.del(requestKey(request.id)).catch(() => {});
+    throw err;
+  }
 
   // The tasks are independent of each other, so their Jira work items are created side by side.
   // That keeps a request with several suppliers well inside the time one call may take.
   const warnings = [];
+  if (value.dueDate < ctx.now().toISOString().slice(0, 10)) warnings.push('The due date is in the past. Check it with the buyer.');
   const built = await Promise.all(
     taskSpecs(request).map(async (spec) => {
       const task = {
@@ -336,9 +364,22 @@ export async function saveOwnData(ctx, requestId, taskId, input) {
       tCO2: r6(total.value.tCO2),
       verified: input?.verified === true,
     };
+    if (data.verified) {
+      // "Verified" is a statement by a named person about a named report, kept on the Jira task.
+      const named = v.all({
+        verifierName: v.text(input?.verifierName, { field: 'verifierName', label: 'Name of the accredited verifier', max: 120 }),
+        reportRef: v.text(input?.reportRef, { field: 'reportRef', label: 'Verification report (number or date)', max: 120 }),
+      });
+      if (!named.ok) return named;
+      data.verifierName = named.value.verifierName;
+      data.reportRef = named.value.reportRef;
+    }
     line = lines.length
       ? `Fuel entered: ${data.fuels.map((x) => `${x.quantity} ${x.unit} ${FUEL_BY_KEY[x.fuel].name.toLowerCase()}`).join(', ')}. That is ${data.tCO2} t CO2 with the official factors.`
       : 'No fuel is burned in this factory.';
+    line += data.verified
+      ? ` ${ctx.user?.displayName || 'A team member'} states that these figures were verified by ${data.verifierName} (report: ${data.reportRef}). Attach that report to this work item. Carbon Desk has not checked it.`
+      : ' Not verified: until an accredited verifier has checked these figures, the buyer pays on the EU default value.';
   } else {
     const output = v.number(input?.outputT, { field: 'outputT', label: 'Tonnes produced', min: 0, max: 1e7, moreThanMin: true });
     if (!output.ok) return output;
@@ -414,7 +455,7 @@ export async function submitSupplierAnswer(ctx, token, form, proofInput) {
   const tokenHash = hashToken(token);
   const stillThisLink = (task) => Boolean(task.tokenHash) && sameHash(task.tokenHash, tokenHash);
 
-  const answer = checkSupplierAnswer(form, { cn: input.cn, year: request.year, thisYear: ctx.now().getUTCFullYear() });
+  const answer = checkSupplierAnswer(form, { cn: input.cn, year: request.year, thisYear: ctx.now().getUTCFullYear(), country: input.country });
   if (!answer.ok) return answer;
   const proof = checkProof(proofInput);
   if (!proof.ok) return proof;
@@ -422,7 +463,9 @@ export async function submitSupplierAnswer(ctx, token, form, proofInput) {
   const claimsVerified = answer.value.answer === 'number' && answer.value.verified;
   // A report sent earlier only backs this answer if the answer is the same one.
   if (claimsVerified && !proof.value && !(sameAnswer(seen.data, answer.value) && currentProofs(seen).length)) return proofNeeded();
-  if (proof.value && !seen.issueKey) {
+  // If the task's own Jira work item is missing, the file goes on the request's work item instead.
+  const fileHome = seen.issueKey || request.issueKey;
+  if (proof.value && !fileHome) {
     return fail('file_not_stored', 'Your file could not be stored. Please ask the company that sent the link.', { field: 'proof' });
   }
 
@@ -439,9 +482,9 @@ export async function submitSupplierAnswer(ctx, token, form, proofInput) {
   const warnings = [...answer.warnings];
   let uploaded = null;
   if (proof.value) {
-    const attached = await bestEffort(warnings, 'File', ctx.jira.attach(seen.issueKey, proof.value));
+    const attached = await bestEffort(warnings, 'File', ctx.jira.attach(fileHome, proof.value));
     if (!attached?.ok) return fail('file_not_stored', 'Your file could not be stored. Please try again in a minute.', { field: 'proof' });
-    uploaded = { filename: attached.value.filename, size: proof.value.size, attachmentId: attached.value.id, at: ctx.now().toISOString() };
+    uploaded = { filename: attached.value.filename, size: proof.value.size, attachmentId: attached.value.id, at: ctx.now().toISOString(), on: fileHome };
   }
 
   // Write onto the task as it is now: if it was accepted or its link replaced meanwhile, stop.
@@ -479,6 +522,8 @@ export async function submitSupplierAnswer(ctx, token, form, proofInput) {
               ['Note (as typed by the supplier)', oneLine(d.note)],
             ]),
             d.country !== input.country ? note(`The supplier says the plant is in ${d.country}, but this supplier is registered in ${input.country}. Check which is right.`, 'warning') : null,
+            d.lowForRoute ? note(d.lowForRoute, 'warning') : null,
+            d.period !== request.year ? note(`The figure covers ${d.period}, but the request is for ${request.year}. Check that the metal was made in ${d.period}.`, 'warning') : null,
             note('Check the figure and the proof, then accept or return it in Carbon Desk. Until it is accepted with a verification report, the EU default value still applies.', 'warning')
           )
         : doc(
@@ -543,7 +588,7 @@ export async function reviewSupplierAnswer(ctx, requestId, taskId, input) {
     const files = currentProofs(task).map((x) => x.filename).join(', ');
     line =
       kind === 'verified'
-        ? `Accepted by ${who} as a verified figure: ${what}. Proof checked: ${files}. It now replaces the EU default value for this input.`
+        ? `Accepted by ${who} as verified, on the attached report (${files}): ${what}. Carbon Desk now uses it in place of the EU default value for this input.`
         : kind === 'estimate'
           ? `Accepted by ${who} as an estimate: ${what}. The EU default value still applies until a verification report is attached.`
           : `Closed by ${who}: no figure from this supplier, so the EU default value applies.`;
@@ -559,6 +604,55 @@ export async function reviewSupplierAnswer(ctx, requestId, taskId, input) {
   }
   const fresh = await getRequest(ctx, request.id);
   return fresh.ok ? ok(fresh.value, warnings) : fresh;
+}
+
+// An accepted estimate (or "no figure") can be opened again, so the supplier can send the verifier's report later.
+export async function reopenSupplierTask(ctx, requestId, taskId) {
+  const found = await loadTask(ctx.store, requestId, taskId);
+  if (!found || found.task.kind !== 'supplier') return fail('unknown_task', 'This task no longer exists.', {});
+  const who = ctx.user?.displayName || 'a team member';
+  const updated = await updateTask(ctx, found.request.id, taskId, (task) => {
+    if (task.status !== 'accepted') return fail('not_accepted', 'This task is already open.', {});
+    if (inputKind(task) === 'verified') return fail('already_verified', 'This figure is already accepted as verified. Return it only by starting a new request.', {});
+    task.status = 'open';
+    task.reopenedAt = ctx.now().toISOString();
+    task.reopenedBy = who;
+    return null;
+  });
+  if (!updated.ok) return updated;
+  const warnings = [];
+  if (updated.value.issueKey) {
+    await Promise.all([
+      bestEffort(warnings, 'Jira comment', ctx.jira.comment(updated.value.issueKey, doc(p(`Opened again by ${who}, so the supplier can send a verified figure with the verifier's report. Make a new private link in Carbon Desk.`)))),
+      bestEffort(warnings, 'Jira status', ctx.jira.moveTo(updated.value.issueKey, 'new')),
+    ]);
+  }
+  const fresh = await getRequest(ctx, found.request.id);
+  return fresh.ok ? ok(fresh.value, warnings) : fresh;
+}
+
+// Creates the Jira work item of a task that has none (Jira refused it when the request was made).
+export async function retryTaskIssue(ctx, requestId, taskId) {
+  const settings = await getSettings(ctx.store);
+  const found = await loadTask(ctx.store, requestId, taskId);
+  if (!settings || !found) return fail('unknown_task', 'This task no longer exists.', {});
+  if (found.task.issueKey) return getRequest(ctx, found.request.id);
+  const spec = taskSpecs(found.request).find((x) => x.kind === found.task.kind && (x.inputId || null) === found.task.inputId);
+  if (!spec) return fail('unknown_task', 'This task no longer exists.', {});
+  const typeList = await ctx.jira.issueTypes(settings.projectId);
+  if (!typeList.ok) return typeList;
+  const created = await issueFor(ctx, { settings, request: found.request, types: pickTypes(typeList.value), spec });
+  if (!created.ok) {
+    return fail(created.error.code, `${created.error.message} If the work type in this project needs extra fields, choose another project in Settings or make those fields optional.`, {});
+  }
+  const updated = await updateTask(ctx, found.request.id, taskId, (task) => {
+    task.issueKey = created.value.key;
+    task.issueId = created.value.id;
+    return null;
+  });
+  if (!updated.ok) return updated;
+  await ctx.store.set(issueKey(created.value.id), { requestId: found.request.id, taskId });
+  return getRequest(ctx, found.request.id);
 }
 
 // ---- actions and housekeeping ----------------------------------------------------------------
@@ -622,6 +716,7 @@ export async function removeRequest(ctx, id) {
     await ctx.store.del(row.key);
   }
   for (const row of await ctx.store.list(`reminded:${id}:`)) await ctx.store.del(row.key);
+  for (const row of await ctx.store.list('issuekey:')) if (row.value?.requestId === id) await ctx.store.del(row.key);
   if (request.issueId) await ctx.store.del(issueKey(request.issueId));
   await ctx.store.del(requestKey(id));
   return ok({ id });

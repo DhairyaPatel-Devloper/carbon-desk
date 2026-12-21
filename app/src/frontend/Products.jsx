@@ -21,6 +21,7 @@ export const Products = ({ boot, reload }) => {
   const [lookup, setLookup] = useState(null);
   const [query, setQuery] = useState('');
   const [found, setFound] = useState(null);
+  const [confirmId, setConfirmId] = useState(null);
   const canEdit = boot.access.edit;
   const suppliers = boot.suppliers.map((s) => ({ label: `${s.name} (${s.country})`, value: s.id }));
 
@@ -70,11 +71,32 @@ export const Products = ({ boot, reload }) => {
       <Stack space="space.200">
         <Heading size="small">{form.id ? 'Edit product' : 'Add a product'}</Heading>
         <Problem error={error} />
+        {error && Array.isArray(error.options) && error.options.length ? (
+          <Card>
+            <Stack space="space.100">
+              <Text weight="medium">{error.line === undefined ? 'Pick the code for your product' : `Pick the code for material ${error.line + 1}`}</Text>
+              {error.options.slice(0, 12).map((o) => (
+                <Row key={o.cn}>
+                  <Button
+                    spacing="compact"
+                    onClick={() => {
+                      setLookup(null);
+                      setError(null);
+                      if (error.line === undefined) set('cn')(o.cn);
+                      else setInput(error.line, 'cn')(o.cn);
+                    }}
+                  >{`Use ${o.cn}`}</Button>
+                  <Text>{o.description || o.routeLabel || ''}</Text>
+                </Row>
+              ))}
+            </Stack>
+          </Card>
+        ) : null}
         <Row>
           <Field id="prdName" label="Product name" error={error?.field === 'name' ? error.message : null}>
             <Textfield id="prdName" value={form.name} onChange={(e) => set('name')(e.target.value)} placeholder="For example Hex bolts M12" />
           </Field>
-          <Field id="prdCn" label="CN code (customs code, 8 digits)" help="The code on your export invoice. Example: 7318 15 88">
+          <Field id="prdCn" label="EU CN code (8 digits)" help="The first 6 digits are the same as on your export invoice; the last 2 can differ in the EU. Ask your buyer, or search below. Example: 7318 15 88">
             <Textfield id="prdCn" value={form.cn} onChange={(e) => { setLookup(null); set('cn')(e.target.value); }} placeholder="7318 15 88" />
           </Field>
           <Stack space="space.050">
@@ -87,6 +109,7 @@ export const Products = ({ boot, reload }) => {
             <Text>
               {`With no data from you, the EU assumes ${num(lookup.default.defaultValue?.value ?? lookup.default.see, 3)} t CO2e per tonne for goods from ${boot.settings.country}, plus a ${Math.round((lookup.default.markup || 0) * 100)}% mark-up. That costs your buyer ${eur(lookup.default.costPerTonneEur, 2)} per tonne in ${boot.settings.year}.`}
             </Text>
+            {lookup.makesMetal ? <Text>This good is made by melting or smelting metal. This version shows the EU default value for it, but calculates actual numbers only for goods made from bought metal.</Text> : null}
           </SectionMessage>
         ) : null}
         <Card>
@@ -168,7 +191,14 @@ export const Products = ({ boot, reload }) => {
         content: canEdit ? (
           <Row>
             <Button spacing="compact" onClick={() => open(p)}>Edit</Button>
-            <Button spacing="compact" appearance="subtle" onClick={() => remove(p.id)}>Remove</Button>
+            {confirmId === p.id ? (
+              <>
+                <Button spacing="compact" appearance="danger" onClick={() => { setConfirmId(null); remove(p.id); }}>Yes, remove</Button>
+                <Button spacing="compact" onClick={() => setConfirmId(null)}>Keep</Button>
+              </>
+            ) : (
+              <Button spacing="compact" appearance="subtle" onClick={() => setConfirmId(p.id)}>Remove</Button>
+            )}
           </Row>
         ) : null,
       },

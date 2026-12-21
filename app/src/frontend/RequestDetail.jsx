@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { BarChart, Button, Checkbox, DynamicTable, Heading, HelperMessage, LineChart, Link, LoadingButton, Lozenge, SectionMessage, Select, Spinner, Stack, Text, TextArea, Textfield } from '@forge/react';
 import { call } from './api.js';
-import { dateText, dueText, eur, num, option, pct } from './format.js';
+import { dateText, dueText, eur, num, option, pct, unitName } from './format.js';
 import { Card, Counts, Field, Problem, Progress, Row, Stat, TaskStatus, Warnings } from './ui.jsx';
 
 const VOLUME_UNITS = ['L', 'm3'];
@@ -14,8 +14,10 @@ const FuelTask = ({ boot, task, canEdit, onSave, busy, error }) => {
   const [lines, setLines] = useState(saved?.fuels?.length ? saved.fuels.map((x) => ({ fuel: x.fuel, quantity: String(x.quantity), unit: x.unit, kgPerUnit: x.kgPerUnit ? String(x.kgPerUnit) : '' })) : saved ? [] : [blankFuel()]);
   const [noFuel, setNoFuel] = useState(Boolean(saved && !saved.fuels?.length));
   const [verified, setVerified] = useState(saved?.verified === true);
+  const [verifierName, setVerifierName] = useState(saved?.verifierName || '');
+  const [reportRef, setReportRef] = useState(saved?.reportRef || '');
   const fuels = boot.options.fuels.map((f) => ({ label: f.name, value: f.key }));
-  const units = boot.options.units.map((u) => ({ label: u, value: u }));
+  const units = boot.options.units.map((u) => ({ label: unitName(u), value: u }));
   const setLine = (i, key) => (value) => setLines((all) => all.map((x, j) => (j === i ? { ...x, [key]: value } : x)));
 
   if (!canEdit) {
@@ -23,7 +25,7 @@ const FuelTask = ({ boot, task, canEdit, onSave, busy, error }) => {
   }
   return (
     <Stack space="space.100">
-      <Text color="color.text.subtle">Every fuel burned in the factory in the year, from the purchase bills. Electricity is not counted for these goods.</Text>
+      <Text color="color.text.subtle">Fuel burned in furnaces, ovens and boilers to make this product in the year, from the purchase bills. Leave out diesel for generators and vehicles. If the same fuel also makes other products, enter the total here and, under Production, the tonnes of all those products together. Electricity is not counted for these goods.</Text>
       {lines.map((line, i) => (
         <Row key={i}>
           <Field id={`fuel${i}`} label="Fuel">
@@ -32,11 +34,11 @@ const FuelTask = ({ boot, task, canEdit, onSave, busy, error }) => {
           <Field id={`qty${i}`} label="Quantity">
             <Textfield id={`qty${i}`} value={line.quantity} onChange={(e) => setLine(i, 'quantity')(e.target.value)} placeholder="0" />
           </Field>
-          <Field id={`unit${i}`} label="Unit">
+          <Field id={`unit${i}`} label="Unit" help={line.unit === 'GJ' || line.unit === 'MWh' ? 'Energy on a net calorific value basis. If your gas bill says gross (GCV), multiply by 0.9 first.' : null}>
             <Select inputId={`unit${i}`} options={units} value={option(units, line.unit)} onChange={(o) => setLine(i, 'unit')(o ? o.value : 't')} />
           </Field>
           {VOLUME_UNITS.includes(line.unit) ? (
-            <Field id={`kg${i}`} label={`Kilograms per ${line.unit === 'L' ? 'litre' : 'cubic metre'}`} help="From the supplier's bill or data sheet.">
+            <Field id={`kg${i}`} label={`Kilograms per ${line.unit === 'L' ? 'litre' : 'cubic metre'}`} help="From the fuel supplier's bill or data sheet.">
               <Textfield id={`kg${i}`} value={line.kgPerUnit} onChange={(e) => setLine(i, 'kgPerUnit')(e.target.value)} />
             </Field>
           ) : null}
@@ -50,11 +52,23 @@ const FuelTask = ({ boot, task, canEdit, onSave, busy, error }) => {
         <Button onClick={() => { setNoFuel(false); setLines((all) => [...all, blankFuel()]); }}>Add a fuel</Button>
       </Row>
       {lines.length === 0 ? <Checkbox label="No fuel is burned in this factory" isChecked={noFuel} onChange={(e) => setNoFuel(e.target.checked)} /> : null}
-      <Checkbox label="These figures were checked by an accredited verifier" isChecked={verified} onChange={(e) => setVerified(e.target.checked)} />
+      <Checkbox label="An accredited verifier has checked these figures (I have the verification report)" isChecked={verified} onChange={(e) => setVerified(e.target.checked)} />
+      {verified ? (
+        <Row>
+          <Field id="verifierName" label="Name of the accredited verifier" error={error?.field === 'verifierName' ? error.message : null}>
+            <Textfield id="verifierName" value={verifierName} onChange={(e) => setVerifierName(e.target.value)} />
+          </Field>
+          <Field id="reportRef" label="Verification report (number or date)" help="Attach the report to the Jira task. Carbon Desk records who said it was verified; it does not check the report." error={error?.field === 'reportRef' ? error.message : null}>
+            <Textfield id="reportRef" value={reportRef} onChange={(e) => setReportRef(e.target.value)} />
+          </Field>
+        </Row>
+      ) : (
+        <HelperMessage>Until a verifier has checked your own figures, your buyer pays on the EU default value. The number below is then an estimate of what verification is worth.</HelperMessage>
+      )}
       {saved ? <HelperMessage>{`Saved: ${num(saved.tCO2, 3)} t CO2 with the official emission factors${saved.savedBy ? `, entered by ${saved.savedBy}` : ''}.`}</HelperMessage> : null}
       <Problem error={error} />
       <Row>
-        <LoadingButton appearance="primary" isLoading={busy} onClick={() => onSave({ fuels: lines, noFuel, verified })}>{saved ? 'Save changes' : 'Save fuel'}</LoadingButton>
+        <LoadingButton appearance="primary" isLoading={busy} onClick={() => onSave({ fuels: lines, noFuel, verified, verifierName, reportRef })}>{saved ? 'Save changes' : 'Save fuel'}</LoadingButton>
       </Row>
     </Stack>
   );
@@ -66,7 +80,7 @@ const ProductionTask = ({ task, request, canEdit, onSave, busy, error }) => {
   return (
     <Stack space="space.100">
       <Row>
-        <Field id="outputT" label={`Tonnes of ${request.product.name} made in ${request.year}`} help="Must cover the same period as the fuel figures.">
+        <Field id="outputT" label={`Tonnes of ${request.product.name} made in ${request.year}`} help="Must cover the same period as the fuel figures. If the fuel entered also made other products, enter the tonnes of all of them together.">
           <Textfield id="outputT" value={outputT} onChange={(e) => setOutputT(e.target.value)} placeholder="0" />
         </Field>
       </Row>
@@ -78,7 +92,7 @@ const ProductionTask = ({ task, request, canEdit, onSave, busy, error }) => {
   );
 };
 
-const SupplierTask = ({ boot, task, request, canEdit, link, onLink, onReview, busy, error }) => {
+const SupplierTask = ({ boot, task, request, canEdit, link, onLink, onReview, onReopen, busy, error }) => {
   const [returning, setReturning] = useState(false);
   const [reason, setReason] = useState('');
   const d = task.data;
@@ -96,7 +110,9 @@ const SupplierTask = ({ boot, task, request, canEdit, link, onLink, onReview, bu
       {d && d.answer === 'number' ? (
         <Stack space="space.050">
           <Text>{`${task.supplierName} reported ${num(d.see, 4)} t CO2e per tonne for ${d.period}, from ${d.installation}, ${d.country}${d.route ? ` (route ${d.route})` : ''}.`}</Text>
-          <Text>{d.verified ? 'They say an accredited verifier checked it.' : 'They say it has not been verified.'}{` Filled in by ${d.contactName} (${d.contact}).`}</Text>
+          <Text>{d.verified ? `They say an accredited verifier checked it${d.verifierName ? ` (${d.verifierName})` : ''}.` : 'They say it has not been verified.'}{` Filled in by ${d.contactName} (${d.contact}).`}</Text>
+          {d.lowForRoute ? <Text color="color.text.danger">{d.lowForRoute}</Text> : null}
+          {d.period !== request.year ? <Text color="color.text.danger">{`The figure covers ${d.period}, but this request is for ${request.year}. Check that the metal was made in ${d.period}.`}</Text> : null}
           {d.note ? <Text color="color.text.subtle">{`Their note: ${d.note}`}</Text> : null}
           {registered && d.country !== registered ? <Text color="color.text.danger">{`They say the plant is in ${d.country}, but this supplier is registered in ${registered}. Check which is right before you accept.`}</Text> : null}
           {d.verified && task.status === 'submitted' ? <Text color="color.text.subtle">Open the Jira task and read the report before you accept. The figure counts as verified only after you accept it.</Text> : null}
@@ -125,6 +141,12 @@ const SupplierTask = ({ boot, task, request, canEdit, link, onLink, onReview, bu
             <Button onClick={() => setReturning(true)}>Return for correction</Button>
           </Row>
         )
+      ) : null}
+      {canEdit && task.status === 'accepted' && task.counts !== 'verified' ? (
+        <Row>
+          <LoadingButton isLoading={busy} onClick={onReopen}>Open again for a verified figure</LoadingButton>
+          <Text size="small" color="color.text.subtle">When the supplier has a verifier's report, open the task again and send them a new link.</Text>
+        </Row>
       ) : null}
       <Problem error={error} />
 
@@ -172,7 +194,7 @@ const Breakdown = ({ result }) => {
         { key: 'what', content: <Text weight="medium">{x.name}</Text> },
         { key: 'qty', content: <Text>{`${num(x.tonnesPerTonne, 3)} t per t`}</Text> },
         { key: 'see', content: <Text>{num(x.see, 4)}</Text> },
-        { key: 'basis', content: <Text>{x.basis}</Text> },
+        { key: 'basis', content: <Text>{`${x.basis}${x.sefaBasis ? `. Free allocation: ${x.sefaBasis}` : ''}`}</Text> },
         { key: 'adds', content: <Text>{num(x.seeContribution, 4)}</Text> },
         { key: 'free', content: <Text>{num(x.sefaContribution, 4)}</Text> },
       ],
@@ -191,7 +213,7 @@ const Breakdown = ({ result }) => {
   ];
   return (
     <Stack space="space.100">
-      <Heading size="xsmall">How today's number is made</Heading>
+      <Heading size="xsmall">How the number is made</Heading>
       <DynamicTable
         label="Calculation"
         head={{
@@ -213,12 +235,12 @@ const Breakdown = ({ result }) => {
   );
 };
 
-export const RequestDetail = ({ boot, id, initial, onBack, reload }) => {
+export const RequestDetail = ({ boot, id, initial, firstLinks, firstWarnings, onBack, reload }) => {
   const [view, setView] = useState(initial || null);
-  const [links, setLinks] = useState(() => Object.fromEntries(((initial && initial.links) || []).map((l) => [l.taskId, l])));
+  const [links, setLinks] = useState(() => Object.fromEntries([...((initial && initial.links) || []), ...(firstLinks || [])].map((l) => [l.taskId, l])));
   const [error, setError] = useState(null);
   const [taskError, setTaskError] = useState({});
-  const [warnings, setWarnings] = useState([]);
+  const [warnings, setWarnings] = useState(firstWarnings || []);
   const [busy, setBusy] = useState(null);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const canEdit = boot.access.edit;
@@ -273,6 +295,15 @@ export const RequestDetail = ({ boot, id, initial, onBack, reload }) => {
     if (r.error.code === 'answer_changed' && r.error.latest) setView(r.error.latest);
     return setTaskError({ [task.id]: r.error });
   };
+  const reopen = (task) => async () => refresh(await run(task.id, 'reopenSupplierTask', { requestId: request.id, taskId: task.id }, task.id));
+  const retryIssue = (task) => async () => refresh(await run(task.id, 'retryTaskIssue', { requestId: request.id, taskId: task.id }, task.id));
+  const reloadRequest = async () => {
+    setBusy('refresh');
+    const r = await call('getRequest', { id: request.id });
+    setBusy(null);
+    if (r.ok) setView(r.value);
+    else setError(r.error);
+  };
   const makeLink = (task) => async () => {
     const link = await run(task.id, 'newSupplierLink', { requestId: request.id, taskId: task.id }, task.id);
     if (link) setLinks((all) => ({ ...all, [task.id]: link }));
@@ -297,14 +328,14 @@ export const RequestDetail = ({ boot, id, initial, onBack, reload }) => {
   const scenario = ready
     ? [
         { scenario: 'No data (EU default)', eur: result.default.costPerTonneEur },
-        { scenario: 'Declarable today', eur: result.declarable.costPerTonneEur },
+        { scenario: result.countsToday ? 'Declarable today (verified)' : 'With your data (estimate)', eur: result.declarable.costPerTonneEur },
         ...(result.potential ? [{ scenario: 'If supplier figures are verified', eur: result.potential.costPerTonneEur }] : []),
       ]
     : [];
   const path = ready && result.trajectory
     ? result.trajectory.rows.flatMap((row) => [
         { year: String(row.year), eur: row.defaultCostPerTonneEur, line: 'No data (EU default)' },
-        { year: String(row.year), eur: row.declarableCostPerTonneEur, line: 'With your data' },
+        { year: String(row.year), eur: row.declarableCostPerTonneEur, line: result.countsToday ? 'With your data (verified)' : 'With your data (estimate)' },
       ])
     : [];
 
@@ -312,6 +343,7 @@ export const RequestDetail = ({ boot, id, initial, onBack, reload }) => {
     <Stack space="space.300">
       <Row>
         <Button onClick={onBack}>Back to requests</Button>
+        <LoadingButton isLoading={busy === 'refresh'} onClick={reloadRequest}>Refresh</LoadingButton>
       </Row>
       <Stack space="space.100">
         <Heading size="medium">{`${request.buyerName}: ${num(request.quantityT, 3)} t ${request.product.name} (${request.year})`}</Heading>
@@ -323,15 +355,15 @@ export const RequestDetail = ({ boot, id, initial, onBack, reload }) => {
         </Row>
       </Stack>
       <Problem error={error} />
-      <Warnings items={warnings} title="Saved, with a note" />
+      <Warnings items={warnings} title="Done, with a note" />
 
       {result.error ? <Problem error={result.error} title="The number could not be calculated" /> : null}
       {result.default ? (
         <Row>
           <Stat label="With no data (EU default)" value={eur(result.default.costEur)} hint={`${eur(result.default.costPerTonneEur, 2)} per tonne`} />
-          {ready ? <Stat label={result.declarable.verified ? 'Declarable today (verified)' : 'With your data today'} value={eur(result.declarable.costEur)} hint={`${eur(result.declarable.costPerTonneEur, 2)} per tonne`} /> : null}
-          {ready ? <Stat label="Saved for the buyer" value={eur(result.savingNow.totalEur)} hint={`${pct(result.savingNow.percent)} of the EU default`} /> : null}
-          {ready && result.potential ? <Stat label="If supplier figures are verified" value={eur(result.potential.costEur)} hint={`saves ${eur(result.savingPotential.totalEur)} (${pct(result.savingPotential.percent)})`} /> : null}
+          {ready ? <Stat label={result.countsToday ? 'Declarable today (verified)' : 'With your data (estimate)'} value={eur(result.declarable.costEur)} hint={`${eur(result.declarable.costPerTonneEur, 2)} per tonne`} /> : null}
+          {ready ? <Stat label={result.countsToday ? 'Saved for the buyer' : 'Below the EU default'} value={eur(result.savingNow.totalEur)} hint={result.countsToday ? `${pct(result.savingNow.percent)} of the EU default` : `${pct(result.savingNow.percent)}; counts once your own data is verified`} /> : null}
+          {ready && result.potential ? <Stat label="If supplier figures are verified" value={eur(result.potential.costEur)} hint={`${eur(result.savingPotential.totalEur)} below the EU default (${pct(result.savingPotential.percent)})`} /> : null}
         </Row>
       ) : null}
       {result.defaultOnly ? (
@@ -346,9 +378,14 @@ export const RequestDetail = ({ boot, id, initial, onBack, reload }) => {
           </Stack>
         </SectionMessage>
       ) : null}
-      {ready && !result.declarable.verified ? (
-        <SectionMessage appearance="warning" title="An estimate until it is verified">
-          <Text>The EU accepts actual values only after an accredited verifier has checked them. Until then your buyer must use the default value. Use this number to plan and to show your buyer what verification is worth.</Text>
+      {ready && !result.countsToday ? (
+        <SectionMessage appearance="warning" title="An estimate until your own data is verified">
+          <Text>The EU accepts actual values only after an accredited verifier has checked them. Your own fuel and production figures are not marked as verified, so your buyer still pays on the default value today. This number shows what verification is worth; the evidence collected here is what the verifier will ask for.</Text>
+        </SectionMessage>
+      ) : null}
+      {ready && result.countsToday ? (
+        <SectionMessage appearance="success" title="Declarable today">
+          <Text>Your own figures are marked as verified. Supplier figures count where a report was accepted; for the others the EU default value is used, which the rules allow. Carbon Desk has not checked the verification reports themselves.</Text>
         </SectionMessage>
       ) : null}
       <Warnings items={(result.warnings || []).filter((w) => !/^Estimate:/.test(w))} title="About this number" />
@@ -356,9 +393,10 @@ export const RequestDetail = ({ boot, id, initial, onBack, reload }) => {
       {ready ? (
         <Row>
           <BarChart data={scenario} xAccessor="scenario" yAccessor="eur" title="Carbon cost per tonne of product (EUR)" height={280} width={460} />
-          {path.length ? <LineChart data={path} xAccessor="year" yAccessor="eur" colorAccessor="line" title="Cost per tonne as free allocation is phased out (EUR)" subtitle="Certificate price held constant" height={280} width={520} /> : null}
+          {path.length ? <LineChart data={path} xAccessor="year" yAccessor="eur" colorAccessor="line" title="Cost per tonne as free allocation is phased out (EUR)" subtitle="Price, default values and benchmarks held at today's values; 2031 to 2034 use preliminary factors" height={280} width={520} /> : null}
         </Row>
       ) : null}
+      {ready && result.trajectory ? <Text size="small" color="color.text.subtle">{`${result.trajectory.assumption} The default values will be revised by the Commission, so later years are a guide, not a forecast.`}</Text> : null}
 
       {tasks.length ? <Heading size="small">Data tasks</Heading> : null}
       {tasks.map((task) => (
@@ -368,10 +406,11 @@ export const RequestDetail = ({ boot, id, initial, onBack, reload }) => {
               <Text weight="bold">{task.title}</Text>
               <TaskStatus status={task.status} />
               {task.issueKey ? <Link href={`/browse/${task.issueKey}`} openNewTab>{task.issueKey}</Link> : <Lozenge appearance="removed">Jira task missing</Lozenge>}
+              {!task.issueKey && canEdit ? <LoadingButton spacing="compact" isLoading={busy === task.id} onClick={retryIssue(task)}>Create the Jira task</LoadingButton> : null}
             </Row>
             {task.kind === 'fuel' ? <FuelTask boot={boot} task={task} canEdit={canEdit} onSave={saveOwn(task)} busy={busy === task.id} error={taskError[task.id]} /> : null}
             {task.kind === 'production' ? <ProductionTask task={task} request={request} canEdit={canEdit} onSave={saveOwn(task)} busy={busy === task.id} error={taskError[task.id]} /> : null}
-            {task.kind === 'supplier' ? <SupplierTask boot={boot} task={task} request={request} canEdit={canEdit} link={links[task.id]} onLink={makeLink(task)} onReview={review(task)} busy={busy === task.id} error={taskError[task.id]} /> : null}
+            {task.kind === 'supplier' ? <SupplierTask boot={boot} task={task} request={request} canEdit={canEdit} link={links[task.id]} onLink={makeLink(task)} onReview={review(task)} onReopen={reopen(task)} busy={busy === task.id} error={taskError[task.id]} /> : null}
           </Stack>
         </Card>
       ))}
@@ -387,7 +426,7 @@ export const RequestDetail = ({ boot, id, initial, onBack, reload }) => {
                   <Row>
                     <Text weight="bold">{action.title}</Text>
                     {action.status === 'calculated' ? (
-                      <Lozenge appearance="success">{`Saves ${eur(action.savingPerTonneEur, 2)} per tonne${action.savingTotalEur !== null ? `, ${eur(action.savingTotalEur)} on this order` : ''}`}</Lozenge>
+                      <Lozenge appearance="success">{`Would save ${eur(action.savingPerTonneEur, 2)} per tonne${action.savingTotalEur !== null ? `, ${eur(action.savingTotalEur)} on this order` : ''}`}</Lozenge>
                     ) : (
                       <Lozenge appearance="moved">{`Up to ${eur(action.atStakePerTonneEur, 2)} per tonne at stake${action.atStakeTotalEur !== null ? `, ${eur(action.atStakeTotalEur)} on this order` : ''}`}</Lozenge>
                     )}
@@ -414,7 +453,7 @@ export const RequestDetail = ({ boot, id, initial, onBack, reload }) => {
         <Card>
           <Stack space="space.100">
             <Heading size="xsmall">Data sheet for the buyer</Heading>
-            <Text color="color.text.subtle">A PDF (and a CSV copy) with the number, how it was made and the proof on file, using the field names of the European Commission's template. It is attached to the Jira work item, where you can download it and send it to the buyer. Its first line says whether it is an estimate or based on verified data.</Text>
+            <Text color="color.text.subtle">A working paper as PDF (and a CSV copy) with the number, how it was made and the proof on file, using the field names of the European Commission's template. It is attached to the Jira work item, where you can download it and send it to the buyer. Its first lines say whether it is an estimate, and that it is not a verification report.</Text>
             {(request.reports || []).slice(-3).map((r) => (
               <Text key={r.at} size="small">{`${dateText(r.at)}: ${r.pdfName}${r.by ? `, by ${r.by}` : ''}`}</Text>
             ))}

@@ -85,9 +85,9 @@ export async function runSelfTest(req, { formKey }) {
       check('storage: values round-trip', (await store.get('probe:07'))?.i === 7);
       for (const row of listed) await store.del(row.key);
       check('storage: delete works', (await store.list('probe:')).length === 0);
-      const first = await forgeStore.claim(`${PREFIX}claim`, { n: 1 }, 60);
-      const second = await forgeStore.claim(`${PREFIX}claim`, { n: 2 }, 60);
-      check('storage: a write-once key is created once and refused the second time', first === true && second === false, `${first} ${second}`);
+      const claimedOnce = await forgeStore.claim(`${PREFIX}claim`, { n: 1 }, 60);
+      const claimedTwice = await forgeStore.claim(`${PREFIX}claim`, { n: 2 }, 60);
+      check('storage: a write-once key is created once and refused the second time', claimedOnce === true && claimedTwice === false, `${claimedOnce} ${claimedTwice}`);
       await forgeStore.del(`${PREFIX}claim`);
 
       const projects = await ctx.jira.projects();

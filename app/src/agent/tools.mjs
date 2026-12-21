@@ -46,9 +46,11 @@ function brief(row, today) {
     dataTasks: { total: progress.total, done: progress.done, waitingForCheck: progress.waiting, open: progress.open },
     costWithEuDefaultEur: r2(summary.defaultCostEur),
     costWithOwnDataEur: summary.ready ? r2(summary.nowCostEur) : null,
-    savedForBuyerEur: summary.ready ? r2(summary.savingNowEur) : null,
+    belowEuDefaultEur: summary.ready ? r2(summary.savingNowEur) : null,
     ownNumberReady: summary.ready,
-    verified: summary.verified,
+    // true: the factory's own data is verified, so this is what the buyer can declare today.
+    // false: an estimate. The buyer still pays on the EU default until a verifier has checked the data.
+    countsToday: summary.verified === true,
   };
 }
 
@@ -65,6 +67,11 @@ async function findRequest(ctx, reference, payloadContext) {
   }
   const key = wanted.toUpperCase();
   let matches = rows.filter((r) => r.issueKey === key || r.id === wanted);
+  if (!matches.length && /^[A-Z][A-Z0-9_]*-\d+$/.test(key)) {
+    // Every work item the app made is indexed by its key, so one read finds its request.
+    const indexed = await ctx.store.get(`issuekey:${key}`);
+    if (indexed) matches = rows.filter((r) => r.id === indexed.requestId);
+  }
   if (!matches.length && /^[A-Z][A-Z0-9_]*-\d+$/.test(key)) {
     for (const r of rows) {
       const tasks = await ctx.store.list(`task:${r.id}:`);
@@ -103,10 +110,11 @@ export function buildTools(deps) {
         requests,
         totals: {
           costWithEuDefaultEur: r2(requests.reduce((s, x) => s + (x.costWithEuDefaultEur || 0), 0)),
-          savedForBuyersEur: r2(requests.reduce((s, x) => s + (x.savedForBuyerEur || 0), 0)),
+          belowEuDefaultEur: r2(requests.reduce((s, x) => s + (x.belowEuDefaultEur || 0), 0)),
+          ofWhichCountsTodayEur: r2(requests.reduce((s, x) => s + (x.countsToday ? x.belowEuDefaultEur || 0 : 0), 0)),
           answersWaitingForCheck: requests.reduce((s, x) => s + x.dataTasks.waitingForCheck, 0),
         },
-        note: 'costWithOwnDataEur is null while fuel or production figures are missing. Figures are estimates unless verified is true.',
+        note: 'costWithOwnDataEur is null while fuel or production figures are missing. Where countsToday is false the figure is an estimate: say "would cost" and "could save", never "saves" or "saved".',
       };
     },
 
@@ -162,8 +170,15 @@ export function buildTools(deps) {
         return out;
       }
       out.ownNumberReady = true;
-      out.withOwnDataToday = { ...routeView(result.declarable), verified: result.declarable.verified, ownFactoryEmissionsPerTonne: r4(result.declarable.process.see) };
-      out.savedForBuyer = { perTonneEur: r2(result.savingNow.perTonneEur), thisOrderEur: r2(result.savingNow.totalEur), percent: Math.round(result.savingNow.percent) };
+      out.withYourData = {
+        ...routeView(result.declarable),
+        countsToday: result.countsToday === true,
+        status: result.countsToday
+          ? 'Declarable today: the factory states its own data is verified.'
+          : 'Estimate. The factory\'s own fuel and production data is not verified, so the buyer still pays on the EU default. Say "would cost", not "costs".',
+        ownFactoryEmissionsPerTonne: r4(result.declarable.process.see),
+      };
+      out.belowEuDefault = { perTonneEur: r2(result.savingNow.perTonneEur), thisOrderEur: r2(result.savingNow.totalEur), percent: Math.round(result.savingNow.percent), countsToday: result.countsToday === true };
       if (result.potential) {
         out.ifSupplierFiguresAreVerified = { ...routeView(result.potential), extraSavingThisOrderEur: r2(result.savingPotential.totalEur - result.savingNow.totalEur) };
       }
@@ -236,6 +251,11 @@ export function buildTools(deps) {
       const target = matches[0];
       const routes = routeOptions(target.cn, request.year);
       const route = cleanText(payload?.route).toUpperCase() || input.inputs[target.index].route || undefined;
+      // The free allocation depends on how the metal was made. Guessing the route can turn a small
+      // figure into a cost of zero, so the route must be said.
+      if (!route && routes.length) {
+        return problem('Which production route does this supplier use? Ask the person, then call again with the route letter.', { routes: routes.map((r) => `${r.letter}: ${r.label}`) });
+      }
       if (route && routes.length && !routes.some((r) => r.letter === route)) {
         return problem('That production route is not in the EU table for this material.', { routes: routes.map((r) => `${r.letter}: ${r.label}`) });
       }
@@ -253,6 +273,7 @@ export function buildTools(deps) {
         withThatFigure: routeView(after.value.declarable),
         changePerTonneEur: r2(before.value.declarable.costPerTonneEur - after.value.declarable.costPerTonneEur),
         changeForThisOrderEur: r2(before.value.declarable.costEur - after.value.declarable.costEur),
+        cautions: after.warnings.filter((w) => /very low for the route/.test(w)),
         note: 'A calculation only. Nothing was saved, and the figure is yours, not the supplier\'s. It counts only once the supplier sends it with a verification report and it is accepted.',
       };
     },

@@ -24,6 +24,7 @@ test('list requests: what is open, due and saved, with honest nulls', async () =
   const baltic = r.requests.find((x) => /Baltic/.test(x.buyer));
   assert.equal(baltic.daysLeft, 4);
   assert.equal(baltic.costWithOwnDataEur, null);
+  assert.equal(baltic.countsToday, false);
   assert.equal(baltic.ownNumberReady, false);
   const nord = r.requests.find((x) => /Nordbolt/.test(x.buyer));
   assert.deepEqual(nord.dataTasks, { total: 4, done: 2, waitingForCheck: 1, open: 1 });
@@ -62,9 +63,13 @@ test('the explanation carries the same numbers as the screens, and ranks at-stak
   close(r.withEuDefault.costPerTonneEur, 408.48);
   assert.equal(r.withEuDefault.defaultValue, 5.72);
   assert.equal(r.withEuDefault.markUpPercent, 10);
-  close(r.withOwnDataToday.costPerTonneEur, screen.declarable.costPerTonneEur);
-  assert.equal(r.withOwnDataToday.verified, false);
-  close(r.savedForBuyer.thisOrderEur, screen.savingNow.totalEur);
+  close(r.withYourData.costPerTonneEur, screen.declarable.costPerTonneEur);
+  // The sample's own fuel data is not verified, so nothing here counts today, and the tool says so.
+  assert.equal(r.withYourData.countsToday, false);
+  assert.match(r.withYourData.status, /^Estimate\./);
+  assert.equal(r.belowEuDefault.countsToday, false);
+  close(r.belowEuDefault.thisOrderEur, screen.savingNow.totalEur);
+  assert.equal(JSON.stringify(r).includes('saved'), false);
   assert.ok(r.ifSupplierFiguresAreVerified.extraSavingThisOrderEur > 10000);
   assert.deepEqual(r.actionsRankedByEuroPerTonne.slice(0, 2).map((a) => a.rank), [1, 2]);
   const top = r.actionsRankedByEuroPerTonne[0];
@@ -78,7 +83,7 @@ test('the explanation carries the same numbers as the screens, and ranks at-stak
   const empty = await tools.explainRequest({ request: 'Baltic' });
   assert.equal(empty.ownNumberReady, false);
   assert.equal(empty.stillNeeded.length, 2);
-  assert.equal(empty.withOwnDataToday, undefined);
+  assert.equal(empty.withYourData, undefined);
 });
 
 test('EU default look-up works for any good and explains bad codes', async () => {
@@ -108,6 +113,16 @@ test('what-if on a supplier figure calculates without saving anything', async ()
   assert.equal(JSON.stringify(await ctx.store.list('')), before);
   assert.match(r.note, /Nothing was saved/);
   assert.match((await tools.whatIfSupplierFigure({ request: 'Nordbolt', supplier: 'Mill', emissionsPerTonne: 0.3 })).message, /More than one supplier/);
+  // Without the production route the tool asks, instead of guessing a route that would make the cost zero.
+  const noRoute = await tools.whatIfSupplierFigure({ request: 'Nordbolt', supplier: 'Mill B', emissionsPerTonne: 0.3 });
+  assert.equal(noRoute.ok, false);
+  assert.match(noRoute.message, /Which production route/);
+  assert.deepEqual(noRoute.routes.map((x) => x[0]), ['C', 'D', 'E']);
+  // A scrap-level figure with the blast-furnace route is calculated, but flagged.
+  const wrongRoute = await tools.whatIfSupplierFigure({ request: 'Nordbolt', supplier: 'Mill B', emissionsPerTonne: 0.3, route: 'C' });
+  assert.equal(wrongRoute.ok, true);
+  assert.match(wrongRoute.cautions.join(' '), /very low for the route/);
+  assert.equal(r.cautions.length, 0);
   assert.match((await tools.whatIfSupplierFigure({ request: 'Nordbolt', supplier: 'Mill B', emissionsPerTonne: 99 })).message, /between 0 and 15/);
   assert.match((await tools.whatIfSupplierFigure({ request: 'Nordbolt', supplier: 'Mill B', emissionsPerTonne: 0.3, route: 'K' })).message, /not in the EU table/);
   assert.match((await tools.whatIfSupplierFigure({ request: 'Baltic', supplier: 'Mill B', emissionsPerTonne: 0.3 })).message, /Still needed/);

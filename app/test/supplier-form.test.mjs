@@ -5,7 +5,7 @@ import { handleSupplierForm } from '../src/supplier-form/handler.mjs';
 import { esc } from '../src/supplier-form/page.mjs';
 import { PDF, exporter, tokenOf } from './helpers/world.mjs';
 
-const ANSWER = { answer: 'number', see: '0.25', period: '2026', installation: 'Mill A, Rajkot', country: 'India', route: 'E', verified: 'yes', contactName: 'Ravi', contact: '+91 98765 43210' };
+const ANSWER = { answer: 'number', see: '0.25', period: '2026', installation: 'Mill A, Rajkot', country: 'India', route: 'E', verified: 'yes', verifierName: 'Bureau Example', contactName: 'Ravi', contact: '+91 98765 43210' };
 const encode = (obj) => new URLSearchParams(obj).toString();
 
 async function open() {
@@ -22,7 +22,7 @@ test('a valid link shows the form with the right context and strict headers', as
   const res = await get();
   assert.equal(res.statusCode, 200);
   assert.match(res.body, /Shree Fasteners needs the carbon figure for the Wire rod you supply \(CN 7213\), for 2026/);
-  assert.match(res.body, /Please answer by 2027-01-15/);
+  assert.match(res.body, /Please answer by 15 January 2027/);
   assert.match(res.body, /Carbon steel, scrap \/ electric arc furnace/);
   const csp = res.headers['Content-Security-Policy'][0];
   assert.match(csp, /default-src 'none'/);

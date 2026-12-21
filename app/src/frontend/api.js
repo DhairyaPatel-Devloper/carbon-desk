@@ -9,6 +9,6 @@ export async function call(name, payload) {
     if (result && typeof result.ok === 'boolean') return result;
     return { ok: false, error: { code: 'bad_answer', message: 'The app gave an unexpected answer. Refresh the page and try again.' } };
   } catch {
-    return { ok: false, error: { code: 'unreachable', message: 'Could not reach the app. Check your connection and try again.' } };
+    return { ok: false, error: { code: 'unreachable', message: 'The app did not answer in time. Reload the page before you try again: part of the work may already be done.' } };
   }
 }
