@@ -1,0 +1,21 @@
+modules:
+  jira:globalPage:
+    - key: carbon-desk-page
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: Carbon Desk
+  function:
+    - key: resolver
+      handler: index.handler
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+app:
+  # The real id is written by the "Forge" workflow (register step). See docs/ENVIRONMENTS.md.
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  runtime:
+    name: nodejs22.x
+permissions:
+  scopes: []
