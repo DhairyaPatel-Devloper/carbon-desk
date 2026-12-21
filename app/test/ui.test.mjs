@@ -107,6 +107,12 @@ test('a request can be worked from the screen: accept a supplier figure and the 
   await p.click('Create a Jira task for this');
   assert.equal(p.fake.state.issues.length, issues + 1);
   assert.match(p.text(), /Jira task CD-\d+/);
+  // Attach the buyer data sheet.
+  const files = p.fake.state.attachments.length;
+  await p.click('Attach the data sheet to the work item');
+  assert.equal(p.fake.state.attachments.length, files + 2);
+  assert.match(p.text(), /CBAM data sheet CD-\d+ 2026-12-21\.pdf/);
+  assert.ok(p.button('Attach an updated data sheet'));
   assert.deepEqual(p.screen.state.errors, []);
 });
 

@@ -24,6 +24,10 @@ modules:
       function: selftest-fn
       response:
         type: dynamic
+  scheduledTrigger:
+    - key: daily-reminder
+      function: reminder-fn
+      interval: day
   function:
     - key: resolver
       handler: index.handler
@@ -31,6 +35,8 @@ modules:
       handler: index.supplierForm
     - key: selftest-fn
       handler: index.selfTest
+    - key: reminder-fn
+      handler: index.dailyReminder
 resources:
   - key: main
     path: src/frontend/index.jsx

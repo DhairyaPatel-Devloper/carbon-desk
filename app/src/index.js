@@ -7,6 +7,7 @@ import { makeJira } from './jira/client.mjs';
 import { asAppTransport, asUserTransport } from './jira/forge-transport.js';
 import { buildResolvers } from './resolvers.mjs';
 import { runSelfTest, selfTestStore } from './selftest.js';
+import { runReminders } from './services/reminders.mjs';
 import { forgeStore } from './store/forge-store.js';
 import { handleSupplierForm } from './supplier-form/handler.mjs';
 
@@ -36,4 +37,14 @@ export async function supplierForm(req) {
 // A check of the real platform, used by the deploy pipeline in the development environment only.
 export async function selfTest(req) {
   return runSelfTest(req, { formKey: FORM_KEY });
+}
+
+// Once a day: remind people on the Jira tasks that are still open as the due date comes close.
+export async function dailyReminder() {
+  try {
+    const result = await runReminders({ store: forgeStore, jira: makeJira(asAppTransport()), now: () => new Date() });
+    console.log('daily reminder:', JSON.stringify(result.value));
+  } catch (err) {
+    console.error('daily reminder failed:', err?.message || err);
+  }
 }

@@ -78,3 +78,14 @@ supplier's Jira task and a comment added (as the app) -> task moved to done when
 - `services/`, `supplier-form/`: unit tests with a fake store and a fake Jira client.
 - `manifest.yml`: validated with Atlassian's validator in CI.
 - Deployed app: the judge path is run on the demo site before each release.
+
+## As built (22 Dec 2026)
+
+- `src/resolvers.mjs` holds every call the screens make; it does not import Forge, so the tests run the real calls. `src/index.js` only wires it to Forge.
+- `src/services/`: `settings`, `suppliers`, `products`, `requests`, `results`, `report` (PDF and CSV data sheet), `pdf` (small PDF writer), `reminders`, `sample`, `access`, `supplier-answer`, `validate`, `ids`.
+- `src/jira/`: `client.mjs` (the REST calls, written against a small transport), `adf.mjs` (rich text), `forge-transport.js` (as user / as app).
+- `src/supplier-form/`: `handler.mjs`, `page.mjs`, `strings.mjs` (English, Hindi, Gujarati).
+- `src/selftest.js`: development-only check of the real platform, used by `/forge smoke`.
+- Storage keys: `settings`, `supplier:<id>`, `product:<id>`, `request:<id>`, `task:<requestId>:<id>`, `token:<sha256>`, `issue:<jira issue id>`.
+- Screens: `src/frontend/index.jsx` (page) and `panel.jsx` (work item panel), UI Kit only.
+- Tests render the screens in Node with the real calls on an in-memory store and a fake Jira (`test/helpers/ui.mjs`).
