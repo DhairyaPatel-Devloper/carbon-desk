@@ -33,8 +33,8 @@ a buyer's deadline. Small exporters lose orders over this.
 1. **Request.** A buyer's request becomes a Jira work item with a due date.
 2. **Tasks.** One task per data owner: own fuel use, own production, and each supplier.
 3. **Supplier link.** Each supplier gets a private link to a simple form that works on a phone.
-   They give a verified value with its report, or raw fuel and tonnage numbers, or say they
-   have no data. Proof is attached to their Jira task.
+   They give their figure, with the verifier's report if they have one, or say they have no
+   figure and name the mill. Proof is attached to their Jira task.
 4. **The number.** The app calculates the product's emissions with the EU's published method
    and compares it with what the EU would assume. It shows three figures:
    - with no data (the EU default),

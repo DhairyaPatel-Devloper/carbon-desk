@@ -10,9 +10,9 @@ services, and the official data it needs is bundled with it.
 | Main app | `jira:globalPage` (UI Kit) | Requests, products, suppliers, results, settings |
 | Request panel | `jira:issuePanel` (UI Kit) | Status of a carbon request on its Jira work item |
 | Supplier form | `webtrigger` | A public page for one supplier and one request, opened with a private link |
-| Daily reminder | `scheduledTrigger` | Comments on supplier tasks that are past their due date |
+| Daily reminder | `scheduledTrigger` | Comments on open tasks 7, 3, 1 and 0 days before the due date and every third day after it (for a month), and on supplier answers that wait for a check |
 | Agent | `rovo:agent` + `action` | Answers questions by calling the engine and the stored data |
-| Tools for other agents | `rovo:mcp` | The same read-only actions, exposed as MCP tools |
+| Tools for other agents | `rovo:mcp` | The same five tools, exposed as MCP tools (four read; one creates a Jira task after a clear yes) |
 | Backend | `function` | Resolver for the screens; handlers for the form, reminder and actions |
 
 ## Code layout
@@ -43,23 +43,26 @@ code runs in tests with fakes.
 | Key | Value |
 | --- | --- |
 | `settings` | factory name and country, reporting year, certificate price, Jira project |
-| `product:<id>` | name, CN code, tonnes per year, inputs: supplier, input CN code, tonnes per tonne, kind |
+| `product:<id>` | name, CN code, inputs: material, where it comes from, supplier, input CN code, tonnes per tonne |
 | `supplier:<id>` | name, contact, country |
-| `request:<id>` | buyer, product, quantity, due date, Jira keys of the request and its tasks, collected data, status |
-| `token:<hash>` | request id, supplier id, expiry. The link token itself is never stored, only its SHA-256 |
-
-Records carry a `schema` number so later versions can migrate them.
+| `request:<id>` | buyer, a copy of the product as it was, quantity, year, due date, country and price as they were, Jira key, ids of its tasks, action tasks, data sheets |
+| `task:<requestId>:<id>` | one data task: kind, Jira key, status, the data entered or the supplier's answer, proof files, link hash |
+| `token:<hash>` | request id, task id, expiry. The link token itself is never stored, only its SHA-256 |
+| `issue:<id>`, `issuekey:<KEY>` | which request (and task) a Jira work item belongs to |
+| `reminded:<requestId>:<taskId>` | the last reminder stage sent, kept apart so a reminder never rewrites a task |
+| `lock:<name>` | a short lock around read-change-write |
 
 ## Flows
 
-**Create a request**: screen -> resolver -> `requests.create` -> Jira work item and one task
-per data owner (as the signed-in user) -> record stored -> link tokens created.
+**Create a request**: screen -> resolver -> `createRequest` -> record stored -> Jira work item
+(as the signed-in user) -> one task per data owner, created side by side -> link tokens created.
 
 **Supplier answers**: supplier opens the link -> web trigger checks the token hash and expiry ->
 serves the form -> supplier submits -> answer validated and stored -> file attached to the
-supplier's Jira task and a comment added (as the app) -> task moved to done when complete.
+supplier's Jira task and a comment added (as the app) -> task moved to in progress; it moves
+to done when someone on the team accepts the answer.
 
-**Result**: screen -> resolver -> `results.forRequest` builds the engine input from stored data
+**Result**: screen -> resolver -> `computeResult` builds the engine input from stored data
 -> `compare`, `trajectory`, `whatIf` -> numbers with their sources.
 
 ## Security and privacy

@@ -36,3 +36,31 @@ no crash.
 Not tested by the review, because it needs the live platform: Jira's real permission answers
 for hidden projects, the real Rovo model's reaction to injected text, and Forge's exact time
 limits.
+
+## Quality review
+
+The review compared every row of official data with the Commission's workbooks and re-derived
+the formulas from the guidance.
+
+**Found correct:** all 10,910 default values, 260 Annex IV values and 570 benchmark codes; all
+16 fuel factors; the CBAM factors, mark-ups, year variants and route markers; the default
+route, the actual route with precursors and the free allocation adjustment; the worked example
+of Guidance No. 5d (within 0.002); the numbers quoted in the README.
+
+| ID | Severity | What was found | What was changed |
+| --- | --- | --- | --- |
+| B1 | Blocker | Numbers built on the factory's own unverified data were called "Declarable today" and "Saved". The other way round, verified own data with a supplier on the default was called an estimate. | A number counts only when the factory's own data is verified; default values for inputs are allowed next to it. Until then every screen, the data sheet and the agent say "estimate" and "below the EU default". Marking own data as verified needs the verifier and the report named, recorded on the Jira task. |
+| B2 | Major | A precursor from a known country with no row of its own got the Annex IV value instead of "other countries". | Fixed as in the Commission's template; a note is shown when a fall-back is used. |
+| B3 | Blocker | A scrap-level figure with the blast-furnace benchmark gave a cost of zero, and the agent's what-if did this when no route was given. | The what-if needs the route. A very low figure for the route named is flagged in the calculation, to the reviewer and in the Jira comment. The basis of each input's free allocation is shown. |
+| B5, B8 | Major | A figure for 2025 could count; a request for next year offered a year the form then refused. | Figures may cover 2026 up to the request year, never a year that has not started; the form's list follows the same rule. |
+| B7 | Major | An accepted estimate could never be upgraded. | It can be opened again for the verifier's report. |
+| B11, B22 | Major | An Indian export code was refused without help; choices were never shown; billets and ingots could not be entered. | The EU codes with the same first six digits are offered as buttons. Goods made by melting or smelting are outside this version and the app says so. |
+| B13, B15 | Major | A storage failure after Jira created the work item left orphans; refused sub-tasks left tasks with no home and warnings were dropped. | The request is saved first; the main work type is used when the sub-task type is refused; warnings are shown; a missing task can be created later; a supplier's file goes on the request's work item if its task has none. |
+| B17, B23 | Major | The fuel task asked for "every fuel in the factory"; the supplier form asked for "direct emissions of the plant" and accepted a mill certificate. | Reworded: process fuel only, no generator or vehicle diesel, shared fuel with all products' tonnes; embedded emissions as in the mill's CBAM report; the verifier's signed report, with the verifier named. |
+| B21 | Major | The daily reminder ran everything one after another and lost a reminder if a run was missed. | It reads and posts side by side, works in stages that catch up a missed day, has a longer time limit and stops a month after the due date. |
+| B9, B10, B12, B20, B24 to B29 | Minor | Dead link after 20 answers; English errors on the Hindi and Gujarati forms; UTC days; question marks for other scripts in the PDF; chart assumptions not shown; settings changes rewriting old requests; wording. | Fixed: link count resets with a new link; errors and dates in the reader's language; the user's own calendar day on screen; a plain note for names in other scripts; assumptions under the chart; country and price fixed per request; one vocabulary everywhere. |
+| B19 | Blocker | The documents promised things that were not there (test count, this page, steps in the judge guide). | Corrected, and re-checked against the code. |
+
+Known and not changed: the daily reminder and link expiry use the UTC day on the server; the
+language switch on the supplier form reloads the page; the supplier's own free allocation
+figure is not collected (the Column B benchmark of the named route is used and shown).

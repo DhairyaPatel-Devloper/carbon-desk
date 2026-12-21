@@ -30,8 +30,10 @@ SEFA = CBAM factor x CSCF x benchmark (Column B)
 ```
 
 - Default value: Annex I to Implementing Regulation (EU) 2025/2621 as corrected by (EU)
-  2026/1740, by country and CN code. When the country is unknown, the "other countries and
-  territories" table is used for a good and Annex IV (highest value) for an input.
+  2026/1740, by country and CN code. A country with no row of its own for a code uses the
+  "other countries and territories" table, for a good and for an input alike. Annex IV (the
+  highest value) is used only for an input whose country of production is not known, as in
+  Guidance No. 3 and in the Commission's operator template (sheet `J_Precursors`).
 - Mark-up: 10% (2026), 20% (2027), 30% (2028 onwards); 1% for fertilisers.
 - Benchmark Column B: Implementing Regulation (EU) 2025/2620, Annex, point 5. The production
   route is taken from the last column of the default value table (Guidance No. 4,
@@ -47,9 +49,16 @@ SEFA = CBAM factor x CSCF x benchmark (Column A)  +  sum over inputs (m_i x SEFA
 
 - Own direct emissions from fuels: `quantity x net calorific value x emission factor`, with
   the standard factors of the Methodology Act, Annex II, section G (Guidance No. 3, Table 4-7).
-- An input uses its producer's **verified** SEE and SEFA. Without a verification report it
-  uses the default value with mark-up and the Column B benchmark (Guidance No. 3, "When
-  operators must use default values for precursor goods"; Guidance No. 4, section 2.2.1.1).
+- An input uses its producer's **verified** SEE. The app does not collect the producer's SEFA
+  yet, so it calculates one from the Column B benchmark of the production route the supplier
+  names, and says so next to the figure. A figure that is very low for the route named is
+  flagged for the reviewer, because a wrong route would overstate the free allocation.
+- Without a verification report an input uses the default value with mark-up and the Column B
+  benchmark (Guidance No. 3, "When operators must use default values for precursor goods";
+  Guidance No. 4, section 2.2.1.1). The default is looked up for the country the exporter
+  registered for that supplier, never for a country typed into the form.
+- A supplier's figure may cover any year from 2026 up to the year of the request (Guidance
+  No. 4, Equation (4): not earlier than 2026).
 - Scrap is not a CBAM good and counts as zero. Inputs made in the EU or an exempt country
   count as zero (Guidance No. 2, step 3).
 - Only direct emissions count for iron, steel and aluminium goods (goods listed in Annex II
@@ -84,13 +93,23 @@ is held constant and shown as an assumption.
 
 ## 6. Three scenarios
 
-| Scenario | What counts as actual data |
-| --- | --- |
-| No data | Nothing. The default route. |
-| Declarable today | Only verified figures. Everything else falls back to defaults. |
-| Possible | Also the suppliers' unverified figures, as if they had been verified. |
+| Scenario | What goes into it | What the screens call it |
+| --- | --- | --- |
+| No data | Nothing. The default route. | "With no data (EU default)" |
+| With your data | The factory's own fuel and production figures; supplier figures that are verified and accepted; the EU default for every other input. | "With your data (estimate)" while the factory's own figures are not verified; "Declarable today (verified)" once they are |
+| If supplier figures are verified | As above, plus the suppliers' unverified figures as if they had been verified. | "If supplier figures are verified" |
 
-The "possible" scenario is never presented as something that can be declared.
+**When a number counts.** Actual values can be used instead of default values only after an
+accredited verifier has checked them (Guidance No. 2). So the second scenario is what the
+buyer can declare only when the factory's own data is verified. The rules allow default values
+for bought metal next to the factory's own verified data (Guidance No. 3, precursors), so
+suppliers still on the default do not stop it from counting. Until then the difference to the
+EU default is shown as "below the EU default", never as "saved".
+
+The factory's "verified" status is a recorded statement: who said it, which verifier, which
+report. Carbon Desk does not check verification reports.
+
+The third scenario is never presented as something that can be declared.
 
 ## 7. Worked example (also a test)
 

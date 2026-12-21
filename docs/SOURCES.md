@@ -10,7 +10,7 @@ the user and labelled as theirs. Nothing is estimated by us.
 | Default values, definitive period (corrected version) | European Commission, DG TAXUD, 10 Aug 2026 | Implementing Regulation (EU) 2026/1740 correcting (EU) 2025/2621, Annexes I and IV | The value the EU assumes per country and CN code; the production route marker |
 | CBAM benchmarks, definitive period | European Commission, DG TAXUD, 13 Feb 2026 | Implementing Regulation (EU) 2025/2620, Annex, point 5 | Column A (process) and Column B (whole chain) benchmarks |
 
-Links and SHA-256 hashes of the exact files are in `tools/sources.json` and in the header of
+Links to the exact files are in `tools/sources.json`; their SHA-256 hashes are in the header of
 each generated module under `app/src/data/`. The Commission states that the Excel files are
 informative and that the regulations hold the legally binding values.
 
