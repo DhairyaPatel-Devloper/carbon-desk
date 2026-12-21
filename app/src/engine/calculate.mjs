@@ -85,6 +85,22 @@ function money({ certificatesPerTonne, price, quantityT }) {
 }
 
 /**
+ * The core rule on its own: certificates per tonne for given emissions and benchmark.
+ * certificates = max(0, SEE - CBAM factor x CSCF x benchmark)
+ */
+export function obligationPerTonne({ see, benchmarkValue, year, cscf }) {
+  const y = checkYear(year);
+  if (!y.ok) return y;
+  const e = toNumber(see);
+  const b = toNumber(benchmarkValue);
+  if (e === null || e < 0) return fail('bad_see', 'Emissions per tonne must be a number that is zero or more.', { field: 'see' });
+  if (b === null || b < 0) return fail('bad_benchmark', 'The benchmark must be a number that is zero or more.', { field: 'benchmarkValue' });
+  const f = freeAllocationFactors(y.value, cscf);
+  const sefa = f.cbamFactor * f.cscf * b;
+  return ok({ year: y.value, see: r6(e), sefa: r6(sefa), certificatesPerTonne: r6(Math.max(0, e - sefa)) });
+}
+
+/**
  * What the importer pays when the producer gives no verified data.
  * input: { cn, country, year, quantityT?, priceEur?, cscf?, route? }
  */
