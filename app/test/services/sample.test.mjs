@@ -55,7 +55,7 @@ test('the sample exporter loads through the real services and tells a complete s
   assert.equal(detail.result.actions[0].id, verify.id);
   close(verify.savingPerTonneEur, 0.6 * ((4.697 - 1.3299) - (0.25 - 0.06435)) * 82.32);
   const mill = detail.tasks.find((t) => t.status === 'submitted');
-  const accepted = await api.reviewSupplierAnswer({ requestId: first.request.id, taskId: mill.id, decision: 'accept' });
+  const accepted = await api.reviewSupplierAnswer({ requestId: first.request.id, taskId: mill.id, decision: 'accept', submittedAt: mill.data.submittedAt });
   assert.equal(accepted.ok, true);
   close(detail.result.declarable.costPerTonneEur - accepted.value.result.declarable.costPerTonneEur, verify.savingPerTonneEur);
 
@@ -98,6 +98,11 @@ test('before set-up only an administrator can choose the project', async () => {
   const api = buildResolvers({ store: w.ctx.store, jira: w.ctx.jira, formUrl: w.ctx.formUrl, now: w.ctx.now });
   const boot = await api.bootstrap();
   assert.equal(boot.value.access.setup, false);
+  // A project administrator who is not a site administrator cannot do the first set-up either.
+  const projectAdmin = context({ permissions: { ADMINISTER: false } });
+  const projectAdminApi = buildResolvers({ store: projectAdmin.ctx.store, jira: projectAdmin.ctx.jira, formUrl: projectAdmin.ctx.formUrl, now: projectAdmin.ctx.now });
+  assert.equal((await projectAdminApi.bootstrap()).value.access.setup, false);
+  assert.equal((await projectAdminApi.saveSettings({ companyName: 'X', country: 'India', projectKey: 'CD', year: 2026 })).error.code, 'forbidden');
   assert.equal((await api.saveSettings({ companyName: 'X', country: 'India', projectKey: 'CD', year: 2026 })).error.code, 'forbidden');
   const admin = context();
   const adminApi = buildResolvers({ store: admin.ctx.store, jira: admin.ctx.jira, formUrl: admin.ctx.formUrl, now: admin.ctx.now });

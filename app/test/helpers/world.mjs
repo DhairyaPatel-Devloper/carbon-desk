@@ -36,5 +36,7 @@ export async function exporter(options = {}) {
   return { ...world, settings: settings.value, mill: mill.value, product: product.value };
 }
 
-export const PDF = Buffer.concat([Buffer.from('%PDF-1.4\n'), Buffer.alloc(200, 0x20)]).toString('base64');
+// A file that starts and ends like a PDF (the app checks both ends).
+export const pdfBytes = (filler = 200) => Buffer.concat([Buffer.from('%PDF-1.4\n'), Buffer.alloc(filler, 0x20), Buffer.from('\n%%EOF\n')]);
+export const PDF = pdfBytes().toString('base64');
 export const tokenOf = (url) => new URL(url).searchParams.get('t');

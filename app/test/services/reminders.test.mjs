@@ -20,7 +20,7 @@ test('open tasks are reminded 7, 3, 1 and 0 days before the due date, then every
   assert.equal(on('2027-01-11'), null);
   assert.match(on('2027-01-13'), /was due 3 days ago/);
   assert.match(on('2027-01-07', { status: 'open', kind: 'fuel' }), /These figures are still needed/);
-  assert.equal(on('2027-01-07', { ...open, lastReminderOn: '2027-01-07' }), null); // once a day at most
+  assert.equal(reminderFor(open, request, '2027-01-07', '2027-01-07'), null); // once a day at most
   assert.equal(on('2027-01-07', { ...open, status: 'accepted' }), null);
 });
 
@@ -46,6 +46,9 @@ test('a run comments on the right Jira tasks once, and not again the same day', 
   assert.equal(texts.filter((t) => /Nordbolt GmbH \(sample\) is due in 7 days/.test(t)).length, 1);
   const again = await runReminders(w.ctx);
   assert.equal(again.value.reminded, 0);
+  // The reminder keeps its marks in its own keys and never rewrites a task.
+  assert.equal((await w.ctx.store.list('reminded:')).length, 4);
+  for (const row of await w.ctx.store.list('task:')) assert.equal(row.value.lastReminderOn, undefined);
 });
 
 test('a run on an app that is not set up does nothing', async () => {

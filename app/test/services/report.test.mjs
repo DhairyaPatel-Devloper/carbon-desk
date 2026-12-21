@@ -79,7 +79,8 @@ test('the sheet content: default case, own process, precursors, proof and limits
 
   // Accept Mill A's figure, then build: one input verified, one on the default value.
   const detail = (await api.getRequest({ id: first.request.id })).value;
-  await api.reviewSupplierAnswer({ requestId: first.request.id, taskId: detail.tasks.find((t) => t.status === 'submitted').id, decision: 'accept' });
+  const waiting = detail.tasks.find((t) => t.status === 'submitted');
+  await api.reviewSupplierAnswer({ requestId: first.request.id, taskId: waiting.id, decision: 'accept', submittedAt: waiting.data.submittedAt });
   const loaded = await loadRequest(ctx.store, first.request.id);
   const result = computeResult(settings, loaded.request, loaded.tasks);
   const report = buildReport({ settings, ...loaded, result, now: ctx.now(), preparedBy: 'Asha Patel' });
@@ -97,8 +98,13 @@ test('the sheet content: default case, own process, precursors, proof and limits
     /Mill A, scrap-based\s/,
     /verified value from the/,
     /no supplier data, so the EU/,
-    /SAMPLE verification/,
-    /accepted by Asha Patel/,
+    /SAMPLE/,
+    /report\.pdf/,
+    /Status \(Carbon Desk\)\s+As stated by the supplier/,
+    /Verified figure,/,
+    /accepted by Asha Patel\./,
+    /says it is\s+verified/,
+    /No answer\. EU default/,
     /not a verification report/,
     /Page 1 of \d/,
   ]) {

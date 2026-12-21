@@ -13,9 +13,9 @@ export const MAX_COMMENTS_PER_RUN = 40;
 
 const dayNumber = (iso) => Math.floor(new Date(`${String(iso).slice(0, 10)}T00:00:00Z`).getTime() / 86400000);
 
-export function reminderFor(task, request, today) {
+export function reminderFor(task, request, today, lastRemindedOn) {
   const todayNumber = dayNumber(today);
-  if (task.lastReminderOn === today) return null;
+  if (lastRemindedOn === today) return null;
   const daysLeft = dayNumber(request.dueDate) - todayNumber;
   const due = daysLeft > 1 ? `in ${daysLeft} days` : daysLeft === 1 ? 'tomorrow' : daysLeft === 0 ? 'today' : `${-daysLeft} day${daysLeft === -1 ? '' : 's'} ago`;
 
@@ -49,12 +49,15 @@ export async function runReminders(ctx) {
       const task = taskRow.value;
       summary.tasks += 1;
       if (!task.issueKey || summary.reminded >= MAX_COMMENTS_PER_RUN) continue;
-      const text = reminderFor(task, request, today);
+      // The mark lives in its own key, so this run never writes a task record and cannot undo
+      // an answer or an acceptance that arrives while it is running.
+      const markKey = `reminded:${request.id}:${task.id}`;
+      const text = reminderFor(task, request, today, await ctx.store.get(markKey));
       if (!text) continue;
       const sent = await ctx.jira.comment(task.issueKey, doc(p(text)));
       if (sent.ok) {
         summary.reminded += 1;
-        await ctx.store.set(taskRow.key, { ...task, lastReminderOn: today });
+        await ctx.store.set(markKey, today);
       } else {
         summary.failed += 1;
       }

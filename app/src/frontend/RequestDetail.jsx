@@ -82,6 +82,8 @@ const SupplierTask = ({ boot, task, request, canEdit, link, onLink, onReview, bu
   const [returning, setReturning] = useState(false);
   const [reason, setReason] = useState('');
   const d = task.data;
+  const proofs = (task.proofs || []).filter((x) => !x.stale);
+  const registered = request.product.inputs.find((x) => x.id === task.inputId)?.country;
   const message = link
     ? `Hello, ${boot.settings.companyName} needs the carbon figure for the ${task.inputName} you supply. Our buyer in Europe has to report it under the EU carbon border rule (CBAM). Please open this private link and answer by ${dateText(request.dueDate)}. It takes about 3 minutes and works on a phone. The form is also in Hindi and Gujarati.\n${link.url}`
     : '';
@@ -89,13 +91,15 @@ const SupplierTask = ({ boot, task, request, canEdit, link, onLink, onReview, bu
     <Stack space="space.100">
       <Row>
         <Counts kind={task.counts} />
-        {(task.proofs || []).length ? <Lozenge appearance="new">{`${task.proofs.length} proof file${task.proofs.length === 1 ? '' : 's'} on the work item`}</Lozenge> : null}
+        {proofs.length ? <Lozenge appearance="new">{`${proofs.length} proof file${proofs.length === 1 ? '' : 's'} on the work item`}</Lozenge> : null}
       </Row>
       {d && d.answer === 'number' ? (
         <Stack space="space.050">
           <Text>{`${task.supplierName} reported ${num(d.see, 4)} t CO2e per tonne for ${d.period}, from ${d.installation}, ${d.country}${d.route ? ` (route ${d.route})` : ''}.`}</Text>
           <Text>{d.verified ? 'They say an accredited verifier checked it.' : 'They say it has not been verified.'}{` Filled in by ${d.contactName} (${d.contact}).`}</Text>
-          {d.note ? <Text color="color.text.subtle">{`Note: ${d.note}`}</Text> : null}
+          {d.note ? <Text color="color.text.subtle">{`Their note: ${d.note}`}</Text> : null}
+          {registered && d.country !== registered ? <Text color="color.text.danger">{`They say the plant is in ${d.country}, but this supplier is registered in ${registered}. Check which is right before you accept.`}</Text> : null}
+          {d.verified && task.status === 'submitted' ? <Text color="color.text.subtle">Open the Jira task and read the report before you accept. The figure counts as verified only after you accept it.</Text> : null}
         </Stack>
       ) : null}
       {d && d.answer === 'no_number' ? (
@@ -256,7 +260,19 @@ export const RequestDetail = ({ boot, id, initial, onBack, reload }) => {
     }
   };
   const saveOwn = (task) => async (data) => refresh(await run(task.id, 'saveOwnData', { requestId: request.id, taskId: task.id, data }, task.id));
-  const review = (task) => async (decision) => refresh(await run(task.id, 'reviewSupplierAnswer', { requestId: request.id, taskId: task.id, ...decision }, task.id));
+  const review = (task) => async (decision) => {
+    setBusy(task.id);
+    setTaskError({});
+    const r = await call('reviewSupplierAnswer', { requestId: request.id, taskId: task.id, submittedAt: task.data?.submittedAt, ...decision });
+    setBusy(null);
+    if (r.ok) {
+      setWarnings(r.warnings || []);
+      return refresh(r.value);
+    }
+    // The supplier answered again while this page was open: show the new answer, do not accept blindly.
+    if (r.error.code === 'answer_changed' && r.error.latest) setView(r.error.latest);
+    return setTaskError({ [task.id]: r.error });
+  };
   const makeLink = (task) => async () => {
     const link = await run(task.id, 'newSupplierLink', { requestId: request.id, taskId: task.id }, task.id);
     if (link) setLinks((all) => ({ ...all, [task.id]: link }));

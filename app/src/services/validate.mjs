@@ -4,10 +4,11 @@ import { fail, ok, toNumber } from '../engine/result.mjs';
 
 // Control characters (other than tab and new line) never belong in what people type here.
 // eslint-disable-next-line no-control-regex -- removing control characters is the point
-const CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
+const CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g;
 
 export function cleanText(value) {
-  if (value === undefined || value === null) return '';
+  // Only what a person can type counts as text. Lists and objects are refused, never turned into words.
+  if (typeof value !== 'string' && typeof value !== 'number') return '';
   return String(value).replace(CONTROL, '').replace(/\r\n?/g, '\n').trim();
 }
 
@@ -24,6 +25,9 @@ export function text(value, { field, label, max = 120, required = true, multilin
 export function number(value, { field, label, min = 0, max = 1e9, required = true, moreThanMin = false }) {
   if (value === undefined || value === null || String(value).trim() === '') {
     return required ? fail('required', `${label} is needed.`, { field }) : ok(null);
+  }
+  if (typeof value === 'string' && /^\s*-?\d{1,3}(,\d{3})+\s*$/.test(value)) {
+    return fail('unclear_number', `${label}: "${value.trim()}" could mean two things. Write it without a comma for thousands, for example 1000 or 1.5.`, { field });
   }
   const n = toNumber(value);
   if (n === null) return fail('not_a_number', `${label} must be a number.`, { field });

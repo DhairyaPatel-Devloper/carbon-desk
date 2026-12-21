@@ -16,7 +16,7 @@ const MAX_ENERGY_GJ_PER_LINE = 5e7;
  *   taken from their supplier's bill or data sheet. It is reported back as "user value".
  */
 export function fuelEmissions(entry) {
-  const fuel = FUEL_BY_KEY[entry?.fuel];
+  const fuel = typeof entry?.fuel === 'string' && Object.hasOwn(FUEL_BY_KEY, entry.fuel) ? FUEL_BY_KEY[entry.fuel] : undefined;
   if (!fuel) {
     return fail('unknown_fuel', 'Choose a fuel from the official list.', { field: 'fuel' });
   }

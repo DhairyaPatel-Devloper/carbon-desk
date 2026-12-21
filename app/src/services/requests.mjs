@@ -12,6 +12,7 @@ import { totalFuelEmissions } from '../engine/fuels.mjs';
 import { fail, ok, r6 } from '../engine/result.mjs';
 import { b, doc, facts, h, note, p, ul } from '../jira/adf.mjs';
 import { TOKEN_PATTERN, hashToken, newId, newToken, sameHash } from './ids.mjs';
+import { withLock } from './lock.mjs';
 import { getProduct } from './products.mjs';
 import { computeResult, inputKind, summarise } from './results.mjs';
 import { getSettings } from './settings.mjs';
@@ -22,6 +23,7 @@ export const MAX_REQUESTS = 200;
 export const LINK_DAYS = 21;
 export const MAX_SUBMISSIONS = 20;
 export const MAX_FUEL_LINES = 12;
+export const MAX_ACTION_TASKS = 30;
 const LABEL = 'carbon-desk';
 
 const requestKey = (id) => `request:${id}`;
@@ -71,7 +73,10 @@ export async function listRequests(ctx) {
   const settings = await getSettings(ctx.store);
   if (!settings) return ok([]);
   const rows = await ctx.store.list('request:');
-  const out = await Promise.all(rows.map(async (row) => view(settings, row.value, await loadTasks(ctx.store, row.value), { full: false })));
+  const out = [];
+  for (let i = 0; i < rows.length; i += 20) {
+    out.push(...(await Promise.all(rows.slice(i, i + 20).map(async (row) => view(settings, row.value, await loadTasks(ctx.store, row.value), { full: false })))));
+  }
   out.sort((a, b2) => (a.request.dueDate < b2.request.dueDate ? -1 : a.request.dueDate > b2.request.dueDate ? 1 : a.request.createdAt < b2.request.createdAt ? -1 : 1));
   return ok(out);
 }
@@ -153,6 +158,7 @@ async function freshLink(ctx, task, request) {
   const expires = new Date(ctx.now().getTime() + LINK_DAYS * 86400000).toISOString();
   task.tokenHash = hashToken(token);
   task.tokenExpires = expires;
+  task.submissions = 0; // a new link is a fresh start
   await ctx.store.set(tokenKey(task.tokenHash), { requestId: request.id, taskId: task.id, expires });
   const baseUrl = await ctx.formUrl();
   return { taskId: task.id, supplierName: task.supplierName, inputName: task.inputName, url: `${baseUrl}?t=${token}`, expires };
@@ -248,15 +254,20 @@ export async function createRequest(ctx, input) {
         createdAt: request.createdAt,
       };
       let warning = null;
-      const created = await issueFor(ctx, { settings, request, types, spec });
-      if (created.ok) {
-        task.issueKey = created.value.key;
-        task.issueId = created.value.id;
-        await ctx.store.set(issueKey(task.issueId), { requestId: request.id, taskId: task.id });
-      } else {
-        warning = `The Jira task "${spec.title}" could not be created: ${created.error.message}`;
+      let link = null;
+      try {
+        const created = await issueFor(ctx, { settings, request, types, spec });
+        if (created.ok) {
+          task.issueKey = created.value.key;
+          task.issueId = created.value.id;
+          await ctx.store.set(issueKey(task.issueId), { requestId: request.id, taskId: task.id });
+        } else {
+          warning = `The Jira task "${spec.title}" could not be created: ${created.error.message}`;
+        }
+        link = task.kind === 'supplier' ? await freshLink(ctx, task, request) : null;
+      } catch (err) {
+        warning = `The task "${spec.title}" was only partly set up: ${String(err?.message || err).slice(0, 120)}`;
       }
-      const link = task.kind === 'supplier' ? await freshLink(ctx, task, request) : null;
       await ctx.store.set(taskKey(request.id, task.id), task);
       return { task, link, warning };
     })
@@ -290,14 +301,29 @@ async function loadTask(store, requestId, taskId) {
   return task ? { ...loaded, task } : null;
 }
 
+// Reads the task again inside a short lock, lets `change` edit it, and writes it back.
+// Two writers therefore never undo each other. `change` may return a failure to stop.
+async function updateTask(ctx, requestId, taskId, change) {
+  return withLock(ctx.store, `task:${requestId}:${taskId}`, async () => {
+    const task = await ctx.store.get(taskKey(requestId, taskId));
+    if (!task) return fail('unknown_task', 'This task no longer exists.', {});
+    const stop = await change(task);
+    if (stop && stop.ok === false) return stop;
+    await ctx.store.set(taskKey(requestId, taskId), task);
+    return ok(task);
+  });
+}
+
+const oneLine = (text) => String(text ?? '').replace(/\s+/g, ' ').trim();
+
 export async function saveOwnData(ctx, requestId, taskId, input) {
   const found = await loadTask(ctx.store, requestId, taskId);
   if (!found || !['fuel', 'production'].includes(found.task.kind)) return fail('unknown_task', 'This task no longer exists.', {});
-  const { task, request } = found;
+  const { request } = found;
   let data;
   let line;
 
-  if (task.kind === 'fuel') {
+  if (found.task.kind === 'fuel') {
     const lines = Array.isArray(input?.fuels) ? input.fuels : [];
     if (lines.length > MAX_FUEL_LINES) return fail('too_many_lines', `List at most ${MAX_FUEL_LINES} fuels.`, { field: 'fuels' });
     if (lines.length === 0 && input?.noFuel !== true) {
@@ -320,9 +346,12 @@ export async function saveOwnData(ctx, requestId, taskId, input) {
     line = `Production entered: ${output.value} t of ${request.product.name} in ${request.year}.`;
   }
 
-  task.data = { ...data, savedAt: ctx.now().toISOString(), savedBy: ctx.user?.displayName || null };
-  task.status = 'accepted';
-  await ctx.store.set(taskKey(request.id, task.id), task);
+  const saved = await updateTask(ctx, request.id, taskId, (task) => {
+    task.data = { ...data, savedAt: ctx.now().toISOString(), savedBy: ctx.user?.displayName || null };
+    task.status = 'accepted';
+  });
+  if (!saved.ok) return saved;
+  const task = saved.value;
 
   const warnings = [];
   if (task.issueKey) {
@@ -340,68 +369,101 @@ export async function saveOwnData(ctx, requestId, taskId, input) {
 export async function newSupplierLink(ctx, requestId, taskId) {
   const found = await loadTask(ctx.store, requestId, taskId);
   if (!found || found.task.kind !== 'supplier') return fail('unknown_task', 'This task no longer exists.', {});
-  if (found.task.status === 'accepted') return fail('closed', 'This answer has been accepted, so the link is closed.', {});
-  const link = await freshLink(ctx, found.task, found.request);
-  await ctx.store.set(taskKey(found.request.id, found.task.id), found.task);
-  return ok(link);
+  let link;
+  const updated = await updateTask(ctx, found.request.id, taskId, async (task) => {
+    if (task.status === 'accepted') return fail('closed', 'This answer has been accepted, so the link is closed.', {});
+    link = await freshLink(ctx, task, found.request);
+    return null;
+  });
+  return updated.ok ? ok(link) : updated;
 }
+
+const GONE = () => fail('link_invalid', 'This link is not valid any more. Ask the company that sent it for a new one.', {});
 
 // Finds the task a supplier link points to. Every failure looks the same from outside.
 export async function resolveToken(store, token, now) {
-  const gone = fail('link_invalid', 'This link is not valid any more. Ask the company that sent it for a new one.', {});
-  if (typeof token !== 'string' || !TOKEN_PATTERN.test(token)) return gone;
+  if (typeof token !== 'string' || !TOKEN_PATTERN.test(token)) return GONE();
   const hash = hashToken(token);
   const entry = await store.get(tokenKey(hash));
-  if (!entry || !entry.expires || new Date(entry.expires).getTime() < now.getTime()) return gone;
+  if (!entry || !entry.expires || new Date(entry.expires).getTime() < now.getTime()) return GONE();
   const found = await loadTask(store, entry.requestId, entry.taskId);
-  if (!found || !found.task.tokenHash || !sameHash(found.task.tokenHash, hash)) return gone;
+  if (!found || !found.task.tokenHash || !sameHash(found.task.tokenHash, hash)) return GONE();
   const settings = await getSettings(store);
-  if (!settings) return gone;
+  if (!settings) return GONE();
   const input = found.request.product.inputs.find((x) => x.id === found.task.inputId);
-  if (!input) return gone;
+  if (!input) return GONE();
   return ok({ settings, request: found.request, task: found.task, input });
+}
+
+// Proof files that still stand behind the answer on file (not replaced, not returned).
+export const currentProofs = (task) => (task?.proofs || []).filter((x) => !x.stale);
+
+// Is this the same statement as the one already on file? If not, earlier proof files no longer back it.
+function sameAnswer(stored, answer) {
+  if (!stored || stored.answer !== answer.answer) return false;
+  if (answer.answer !== 'number') return true;
+  return ['see', 'period', 'installation', 'country', 'route'].every((key) => stored[key] === answer[key]);
 }
 
 export async function submitSupplierAnswer(ctx, token, form, proofInput) {
   const resolved = await resolveToken(ctx.store, token, ctx.now());
   if (!resolved.ok) return resolved;
-  const { request, task, input } = resolved.value;
-  if (task.status === 'accepted') return fail('closed', 'Your answer has already been accepted. Nothing more is needed.', {});
-  if ((task.submissions || 0) >= MAX_SUBMISSIONS) {
-    return fail('too_many_submissions', 'This link has been used too many times. Ask for a new one.', {});
-  }
+  const { request, task: seen, input } = resolved.value;
+  const closed = () => fail('closed', 'Your answer has already been accepted. Nothing more is needed.', {});
+  if (seen.status === 'accepted') return closed();
+  const tokenHash = hashToken(token);
+  const stillThisLink = (task) => Boolean(task.tokenHash) && sameHash(task.tokenHash, tokenHash);
 
   const answer = checkSupplierAnswer(form, { cn: input.cn, year: request.year, thisYear: ctx.now().getUTCFullYear() });
   if (!answer.ok) return answer;
   const proof = checkProof(proofInput);
   if (!proof.ok) return proof;
-  const hadProof = (task.proofs || []).length > 0;
-  if (answer.value.answer === 'number' && answer.value.verified && !proof.value && !hadProof) {
-    return fail('proof_needed', 'Attach the verification report (PDF or photo). Without it the figure counts as an estimate.', { field: 'proof' });
-  }
-
-  const warnings = [...answer.warnings];
-  const proofs = [...(task.proofs || [])];
-  if (proof.value && task.issueKey) {
-    const attached = await bestEffort(warnings, 'File', ctx.jira.attach(task.issueKey, proof.value));
-    if (attached?.ok) {
-      proofs.push({ filename: attached.value.filename, size: proof.value.size, attachmentId: attached.value.id, at: ctx.now().toISOString() });
-    } else {
-      return fail('file_not_stored', 'Your file could not be stored. Please try again in a minute.', { field: 'proof' });
-    }
-  } else if (proof.value) {
+  const proofNeeded = () => fail('proof_needed', 'Attach the verification report (PDF or photo). Without it the figure counts as an estimate.', { field: 'proof' });
+  const claimsVerified = answer.value.answer === 'number' && answer.value.verified;
+  // A report sent earlier only backs this answer if the answer is the same one.
+  if (claimsVerified && !proof.value && !(sameAnswer(seen.data, answer.value) && currentProofs(seen).length)) return proofNeeded();
+  if (proof.value && !seen.issueKey) {
     return fail('file_not_stored', 'Your file could not be stored. Please ask the company that sent the link.', { field: 'proof' });
   }
 
-  task.data = { ...answer.value, submittedAt: ctx.now().toISOString() };
-  task.proofs = proofs;
-  task.status = 'submitted';
-  task.returned = null;
-  task.submissions = (task.submissions || 0) + 1;
-  await ctx.store.set(taskKey(request.id, task.id), task);
+  // Count the attempt before anything is uploaded, so many answers sent at once cannot pass the limit.
+  const counted = await updateTask(ctx, request.id, seen.id, (task) => {
+    if (!stillThisLink(task)) return GONE();
+    if (task.status === 'accepted') return closed();
+    if ((task.submissions || 0) >= MAX_SUBMISSIONS) return fail('too_many_submissions', 'This link has been used too many times. Ask for a new one.', {});
+    task.submissions = (task.submissions || 0) + 1;
+    return null;
+  });
+  if (!counted.ok) return counted;
+
+  const warnings = [...answer.warnings];
+  let uploaded = null;
+  if (proof.value) {
+    const attached = await bestEffort(warnings, 'File', ctx.jira.attach(seen.issueKey, proof.value));
+    if (!attached?.ok) return fail('file_not_stored', 'Your file could not be stored. Please try again in a minute.', { field: 'proof' });
+    uploaded = { filename: attached.value.filename, size: proof.value.size, attachmentId: attached.value.id, at: ctx.now().toISOString() };
+  }
+
+  // Write onto the task as it is now: if it was accepted or its link replaced meanwhile, stop.
+  const saved = await updateTask(ctx, request.id, seen.id, (task) => {
+    if (!stillThisLink(task)) return GONE();
+    if (task.status === 'accepted') return closed();
+    const same = sameAnswer(task.data, answer.value);
+    const proofs = (task.proofs || []).map((x) => (same || x.stale ? x : { ...x, stale: true }));
+    if (uploaded) proofs.push(uploaded);
+    if (claimsVerified && !proofs.some((x) => !x.stale)) return proofNeeded();
+    task.data = { ...answer.value, submittedAt: ctx.now().toISOString() };
+    task.proofs = proofs;
+    task.status = 'submitted';
+    task.returned = null;
+    return null;
+  });
+  if (!saved.ok) return saved;
+  const task = saved.value;
 
   if (task.issueKey) {
     const d = task.data;
+    const files = currentProofs(task);
     const body =
       d.answer === 'number'
         ? doc(
@@ -409,22 +471,23 @@ export async function submitSupplierAnswer(ctx, token, form, proofInput) {
             facts([
               ['Emissions', `${d.see} t CO2e per tonne of ${input.name}`],
               ['Year covered', d.period],
-              ['Plant', `${d.installation}, ${d.country}`],
+              ['Plant', `${oneLine(d.installation)}, ${d.country}`],
               ['Production route', d.route],
               ['Checked by an accredited verifier', d.verified ? 'Yes, according to the supplier' : 'No'],
-              ['Proof files on this work item', proofs.length ? proofs.map((x) => x.filename).join(', ') : 'none'],
-              ['Filled in by', `${d.contactName} (${d.contact})`],
-              ['Note', d.note],
+              ['Proof files for this answer', files.length ? files.map((x) => x.filename).join(', ') : 'none'],
+              ['Filled in by (as typed by the supplier)', `${oneLine(d.contactName)} (${oneLine(d.contact)})`],
+              ['Note (as typed by the supplier)', oneLine(d.note)],
             ]),
+            d.country !== input.country ? note(`The supplier says the plant is in ${d.country}, but this supplier is registered in ${input.country}. Check which is right.`, 'warning') : null,
             note('Check the figure and the proof, then accept or return it in Carbon Desk. Until it is accepted with a verification report, the EU default value still applies.', 'warning')
           )
         : doc(
             p(b(`${task.supplierName} answered: they do not have this number.`)),
             facts([
-              ['Mill or producer', d.millName],
-              ['Mill contact', d.millContact],
-              ['Filled in by', `${d.contactName} (${d.contact})`],
-              ['Note', d.note],
+              ['Mill or producer (as typed by the supplier)', oneLine(d.millName)],
+              ['Mill contact (as typed by the supplier)', oneLine(d.millContact)],
+              ['Filled in by (as typed by the supplier)', `${oneLine(d.contactName)} (${oneLine(d.contact)})`],
+              ['Note (as typed by the supplier)', oneLine(d.note)],
             ]),
             note('The EU default value applies to this input until a figure arrives. You can send the same link to the mill.', 'warning')
           );
@@ -439,34 +502,55 @@ export async function submitSupplierAnswer(ctx, token, form, proofInput) {
 export async function reviewSupplierAnswer(ctx, requestId, taskId, input) {
   const found = await loadTask(ctx.store, requestId, taskId);
   if (!found || found.task.kind !== 'supplier') return fail('unknown_task', 'This task no longer exists.', {});
-  const { task, request } = found;
-  if (task.status !== 'submitted') return fail('nothing_to_review', 'There is no new answer to check.', {});
+  const { request } = found;
   const decision = v.oneOf(input?.decision, ['accept', 'return'], { field: 'decision', label: 'Decision' });
   if (!decision.ok) return decision;
   const reason = v.text(input?.reason, { field: 'reason', label: 'Reason', max: 500, required: decision.value === 'return', multiline: true });
   if (!reason.ok) return reason;
 
   const who = ctx.user?.displayName || 'a team member';
-  const warnings = [];
+  let reviewed;
+  const updated = await updateTask(ctx, request.id, taskId, (task) => {
+    if (task.status !== 'submitted') return fail('nothing_to_review', 'There is no new answer to check.', {});
+    // The decision must be about the answer the person was looking at, not one that arrived since.
+    if (typeof input?.submittedAt !== 'string' || input.submittedAt !== task.data?.submittedAt) {
+      return fail('answer_changed', 'The supplier sent a new answer after you opened this page. The page has the new one now; please check it again.', {});
+    }
+    reviewed = task.data;
+    if (decision.value === 'accept') {
+      task.status = 'accepted';
+      task.reviewedAt = ctx.now().toISOString();
+      task.reviewedBy = who;
+    } else {
+      task.returned = { data: task.data, reason: reason.value, at: ctx.now().toISOString(), by: who };
+      task.data = null;
+      task.status = 'open';
+      task.proofs = (task.proofs || []).map((x) => ({ ...x, stale: true })); // they backed the returned answer
+    }
+    return null;
+  });
+  if (!updated.ok) {
+    if (updated.error.code !== 'answer_changed') return updated;
+    const fresh = await getRequest(ctx, request.id);
+    return fail('answer_changed', updated.error.message, { latest: fresh.ok ? fresh.value : null });
+  }
+  const task = updated.value;
+
   let line;
   if (decision.value === 'accept') {
-    task.status = 'accepted';
-    task.reviewedAt = ctx.now().toISOString();
-    task.reviewedBy = who;
     const kind = inputKind(task);
+    const what = reviewed.answer === 'number' ? `${reviewed.see} t CO2e per tonne for ${reviewed.period}, ${oneLine(reviewed.installation)}, ${reviewed.country}` : null;
+    const files = currentProofs(task).map((x) => x.filename).join(', ');
     line =
       kind === 'verified'
-        ? `Accepted by ${who} as a verified figure. It now replaces the EU default value for this input.`
+        ? `Accepted by ${who} as a verified figure: ${what}. Proof checked: ${files}. It now replaces the EU default value for this input.`
         : kind === 'estimate'
-          ? `Accepted by ${who} as an estimate. The EU default value still applies until a verification report is attached.`
+          ? `Accepted by ${who} as an estimate: ${what}. The EU default value still applies until a verification report is attached.`
           : `Closed by ${who}: no figure from this supplier, so the EU default value applies.`;
   } else {
-    task.returned = { data: task.data, reason: reason.value, at: ctx.now().toISOString(), by: who };
-    task.data = null;
-    task.status = 'open';
-    line = `Returned to the supplier by ${who}: ${reason.value}`;
+    line = `Returned to the supplier by ${who}: ${oneLine(reason.value)}`;
   }
-  await ctx.store.set(taskKey(request.id, task.id), task);
+  const warnings = [];
   if (task.issueKey) {
     await Promise.all([
       bestEffort(warnings, 'Jira comment', ctx.jira.comment(task.issueKey, doc(p(line)))),
@@ -483,53 +567,63 @@ const money = (n) => (n === null || n === undefined ? null : `EUR ${Number(n).to
 
 export async function createActionTask(ctx, requestId, actionId) {
   const settings = await getSettings(ctx.store);
-  const loaded = await loadRequest(ctx.store, requestId);
-  if (!settings || !loaded) return fail('unknown_request', 'This request no longer exists.', {});
-  const { request, tasks } = loaded;
-  const existing = (request.actionTasks || []).find((x) => x.actionId === actionId);
-  if (existing) return ok({ ...existing, already: true });
-  const result = computeResult(settings, request, tasks);
-  const action = result.ready ? result.actions.find((x) => x.id === actionId) : null;
-  if (!action) return fail('unknown_action', 'This action is not on the list any more. Refresh and try again.', {});
+  if (!settings || !validId(requestId, 'req')) return fail('unknown_request', 'This request no longer exists.', {});
+  // One at a time per request, so two clicks (or a person and the agent) cannot make two tasks.
+  return withLock(ctx.store, `request:${requestId}`, async () => {
+    const loaded = await loadRequest(ctx.store, requestId);
+    if (!loaded) return fail('unknown_request', 'This request no longer exists.', {});
+    const { request, tasks } = loaded;
+    const existing = (request.actionTasks || []).find((x) => x.actionId === actionId);
+    if (existing) return ok({ ...existing, already: true });
+    if ((request.actionTasks || []).length >= MAX_ACTION_TASKS) return fail('too_many', 'This request already has many action tasks. Finish or delete some in Jira first.', {});
+    const result = computeResult(settings, request, tasks);
+    const action = result.ready ? result.actions.find((x) => x.id === actionId) : null;
+    if (!action) return fail('unknown_action', 'This action is not on the list any more. Refresh and try again.', {});
 
-  const typeList = await ctx.jira.issueTypes(settings.projectId);
-  if (!typeList.ok) return typeList;
-  const types = pickTypes(typeList.value);
-  const created = await issueFor(ctx, {
-    settings,
-    request,
-    types,
-    spec: {
-      title: action.title,
-      body: doc(
-        p(action.detail),
-        facts([
-          ['Saving for the buyer', action.status === 'calculated' ? `${money(action.savingPerTonneEur)} per tonne${action.savingTotalEur !== null ? `, ${money(action.savingTotalEur)} on this order` : ''}` : null],
-          ['At stake', action.status === 'needs_number' ? `up to ${money(action.atStakePerTonneEur)} per tonne${action.atStakeTotalEur !== null ? `, ${money(action.atStakeTotalEur)} on this order` : ''}` : null],
-          ['Proof needed', action.evidence],
-        ]),
-        note(action.status === 'calculated' ? 'Calculated by Carbon Desk with the EU method from the data entered for this request.' : 'No figure from the supplier yet, so this is the amount at stake, not a promised saving.')
-      ),
-    },
+    const typeList = await ctx.jira.issueTypes(settings.projectId);
+    if (!typeList.ok) return typeList;
+    const types = pickTypes(typeList.value);
+    const created = await issueFor(ctx, {
+      settings,
+      request,
+      types,
+      spec: {
+        title: action.title,
+        body: doc(
+          p(action.detail),
+          facts([
+            ['Saving for the buyer', action.status === 'calculated' ? `${money(action.savingPerTonneEur)} per tonne${action.savingTotalEur !== null ? `, ${money(action.savingTotalEur)} on this order` : ''}` : null],
+            ['At stake', action.status === 'needs_number' ? `up to ${money(action.atStakePerTonneEur)} per tonne${action.atStakeTotalEur !== null ? `, ${money(action.atStakeTotalEur)} on this order` : ''}` : null],
+            ['Proof needed', action.evidence],
+          ]),
+          note(action.status === 'calculated' ? 'Calculated by Carbon Desk with the EU method from the data entered for this request.' : 'No figure from the supplier yet, so this is the amount at stake, not a promised saving.')
+        ),
+      },
+    });
+    if (!created.ok) return created;
+    const record = { actionId, issueKey: created.value.key, issueId: created.value.id, title: action.title, createdAt: ctx.now().toISOString() };
+    const latest = (await ctx.store.get(requestKey(request.id))) || request;
+    latest.actionTasks = [...(latest.actionTasks || []), record];
+    await ctx.store.set(requestKey(request.id), latest);
+    return ok(record);
   });
-  if (!created.ok) return created;
-  const record = { actionId, issueKey: created.value.key, issueId: created.value.id, title: action.title, createdAt: ctx.now().toISOString() };
-  request.actionTasks = [...(request.actionTasks || []), record];
-  await ctx.store.set(requestKey(request.id), request);
-  return ok(record);
 }
 
 // Removes the request from the app. The Jira work items stay, as the team's record.
+// Everything is found by prefix, so a request that was only half created is cleaned up too.
 export async function removeRequest(ctx, id) {
-  const loaded = await loadRequest(ctx.store, id);
-  if (!loaded) return fail('unknown_request', 'This request no longer exists.', {});
-  for (const task of loaded.tasks) {
+  if (!validId(id, 'req')) return fail('unknown_request', 'This request no longer exists.', {});
+  const request = await ctx.store.get(requestKey(id));
+  if (!request) return fail('unknown_request', 'This request no longer exists.', {});
+  for (const row of await ctx.store.list(`task:${id}:`)) {
+    const task = row.value;
     if (task.tokenHash) await ctx.store.del(tokenKey(task.tokenHash));
     if (task.issueId) await ctx.store.del(issueKey(task.issueId));
-    await ctx.store.del(taskKey(loaded.request.id, task.id));
+    await ctx.store.del(row.key);
   }
-  if (loaded.request.issueId) await ctx.store.del(issueKey(loaded.request.issueId));
-  await ctx.store.del(requestKey(loaded.request.id));
+  for (const row of await ctx.store.list(`reminded:${id}:`)) await ctx.store.del(row.key);
+  if (request.issueId) await ctx.store.del(issueKey(request.issueId));
+  await ctx.store.del(requestKey(id));
   return ok({ id });
 }
 

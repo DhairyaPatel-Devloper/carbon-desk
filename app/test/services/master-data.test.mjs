@@ -6,7 +6,7 @@ import { getSettings, saveSettings } from '../../src/services/settings.mjs';
 import { deleteSupplier, listSuppliers, saveSupplier } from '../../src/services/suppliers.mjs';
 import { checkProof } from '../../src/services/supplier-answer.mjs';
 import { cleanText } from '../../src/services/validate.mjs';
-import { context, exporter } from '../helpers/world.mjs';
+import { context, exporter, pdfBytes } from '../helpers/world.mjs';
 
 test('settings: the country must be in the EU tables and the project must exist', async () => {
   const { ctx } = context();
@@ -74,18 +74,59 @@ test('route options come from the benchmark table', () => {
   assert.deepEqual(routeOptions('7601', 2026).map((r) => r.letter), ['K', 'L']);
 });
 
-test('proof files: only real PDF, JPEG or PNG bytes under the size limit; names are made safe', () => {
-  const pdf = Buffer.concat([Buffer.from('%PDF-1.7'), Buffer.alloc(50)]);
+test('proof files: must begin and end like a PDF, JPEG or PNG; names are made safe', () => {
+  const pdf = pdfBytes(50);
   const good = checkProof({ name: '../../etc/pass"wd<script>.exe', data: `data:application/pdf;base64,${pdf.toString('base64')}` });
   assert.equal(good.ok, true);
   assert.equal(good.value.contentType, 'application/pdf');
   assert.match(good.value.filename, /^[A-Za-z0-9 _-]+\.pdf$/);
-  assert.equal(checkProof({ name: 'a.png', data: Buffer.from([0x89, 0x50, 0x4e, 0x47, 1, 2]).toString('base64') }).value.filename, 'a.png');
-  assert.equal(checkProof({ name: 'a.jpg', data: Buffer.from('MZ executable').toString('base64') }).error.code, 'bad_file_type');
+  const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(80, 1), Buffer.from('IEND'), Buffer.from([0xae, 0x42, 0x60, 0x82])]);
+  assert.equal(checkProof({ name: 'a.png', data: png.toString('base64') }).value.filename, 'a.png');
+  const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(80, 1), Buffer.from([0xff, 0xd9])]);
+  assert.equal(checkProof({ name: 'photo.JPEG', data: jpg.toString('base64') }).value.filename, 'photo.jpg');
+
+  const bad = (bytes) => checkProof({ name: 'verification report.pdf', data: Buffer.from(bytes).toString('base64') }).error?.code;
+  assert.equal(bad('%PDF'), 'bad_file_type'); // four bytes only
+  assert.equal(bad(`%PDF-1.4\n<html><script>alert(1)</script></html>${' '.repeat(80)}`), 'bad_file_type'); // no end marker
+  assert.equal(bad(Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.from('PK\u0003\u0004 a zip archive'.padEnd(90))])), 'bad_file_type');
+  assert.equal(bad(Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47]), Buffer.from('MZ a program'.padEnd(90))])), 'bad_file_type');
+  assert.equal(bad('MZ executable'.padEnd(100)), 'bad_file_type');
   assert.equal(checkProof({ name: 'a.pdf', data: '!!!not base64!!!' }).error.code, 'bad_file');
-  assert.equal(checkProof({ name: 'a.pdf', data: Buffer.concat([Buffer.from('%PDF'), Buffer.alloc(3 * 1024 * 1024)]).toString('base64') }).error.code, 'file_too_large');
+  assert.equal(checkProof({ name: 'a.pdf', data: pdfBytes(3 * 1024 * 1024).toString('base64') }).error.code, 'file_too_large');
   assert.equal(checkProof(null).value, null);
   assert.equal(checkProof({ name: 'a.pdf', data: '' }).value, null);
+});
+
+test('a hostile file name cannot slow the server down', () => {
+  const name = `x${'_'.repeat(400000)}x`;
+  const started = Date.now();
+  const r = checkProof({ name, data: pdfBytes().toString('base64') });
+  assert.equal(r.ok, true);
+  assert.ok(Date.now() - started < 200, `took ${Date.now() - started} ms`);
+  assert.ok(r.value.filename.length <= 64);
+});
+
+test('numbers: "1,000" is refused with a clear message instead of being read as 1', async () => {
+  const { toNumber } = await import('../../src/engine/result.mjs');
+  const { number } = await import('../../src/services/validate.mjs');
+  assert.equal(toNumber('1,000'), null);
+  assert.equal(toNumber('12,345,678'), null);
+  assert.equal(toNumber('1,5'), 1.5);
+  assert.equal(toNumber('0,25'), 0.25);
+  assert.equal(toNumber('1,000.5'), 1000.5);
+  assert.equal(toNumber('1000'), 1000);
+  assert.equal(Object.is(toNumber('-0'), 0), true);
+  assert.equal(Object.is(toNumber(-0), 0), true);
+  const r = number('1,000', { field: 'quantityT', label: 'Quantity in tonnes' });
+  assert.equal(r.error.code, 'unclear_number');
+  assert.match(r.error.message, /could mean two things/);
+});
+
+test('text fields refuse lists and objects, and drop direction-override characters', () => {
+  assert.equal(cleanText(['OPS']), '');
+  assert.equal(cleanText({ toString: () => 'x' }), '');
+  assert.equal(cleanText('abc\u202Edef\u2066'), 'abcdef');
+  assert.equal(cleanText(42), '42');
 });
 
 test('text cleaning removes control characters', () => {

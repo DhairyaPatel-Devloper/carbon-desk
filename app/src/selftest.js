@@ -28,6 +28,7 @@ function prefixed(store) {
     set: (key, value) => store.set(PREFIX + key, value),
     del: (key) => store.del(PREFIX + key),
     list: async (prefix) => (await store.list(PREFIX + prefix)).map((row) => ({ key: row.key.slice(PREFIX.length), value: row.value })),
+    claim: (key, value, ttlSeconds) => store.claim(PREFIX + key, value, ttlSeconds),
   };
 }
 
@@ -84,6 +85,10 @@ export async function runSelfTest(req, { formKey }) {
       check('storage: values round-trip', (await store.get('probe:07'))?.i === 7);
       for (const row of listed) await store.del(row.key);
       check('storage: delete works', (await store.list('probe:')).length === 0);
+      const first = await forgeStore.claim(`${PREFIX}claim`, { n: 1 }, 60);
+      const second = await forgeStore.claim(`${PREFIX}claim`, { n: 2 }, 60);
+      check('storage: a write-once key is created once and refused the second time', first === true && second === false, `${first} ${second}`);
+      await forgeStore.del(`${PREFIX}claim`);
 
       const projects = await ctx.jira.projects();
       check('jira: the app can list projects', projects.ok && projects.value.length > 0, projects.ok ? projects.value.map((x) => x.key).join(',') : projects.error.message);
@@ -119,7 +124,7 @@ export async function runSelfTest(req, { formKey }) {
         const task = loaded.value.tasks.find((t) => t.kind === 'supplier');
         check('supplier answer arrived through the public form', task.status === 'submitted' && task.data?.see === 0.25, `${task.status} ${task.data?.see}`);
         check('proof file attached to the Jira work item', (task.proofs || []).length === 1 && Boolean(task.proofs[0].attachmentId), JSON.stringify(task.proofs));
-        const accepted = await reviewSupplierAnswer(ctx, id, task.id, { decision: 'accept' });
+        const accepted = await reviewSupplierAnswer(ctx, id, task.id, { decision: 'accept', submittedAt: task.data?.submittedAt });
         check('accepted; number is 22.88 EUR per tonne', accepted.ok && Math.abs(accepted.value.result.declarable.costPerTonneEur - 22.88) < 0.01, accepted.ok ? `${accepted.value.result.declarable.costPerTonneEur}; ${accepted.warnings.join(' | ')}` : accepted.error.message);
         const removed = await removeRequest(ctx, id);
         check('request removed from storage', removed.ok, removed.error?.message);

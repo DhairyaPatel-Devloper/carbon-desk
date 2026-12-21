@@ -48,10 +48,8 @@ function formValues(task) {
     country: d.country,
     verified: d.verified === undefined ? undefined : d.verified ? 'yes' : 'no',
     millName: d.millName,
-    millContact: d.millContact,
-    contactName: d.contactName,
-    contact: d.contact,
-    note: d.note,
+    // The link may be passed on to the mill, so the earlier person's name, phone, email and note
+    // are not shown again. They are asked for afresh.
   };
 }
 
@@ -89,7 +87,7 @@ export async function handleSupplierForm(req, ctx) {
         values,
         error,
         returned: task.returned?.reason || null,
-        proofs: (task.proofs || []).map((x) => x.filename),
+        proofs: (task.proofs || []).filter((x) => !x.stale).map((x) => x.filename),
       }),
       nonce
     );
@@ -107,7 +105,7 @@ export async function handleSupplierForm(req, ctx) {
     if (value !== null) form[key] = value;
   }
   const proofData = params.get('proofData');
-  const proof = proofData ? { name: params.get('proofName') || 'proof', data: proofData } : null;
+  const proof = proofData ? { name: (params.get('proofName') || 'proof').slice(0, 200), data: proofData } : null;
 
   const sent = await submitSupplierAnswer(ctx, token, form, proof);
   if (!sent.ok) {
@@ -125,7 +123,7 @@ export async function handleSupplierForm(req, ctx) {
       company,
       material: input.name,
       data: { ...data, routeLabel: data.route ? ROUTE_LABELS[data.route] : null },
-      proofs: (sent.value.task.proofs || []).map((x) => x.filename),
+      proofs: (sent.value.task.proofs || []).filter((x) => !x.stale).map((x) => x.filename),
       warnings: sent.warnings.filter((w) => !/^Jira /.test(w)),
     })
   );
