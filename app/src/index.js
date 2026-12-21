@@ -3,6 +3,7 @@
 
 import { webTrigger } from '@forge/api';
 import Resolver from '@forge/resolver';
+import { buildTools } from './agent/tools.mjs';
 import { makeJira } from './jira/client.mjs';
 import { asAppTransport, asUserTransport } from './jira/forge-transport.js';
 import { buildResolvers } from './resolvers.mjs';
@@ -48,3 +49,21 @@ export async function dailyReminder() {
     console.error('daily reminder failed:', err?.message || err);
   }
 }
+
+// The Rovo agent's actions, which are also the MCP tools. They run as the person who is asking,
+// so they see and do only what that person may in Jira.
+const tools = () => buildTools({ store: forgeStore, jira: makeJira(asUserTransport()), formUrl });
+const tool = (name) => async (payload) => {
+  try {
+    return await tools()[name](payload || {});
+  } catch (err) {
+    console.error(`agent tool ${name} failed:`, err?.message || err);
+    return { ok: false, message: 'Carbon Desk could not answer that just now. Please try again.' };
+  }
+};
+
+export const agentListRequests = tool('listRequests');
+export const agentExplainRequest = tool('explainRequest');
+export const agentEuDefault = tool('euDefault');
+export const agentWhatIf = tool('whatIfSupplierFigure');
+export const agentCreateTask = tool('createTaskForAction');

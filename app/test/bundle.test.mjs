@@ -23,7 +23,7 @@ async function bundle(entry, platform) {
 
 test('the backend bundles, with every Forge entry point exported', async () => {
   const code = await bundle('src/index.js', 'node');
-  for (const name of ['handler', 'supplierForm', 'selfTest', 'dailyReminder']) {
+  for (const name of ['handler', 'supplierForm', 'selfTest', 'dailyReminder', 'agentListRequests', 'agentExplainRequest', 'agentEuDefault', 'agentWhatIf', 'agentCreateTask']) {
     assert.match(code, new RegExp(`\\b${name}\\b`), name);
   }
   assert.ok(code.length > 500000, 'the official data tables are part of the bundle');
