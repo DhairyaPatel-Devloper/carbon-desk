@@ -15,3 +15,7 @@ tools/.cache/
 *.mp3
 *.mov
 *.wav
+
+# Python caches
+__pycache__/
+*.pyc
