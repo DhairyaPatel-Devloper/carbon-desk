@@ -122,13 +122,11 @@ export function whatIf(input) {
     });
   }
 
+  // Biggest lever first. A calculated saving and an amount at stake are both euro per tonne,
+  // and each action says which of the two it is, so they can share one list.
+  const weight = (x) => (x.status === 'calculated' ? x.savingPerTonneEur : x.atStakePerTonneEur ?? 0);
   actions.sort((a, b) => {
-    const av = a.status === 'calculated' ? a.savingPerTonneEur : -1;
-    const bv = b.status === 'calculated' ? b.savingPerTonneEur : -1;
-    if (av !== bv) return bv - av;
-    const as = a.atStakePerTonneEur ?? 0;
-    const bs = b.atStakePerTonneEur ?? 0;
-    if (as !== bs) return bs - as;
+    if (weight(a) !== weight(b)) return weight(b) - weight(a);
     return a.id < b.id ? -1 : 1;
   });
 

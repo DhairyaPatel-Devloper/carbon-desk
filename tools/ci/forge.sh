@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs one Forge command for the "Forge" workflow.
 # Usage: tools/ci/forge.sh <command> [environment]
-# Commands: whoami | register | deploy | site | install | logs
+# Commands: whoami | register | deploy | site | install | logs | smoke
 # Needs FORGE_EMAIL and FORGE_API_TOKEN in the environment (GitHub Actions secrets).
 set -uo pipefail
 
@@ -93,9 +93,14 @@ case "$CMD" in
     forge logs -e "$ENVIRONMENT" --since 30m --limit 120 --non-interactive
     ;;
 
+  smoke)
+    need_registered
+    exec "$APP_DIR/../tools/ci/smoke.sh"
+    ;;
+
   *)
     echo "Unknown command: $CMD"
-    echo "Use one of: whoami, register, deploy, site, install, logs"
+    echo "Use one of: whoami, register, deploy, site, install, logs, smoke"
     exit 64
     ;;
 esac

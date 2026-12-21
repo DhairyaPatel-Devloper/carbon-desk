@@ -1,0 +1,535 @@
+// A buyer's request for a carbon number: the Jira work it creates, the data collected for it
+// and the private links sent to suppliers.
+//
+// Storage keys
+//   request:<id>            the request with a snapshot of the product at the time it was created
+//   task:<requestId>:<id>   one data task (own fuel, own production, or one supplier)
+//   token:<sha256>          maps a supplier link to its task; the link itself is never stored
+//   issue:<jira issue id>   maps a Jira work item back to its request and task
+
+import { FIRST_YEAR, LAST_YEAR, FUEL_BY_KEY } from '../engine/constants.mjs';
+import { totalFuelEmissions } from '../engine/fuels.mjs';
+import { fail, ok, r6 } from '../engine/result.mjs';
+import { b, doc, facts, h, note, p, ul } from '../jira/adf.mjs';
+import { TOKEN_PATTERN, hashToken, newId, newToken, sameHash } from './ids.mjs';
+import { getProduct } from './products.mjs';
+import { computeResult, inputKind, summarise } from './results.mjs';
+import { getSettings } from './settings.mjs';
+import { checkProof, checkSupplierAnswer } from './supplier-answer.mjs';
+import * as v from './validate.mjs';
+
+export const MAX_REQUESTS = 200;
+export const LINK_DAYS = 21;
+export const MAX_SUBMISSIONS = 20;
+export const MAX_FUEL_LINES = 12;
+const LABEL = 'carbon-desk';
+
+const requestKey = (id) => `request:${id}`;
+const taskKey = (requestId, id) => `task:${requestId}:${id}`;
+const tokenKey = (hash) => `token:${hash}`;
+const issueKey = (issueId) => `issue:${issueId}`;
+
+const validId = (id, prefix) => typeof id === 'string' && new RegExp(`^${prefix}_[a-f0-9]{12}$`).test(id);
+
+// What the screens may see of a task: everything except the link hash.
+export function publicTask(task) {
+  const { tokenHash, ...rest } = task;
+  return { ...rest, hasLink: Boolean(tokenHash) };
+}
+
+async function loadTasks(store, request) {
+  const rows = await store.list(`task:${request.id}:`);
+  const byId = new Map(rows.map((r) => [r.value.id, r.value]));
+  return request.taskIds.map((id) => byId.get(id)).filter(Boolean);
+}
+
+export async function loadRequest(store, id) {
+  if (!validId(id, 'req')) return null;
+  const request = await store.get(requestKey(id));
+  if (!request) return null;
+  return { request, tasks: await loadTasks(store, request) };
+}
+
+function progress(tasks) {
+  const done = tasks.filter((x) => x.status === 'accepted').length;
+  const waiting = tasks.filter((x) => x.status === 'submitted').length;
+  return { total: tasks.length, done, waiting, open: tasks.length - done - waiting };
+}
+
+function view(settings, request, tasks, { full }) {
+  const result = computeResult(settings, request, tasks);
+  const base = {
+    request,
+    progress: progress(tasks),
+    summary: summarise(result),
+  };
+  if (!full) return base;
+  return { ...base, tasks: tasks.map((x) => ({ ...publicTask(x), counts: x.kind === 'supplier' ? inputKind(x) : null })), result };
+}
+
+export async function listRequests(ctx) {
+  const settings = await getSettings(ctx.store);
+  if (!settings) return ok([]);
+  const rows = await ctx.store.list('request:');
+  const out = [];
+  for (const row of rows) {
+    out.push(view(settings, row.value, await loadTasks(ctx.store, row.value), { full: false }));
+  }
+  out.sort((a, b2) => (a.request.dueDate < b2.request.dueDate ? -1 : a.request.dueDate > b2.request.dueDate ? 1 : a.request.createdAt < b2.request.createdAt ? -1 : 1));
+  return ok(out);
+}
+
+export async function getRequest(ctx, id) {
+  const settings = await getSettings(ctx.store);
+  const loaded = await loadRequest(ctx.store, id);
+  if (!settings || !loaded) return fail('unknown_request', 'This request no longer exists.', {});
+  return ok(view(settings, loaded.request, loaded.tasks, { full: true }));
+}
+
+// ---- creating a request -----------------------------------------------------------------
+
+function pickTypes(types) {
+  const standard = types.filter((x) => !x.subtask && x.level === 0);
+  const parent = standard.find((x) => x.name.toLowerCase() === 'task') || standard[0] || types.find((x) => !x.subtask);
+  const child = types.find((x) => x.subtask) || null;
+  return { parent, child };
+}
+
+function taskSpecs(request) {
+  const product = request.product;
+  if (!product.actualSupported) return [];
+  const specs = [
+    {
+      kind: 'fuel',
+      title: `Fuel burned in ${request.year} (${product.name})`,
+      body: doc(
+        p(`List every fuel burned in the factory in ${request.year}: furnace oil, gas, diesel, coal, coke and so on. Take the quantities from the purchase bills.`),
+        p('Enter them in Carbon Desk: Apps > Carbon Desk > open this request > Fuel.'),
+        note('Electricity is not counted for iron, steel and aluminium goods under the EU rule, so it is not asked for.')
+      ),
+    },
+    {
+      kind: 'production',
+      title: `Tonnes produced in ${request.year}: ${product.name}`,
+      body: doc(
+        p(`Enter the tonnes of ${product.name} made in ${request.year}. It must cover the same period as the fuel figures.`),
+        p('Enter it in Carbon Desk: Apps > Carbon Desk > open this request > Production.')
+      ),
+    },
+  ];
+  for (const input of product.inputs) {
+    if (input.source !== 'supplier') continue;
+    specs.push({
+      kind: 'supplier',
+      inputId: input.id,
+      supplierId: input.supplierId,
+      supplierName: input.supplierName,
+      inputName: input.name,
+      title: `Supplier data: ${input.name} from ${input.supplierName}`,
+      body: doc(
+        p(`Ask ${input.supplierName} for the emissions of the ${input.name} they supply (CN ${input.cn}), in tonnes of CO2 per tonne, and for the verification report if they have one.`),
+        p('Send them their private link: Apps > Carbon Desk > open this request > Supplier link. They can answer on a phone without a Jira account.'),
+        note('The link is not written here on purpose, so that only the people you send it to can use it. Their answer and proof file will appear on this work item.')
+      ),
+    });
+  }
+  return specs;
+}
+
+async function issueFor(ctx, { settings, request, types, spec }) {
+  const type = types.child || types.parent;
+  const created = await ctx.jira.createIssue({
+    projectKey: settings.projectKey,
+    issueTypeId: type.id,
+    summary: types.child ? spec.title : `${request.issueKey}: ${spec.title}`,
+    description: spec.body,
+    parentKey: types.child ? request.issueKey : undefined,
+    dueDate: request.dueDate,
+    labels: [LABEL],
+  });
+  return created;
+}
+
+async function freshLink(ctx, task, request) {
+  if (task.tokenHash) await ctx.store.del(tokenKey(task.tokenHash));
+  const token = newToken();
+  const expires = new Date(ctx.now().getTime() + LINK_DAYS * 86400000).toISOString();
+  task.tokenHash = hashToken(token);
+  task.tokenExpires = expires;
+  await ctx.store.set(tokenKey(task.tokenHash), { requestId: request.id, taskId: task.id, expires });
+  const baseUrl = await ctx.formUrl();
+  return { taskId: task.id, supplierName: task.supplierName, inputName: task.inputName, url: `${baseUrl}?t=${token}`, expires };
+}
+
+export async function createRequest(ctx, input) {
+  const settings = await getSettings(ctx.store);
+  if (!settings) return fail('not_set_up', 'Finish the company settings first.', {});
+  const checked = v.all({
+    buyerName: v.text(input?.buyerName, { field: 'buyerName', label: 'Buyer', max: 120 }),
+    buyerRef: v.text(input?.buyerRef, { field: 'buyerRef', label: 'Buyer reference', max: 60, required: false }),
+    quantityT: v.number(input?.quantityT, { field: 'quantityT', label: 'Quantity in tonnes', min: 0, max: 1e6, moreThanMin: true }),
+    year: v.number(input?.year, { field: 'year', label: 'Year', min: FIRST_YEAR, max: LAST_YEAR }),
+    dueDate: v.isoDate(input?.dueDate, { field: 'dueDate', label: 'Due date' }),
+    note: v.text(input?.note, { field: 'note', label: 'Note', max: 1000, required: false, multiline: true }),
+  });
+  if (!checked.ok) return checked;
+  const value = checked.value;
+  if (!Number.isInteger(value.year)) return fail('bad_year', 'Year must be a whole year.', { field: 'year' });
+  const product = await getProduct(ctx.store, input?.productId);
+  if (!product) return fail('unknown_product', 'Choose a product.', { field: 'productId' });
+  if ((await ctx.store.list('request:')).length >= MAX_REQUESTS) {
+    return fail('too_many', `This version holds up to ${MAX_REQUESTS} requests. Remove finished ones first.`, {});
+  }
+
+  const typeList = await ctx.jira.issueTypes(settings.projectId);
+  if (!typeList.ok) return typeList;
+  const types = pickTypes(typeList.value);
+  if (!types.parent) return fail('no_issue_type', `Project ${settings.projectKey} has no work type the app can use.`, {});
+
+  const request = {
+    id: newId('req'),
+    ...value,
+    product,
+    status: 'collecting',
+    taskIds: [],
+    actionTasks: [],
+    createdAt: ctx.now().toISOString(),
+    createdBy: ctx.user?.displayName || null,
+  };
+
+  const parent = await ctx.jira.createIssue({
+    projectKey: settings.projectKey,
+    issueTypeId: types.parent.id,
+    summary: `Carbon number for ${value.buyerName}: ${value.quantityT} t ${product.name} (${value.year})`,
+    description: doc(
+      p(b(value.buyerName), ' asked ', b(settings.companyName), ' for the carbon number of this product under the EU carbon border rule (CBAM).'),
+      facts([
+        ['Product', `${product.name} (CN ${product.cn})`],
+        ['Quantity', `${value.quantityT} t`],
+        ['Year', value.year],
+        ['Buyer reference', value.buyerRef],
+        ['Due', value.dueDate],
+        ['Note', value.note],
+      ]),
+      h('What happens next'),
+      ul(
+        product.actualSupported
+          ? ['Each person who holds a piece of the data gets a task under this work item.', 'Suppliers answer through a private link and attach their proof.', 'Carbon Desk calculates the number with the EU method and shows what it saves the buyer.']
+          : ['For this kind of good the app shows the EU default value and its cost. Actual numbers are calculated for iron, steel and aluminium goods.']
+      ),
+      note('Managed by the Carbon Desk app. Open Apps > Carbon Desk to see the number and what is still missing.')
+    ),
+    dueDate: value.dueDate,
+    labels: [LABEL],
+  });
+  if (!parent.ok) return parent;
+  request.issueKey = parent.value.key;
+  request.issueId = parent.value.id;
+  await ctx.store.set(requestKey(request.id), request);
+  await ctx.store.set(issueKey(request.issueId), { requestId: request.id, taskId: null });
+
+  const warnings = [];
+  const links = [];
+  const tasks = [];
+  for (const spec of taskSpecs(request)) {
+    const task = {
+      id: newId('tsk'),
+      requestId: request.id,
+      kind: spec.kind,
+      title: spec.title,
+      inputId: spec.inputId || null,
+      supplierId: spec.supplierId || null,
+      supplierName: spec.supplierName || null,
+      inputName: spec.inputName || null,
+      issueKey: null,
+      issueId: null,
+      status: 'open',
+      data: null,
+      proofs: [],
+      submissions: 0,
+      createdAt: request.createdAt,
+    };
+    const created = await issueFor(ctx, { settings, request, types, spec });
+    if (created.ok) {
+      task.issueKey = created.value.key;
+      task.issueId = created.value.id;
+      await ctx.store.set(issueKey(task.issueId), { requestId: request.id, taskId: task.id });
+    } else {
+      warnings.push(`The Jira task "${spec.title}" could not be created: ${created.error.message}`);
+    }
+    if (task.kind === 'supplier') links.push(await freshLink(ctx, task, request));
+    await ctx.store.set(taskKey(request.id, task.id), task);
+    tasks.push(task);
+    request.taskIds.push(task.id);
+  }
+  await ctx.store.set(requestKey(request.id), request);
+
+  return ok({ ...view(settings, request, tasks, { full: true }), links }, warnings);
+}
+
+// ---- the exporter's own data ---------------------------------------------------------------
+
+async function bestEffort(warnings, what, promise) {
+  try {
+    const r = await promise;
+    if (r && r.ok === false) warnings.push(`${what}: ${r.error.message}`);
+    return r;
+  } catch (err) {
+    warnings.push(`${what}: ${String(err?.message || err).slice(0, 120)}`);
+    return null;
+  }
+}
+
+async function loadTask(store, requestId, taskId) {
+  const loaded = await loadRequest(store, requestId);
+  if (!loaded || !validId(taskId, 'tsk')) return null;
+  const task = loaded.tasks.find((x) => x.id === taskId);
+  return task ? { ...loaded, task } : null;
+}
+
+export async function saveOwnData(ctx, requestId, taskId, input) {
+  const found = await loadTask(ctx.store, requestId, taskId);
+  if (!found || !['fuel', 'production'].includes(found.task.kind)) return fail('unknown_task', 'This task no longer exists.', {});
+  const { task, request } = found;
+  let data;
+  let line;
+
+  if (task.kind === 'fuel') {
+    const lines = Array.isArray(input?.fuels) ? input.fuels : [];
+    if (lines.length > MAX_FUEL_LINES) return fail('too_many_lines', `List at most ${MAX_FUEL_LINES} fuels.`, { field: 'fuels' });
+    if (lines.length === 0 && input?.noFuel !== true) {
+      return fail('no_fuel_lines', 'Add each fuel burned in the year, or tick "No fuel is burned in this factory".', { field: 'fuels' });
+    }
+    const total = totalFuelEmissions(lines);
+    if (!total.ok) return total;
+    data = {
+      fuels: total.value.lines.map((x, i) => ({ fuel: x.fuel, quantity: x.quantity ?? Number(lines[i].quantity), unit: x.unit, kgPerUnit: lines[i].kgPerUnit ? Number(lines[i].kgPerUnit) : undefined })),
+      tCO2: r6(total.value.tCO2),
+      verified: input?.verified === true,
+    };
+    line = lines.length
+      ? `Fuel entered: ${data.fuels.map((x) => `${x.quantity} ${x.unit} ${FUEL_BY_KEY[x.fuel].name.toLowerCase()}`).join(', ')}. That is ${data.tCO2} t CO2 with the official factors.`
+      : 'No fuel is burned in this factory.';
+  } else {
+    const output = v.number(input?.outputT, { field: 'outputT', label: 'Tonnes produced', min: 0, max: 1e7, moreThanMin: true });
+    if (!output.ok) return output;
+    data = { outputT: output.value };
+    line = `Production entered: ${output.value} t of ${request.product.name} in ${request.year}.`;
+  }
+
+  task.data = { ...data, savedAt: ctx.now().toISOString(), savedBy: ctx.user?.displayName || null };
+  task.status = 'accepted';
+  await ctx.store.set(taskKey(request.id, task.id), task);
+
+  const warnings = [];
+  if (task.issueKey) {
+    await bestEffort(warnings, 'Jira comment', ctx.jira.comment(task.issueKey, doc(p(line), p(`Entered in Carbon Desk by ${ctx.user?.displayName || 'a team member'}.`))));
+    await bestEffort(warnings, 'Jira status', ctx.jira.moveTo(task.issueKey, 'done'));
+  }
+  const fresh = await getRequest(ctx, request.id);
+  return fresh.ok ? ok(fresh.value, warnings) : fresh;
+}
+
+// ---- supplier links and answers ------------------------------------------------------------
+
+export async function newSupplierLink(ctx, requestId, taskId) {
+  const found = await loadTask(ctx.store, requestId, taskId);
+  if (!found || found.task.kind !== 'supplier') return fail('unknown_task', 'This task no longer exists.', {});
+  if (found.task.status === 'accepted') return fail('closed', 'This answer has been accepted, so the link is closed.', {});
+  const link = await freshLink(ctx, found.task, found.request);
+  await ctx.store.set(taskKey(found.request.id, found.task.id), found.task);
+  return ok(link);
+}
+
+// Finds the task a supplier link points to. Every failure looks the same from outside.
+export async function resolveToken(store, token, now) {
+  const gone = fail('link_invalid', 'This link is not valid any more. Ask the company that sent it for a new one.', {});
+  if (typeof token !== 'string' || !TOKEN_PATTERN.test(token)) return gone;
+  const hash = hashToken(token);
+  const entry = await store.get(tokenKey(hash));
+  if (!entry || !entry.expires || new Date(entry.expires).getTime() < now.getTime()) return gone;
+  const found = await loadTask(store, entry.requestId, entry.taskId);
+  if (!found || !found.task.tokenHash || !sameHash(found.task.tokenHash, hash)) return gone;
+  const settings = await getSettings(store);
+  if (!settings) return gone;
+  const input = found.request.product.inputs.find((x) => x.id === found.task.inputId);
+  if (!input) return gone;
+  return ok({ settings, request: found.request, task: found.task, input });
+}
+
+export async function submitSupplierAnswer(ctx, token, form, proofInput) {
+  const resolved = await resolveToken(ctx.store, token, ctx.now());
+  if (!resolved.ok) return resolved;
+  const { request, task, input } = resolved.value;
+  if (task.status === 'accepted') return fail('closed', 'Your answer has already been accepted. Nothing more is needed.', {});
+  if ((task.submissions || 0) >= MAX_SUBMISSIONS) {
+    return fail('too_many_submissions', 'This link has been used too many times. Ask for a new one.', {});
+  }
+
+  const answer = checkSupplierAnswer(form, { cn: input.cn, year: request.year, thisYear: ctx.now().getUTCFullYear() });
+  if (!answer.ok) return answer;
+  const proof = checkProof(proofInput);
+  if (!proof.ok) return proof;
+  const hadProof = (task.proofs || []).length > 0;
+  if (answer.value.answer === 'number' && answer.value.verified && !proof.value && !hadProof) {
+    return fail('proof_needed', 'Attach the verification report (PDF or photo). Without it the figure counts as an estimate.', { field: 'proof' });
+  }
+
+  const warnings = [...answer.warnings];
+  const proofs = [...(task.proofs || [])];
+  if (proof.value && task.issueKey) {
+    const attached = await bestEffort(warnings, 'File', ctx.jira.attach(task.issueKey, proof.value));
+    if (attached?.ok) {
+      proofs.push({ filename: attached.value.filename, size: proof.value.size, attachmentId: attached.value.id, at: ctx.now().toISOString() });
+    } else {
+      return fail('file_not_stored', 'Your file could not be stored. Please try again in a minute.', { field: 'proof' });
+    }
+  } else if (proof.value) {
+    return fail('file_not_stored', 'Your file could not be stored. Please ask the company that sent the link.', { field: 'proof' });
+  }
+
+  task.data = { ...answer.value, submittedAt: ctx.now().toISOString() };
+  task.proofs = proofs;
+  task.status = 'submitted';
+  task.returned = null;
+  task.submissions = (task.submissions || 0) + 1;
+  await ctx.store.set(taskKey(request.id, task.id), task);
+
+  if (task.issueKey) {
+    const d = task.data;
+    const body =
+      d.answer === 'number'
+        ? doc(
+            p(b(`${task.supplierName} answered through their private link.`)),
+            facts([
+              ['Emissions', `${d.see} t CO2e per tonne of ${input.name}`],
+              ['Year covered', d.period],
+              ['Plant', `${d.installation}, ${d.country}`],
+              ['Production route', d.route],
+              ['Checked by an accredited verifier', d.verified ? 'Yes, according to the supplier' : 'No'],
+              ['Proof files on this work item', proofs.length ? proofs.map((x) => x.filename).join(', ') : 'none'],
+              ['Filled in by', `${d.contactName} (${d.contact})`],
+              ['Note', d.note],
+            ]),
+            note('Check the figure and the proof, then accept or return it in Carbon Desk. Until it is accepted with a verification report, the EU default value still applies.', 'warning')
+          )
+        : doc(
+            p(b(`${task.supplierName} answered: they do not have this number.`)),
+            facts([
+              ['Mill or producer', d.millName],
+              ['Mill contact', d.millContact],
+              ['Filled in by', `${d.contactName} (${d.contact})`],
+              ['Note', d.note],
+            ]),
+            note('The EU default value applies to this input until a figure arrives. You can send the same link to the mill.', 'warning')
+          );
+    await bestEffort(warnings, 'Jira comment', ctx.jira.comment(task.issueKey, body));
+    await bestEffort(warnings, 'Jira status', ctx.jira.moveTo(task.issueKey, 'indeterminate'));
+  }
+  return ok({ task: publicTask(task), request, input }, warnings);
+}
+
+export async function reviewSupplierAnswer(ctx, requestId, taskId, input) {
+  const found = await loadTask(ctx.store, requestId, taskId);
+  if (!found || found.task.kind !== 'supplier') return fail('unknown_task', 'This task no longer exists.', {});
+  const { task, request } = found;
+  if (task.status !== 'submitted') return fail('nothing_to_review', 'There is no new answer to check.', {});
+  const decision = v.oneOf(input?.decision, ['accept', 'return'], { field: 'decision', label: 'Decision' });
+  if (!decision.ok) return decision;
+  const reason = v.text(input?.reason, { field: 'reason', label: 'Reason', max: 500, required: decision.value === 'return', multiline: true });
+  if (!reason.ok) return reason;
+
+  const who = ctx.user?.displayName || 'a team member';
+  const warnings = [];
+  let line;
+  if (decision.value === 'accept') {
+    task.status = 'accepted';
+    task.reviewedAt = ctx.now().toISOString();
+    task.reviewedBy = who;
+    const kind = inputKind(task);
+    line =
+      kind === 'verified'
+        ? `Accepted by ${who} as a verified figure. It now replaces the EU default value for this input.`
+        : kind === 'estimate'
+          ? `Accepted by ${who} as an estimate. The EU default value still applies until a verification report is attached.`
+          : `Closed by ${who}: no figure from this supplier, so the EU default value applies.`;
+  } else {
+    task.returned = { data: task.data, reason: reason.value, at: ctx.now().toISOString(), by: who };
+    task.data = null;
+    task.status = 'open';
+    line = `Returned to the supplier by ${who}: ${reason.value}`;
+  }
+  await ctx.store.set(taskKey(request.id, task.id), task);
+  if (task.issueKey) {
+    await bestEffort(warnings, 'Jira comment', ctx.jira.comment(task.issueKey, doc(p(line))));
+    await bestEffort(warnings, 'Jira status', ctx.jira.moveTo(task.issueKey, decision.value === 'accept' ? 'done' : 'new'));
+  }
+  const fresh = await getRequest(ctx, request.id);
+  return fresh.ok ? ok(fresh.value, warnings) : fresh;
+}
+
+// ---- actions and housekeeping ----------------------------------------------------------------
+
+const money = (n) => (n === null || n === undefined ? null : `EUR ${Number(n).toLocaleString('en-GB', { maximumFractionDigits: 2 })}`);
+
+export async function createActionTask(ctx, requestId, actionId) {
+  const settings = await getSettings(ctx.store);
+  const loaded = await loadRequest(ctx.store, requestId);
+  if (!settings || !loaded) return fail('unknown_request', 'This request no longer exists.', {});
+  const { request, tasks } = loaded;
+  const existing = (request.actionTasks || []).find((x) => x.actionId === actionId);
+  if (existing) return ok({ ...existing, already: true });
+  const result = computeResult(settings, request, tasks);
+  const action = result.ready ? result.actions.find((x) => x.id === actionId) : null;
+  if (!action) return fail('unknown_action', 'This action is not on the list any more. Refresh and try again.', {});
+
+  const typeList = await ctx.jira.issueTypes(settings.projectId);
+  if (!typeList.ok) return typeList;
+  const types = pickTypes(typeList.value);
+  const created = await issueFor(ctx, {
+    settings,
+    request,
+    types,
+    spec: {
+      title: action.title,
+      body: doc(
+        p(action.detail),
+        facts([
+          ['Saving for the buyer', action.status === 'calculated' ? `${money(action.savingPerTonneEur)} per tonne${action.savingTotalEur !== null ? `, ${money(action.savingTotalEur)} on this order` : ''}` : null],
+          ['At stake', action.status === 'needs_number' ? `up to ${money(action.atStakePerTonneEur)} per tonne${action.atStakeTotalEur !== null ? `, ${money(action.atStakeTotalEur)} on this order` : ''}` : null],
+          ['Proof needed', action.evidence],
+        ]),
+        note(action.status === 'calculated' ? 'Calculated by Carbon Desk with the EU method from the data entered for this request.' : 'No figure from the supplier yet, so this is the amount at stake, not a promised saving.')
+      ),
+    },
+  });
+  if (!created.ok) return created;
+  const record = { actionId, issueKey: created.value.key, issueId: created.value.id, title: action.title, createdAt: ctx.now().toISOString() };
+  request.actionTasks = [...(request.actionTasks || []), record];
+  await ctx.store.set(requestKey(request.id), request);
+  return ok(record);
+}
+
+// Removes the request from the app. The Jira work items stay, as the team's record.
+export async function removeRequest(ctx, id) {
+  const loaded = await loadRequest(ctx.store, id);
+  if (!loaded) return fail('unknown_request', 'This request no longer exists.', {});
+  for (const task of loaded.tasks) {
+    if (task.tokenHash) await ctx.store.del(tokenKey(task.tokenHash));
+    if (task.issueId) await ctx.store.del(issueKey(task.issueId));
+    await ctx.store.del(taskKey(loaded.request.id, task.id));
+  }
+  if (loaded.request.issueId) await ctx.store.del(issueKey(loaded.request.issueId));
+  await ctx.store.del(requestKey(loaded.request.id));
+  return ok({ id });
+}
+
+// For the panel on a Jira work item: which request and task does it belong to?
+export async function forIssue(ctx, issueId) {
+  if (typeof issueId !== 'string' || !/^\d{1,20}$/.test(issueId)) return ok(null);
+  const entry = await ctx.store.get(issueKey(issueId));
+  if (!entry) return ok(null);
+  const full = await getRequest(ctx, entry.requestId);
+  if (!full.ok) return ok(null);
+  return ok({ ...full.value, taskId: entry.taskId });
+}

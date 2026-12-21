@@ -47,7 +47,7 @@ test('no fuel-switch action when the fuel is already natural gas', () => {
   assert.equal(r.value.actions.some((x) => x.type === 'switch_fuel'), false);
 });
 
-test('ranking: calculated savings first (largest first), then items that need a number', () => {
+test('ranking: the biggest lever first, whether it is a calculated saving or an amount at stake', () => {
   const r = whatIf({
     ...BASE,
     inputs: [
@@ -55,10 +55,11 @@ test('ranking: calculated savings first (largest first), then items that need a 
       { name: 'Mill B', cn: '7213', country: 'India', tonnesPerTonne: 0.55, kind: 'default' },
     ],
   });
-  const statuses = r.value.actions.map((a) => a.status);
-  assert.equal(statuses.indexOf('needs_number') > statuses.lastIndexOf('calculated'), true);
-  const calc = r.value.actions.filter((a) => a.status === 'calculated').map((a) => a.savingPerTonneEur);
-  assert.deepEqual(calc, [...calc].sort((a, b) => b - a));
+  const weights = r.value.actions.map((a) => (a.status === 'calculated' ? a.savingPerTonneEur : a.atStakePerTonneEur));
+  assert.deepEqual(weights, [...weights].sort((a, b) => b - a));
+  // Mill B (no data, 0.55 t) carries more than Mill A's verification (0.5 t) and far more than any fuel step.
+  assert.deepEqual(r.value.actions.slice(0, 2).map((a) => a.type), ['ask_supplier', 'verify_supplier']);
+  assert.equal(r.value.actions[0].savingPerTonneEur, undefined); // at stake is never shown as a saving
 });
 
 test('errors from the comparison are passed through', () => {
