@@ -1,0 +1,129 @@
+name: Forge
+
+# Deploys the app to Atlassian.
+# - Every push to main that touches app/ runs "deploy" on the development environment.
+# - A comment on the CI log issue that starts with "/forge " runs that command, for example
+#   "/forge register", "/forge site", "/forge install", "/forge logs", "/forge deploy production".
+#   Only the repository owner's comments are accepted.
+# The result is posted back to the CI log issue. Secrets are scrubbed from that text.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'tools/ci/**'
+      - '.github/workflows/forge.yml'
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: forge
+  cancel-in-progress: false
+
+env:
+  LOG_ISSUE: 58
+
+jobs:
+  forge:
+    name: Forge command
+    if: >-
+      github.event_name == 'push' ||
+      (github.event.issue.number == 58 &&
+       github.event.comment.user.login == github.repository_owner &&
+       startsWith(github.event.comment.body, '/forge '))
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
+      FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+      COMMENT_BODY: ${{ github.event.comment.body }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Work out the command
+        id: cmd
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            echo "command=deploy" >> "$GITHUB_OUTPUT"
+            echo "environment=development" >> "$GITHUB_OUTPUT"
+          else
+            # Only the first line, only plain words: "/forge <command> [environment]"
+            LINE="$(printf '%s' "$COMMENT_BODY" | head -n 1 | tr -cd 'a-zA-Z /-')"
+            echo "command=$(echo "$LINE" | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+            echo "environment=$(echo "$LINE" | awk '{print ($3==""?"development":$3)}')" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Stop early when the secrets are missing
+        id: secrets
+        run: |
+          if [ -z "$FORGE_EMAIL" ] || [ -z "$FORGE_API_TOKEN" ]; then
+            echo "missing=true" >> "$GITHUB_OUTPUT"
+            echo "FORGE_EMAIL or FORGE_API_TOKEN is not set in the repository secrets." > result.log
+          else
+            echo "missing=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.secrets.outputs.missing == 'false'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install
+        if: steps.secrets.outputs.missing == 'false'
+        run: |
+          npm install --global @forge/cli@16 >/dev/null 2>&1
+          cd app && npm ci
+
+      - name: Tests
+        if: steps.secrets.outputs.missing == 'false' && steps.cmd.outputs.command == 'deploy'
+        working-directory: app
+        run: npm test
+
+      - name: Run the Forge command
+        id: run
+        if: steps.secrets.outputs.missing == 'false'
+        run: |
+          set +e
+          tools/ci/forge.sh "${{ steps.cmd.outputs.command }}" "${{ steps.cmd.outputs.environment }}" > result.log 2>&1
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+          cat result.log
+
+      - name: Post the result to the CI log issue
+        if: always()
+        run: |
+          STATUS="${{ steps.run.outputs.status }}"
+          [ "${{ steps.secrets.outputs.missing }}" = "true" ] && STATUS="secrets missing"
+          [ -f result.log ] || echo "(no output)" > result.log
+          # Scrub the secrets and anything that looks like an email or token before posting.
+          python3 - "$STATUS" <<'PY'
+          import os, re, sys
+          text = open('result.log', errors='replace').read()
+          for name in ('FORGE_EMAIL', 'FORGE_API_TOKEN'):
+              value = os.environ.get(name) or ''
+              if value:
+                  text = text.replace(value, '***')
+          text = re.sub(r'[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}', '***@***', text)
+          text = re.sub(r'ATATT[0-9A-Za-z_\-=]{10,}', '***', text)
+          text = re.sub(r'\x1b\[[0-9;]*[A-Za-z]', '', text)
+          tail = text[-5500:]
+          status = sys.argv[1]
+          sha = os.environ.get('GITHUB_SHA', '')[:7]
+          cmd = os.environ.get('CMD_NAME', '')
+          envname = os.environ.get('CMD_ENV', '')
+          mark = 'OK' if status == '0' else 'FAILED'
+          body = f"**forge {cmd} ({envname})** at `{sha}`: **{mark}** (exit {status})\n\n```\n{tail}\n```\n"
+          open('comment.md', 'w').write(body)
+          PY
+          gh issue comment "$LOG_ISSUE" --repo "$GITHUB_REPOSITORY" --body-file comment.md
+          [ "$STATUS" = "0" ] || exit 1
+        env:
+          CMD_NAME: ${{ steps.cmd.outputs.command }}
+          CMD_ENV: ${{ steps.cmd.outputs.environment }}
