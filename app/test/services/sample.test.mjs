@@ -49,6 +49,10 @@ test('the sample exporter loads through the real services and tells a complete s
   close(detail.result.declarable.costPerTonneEur, (0.1192992 + 1.05 * 4.697 - (0.975 * 0.038 + 1.05 * 1.3299)) * 82.32);
   // ...and accepting Mill A's verified figure is the biggest calculated saving.
   const verify = detail.result.actions.find((a) => a.type === 'verify_supplier');
+  // Mill A already sent a report, so the action is the exporter's own check, not another request.
+  assert.equal(verify.title, "Check and accept Mill A, scrap-based (sample)'s figure");
+  assert.equal(verify.awaitingAcceptance, true);
+  assert.equal(detail.result.actions[0].id, verify.id);
   close(verify.savingPerTonneEur, 0.6 * ((4.697 - 1.3299) - (0.25 - 0.06435)) * 82.32);
   const mill = detail.tasks.find((t) => t.status === 'submitted');
   const accepted = await api.reviewSupplierAnswer({ requestId: first.request.id, taskId: mill.id, decision: 'accept' });
