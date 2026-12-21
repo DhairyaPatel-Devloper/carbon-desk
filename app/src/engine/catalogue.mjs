@@ -215,3 +215,21 @@ export function benchmark(cn, column, options = {}) {
     options: [...picks, ...open.map((o) => ({ cn: o.cn, value: null, marker: 'several' }))].slice(0, 40),
   });
 }
+
+/**
+ * The production routes the benchmark table knows for a good, for the supplier form:
+ * [{ letter: 'E', label: 'Carbon steel, scrap / electric arc furnace' }, ...]
+ */
+export function routeOptions(cn, year = 2026) {
+  const digits = cnDigits(cn);
+  const keys = digits.length >= 8 ? [digits.slice(0, 8)].filter((k) => Object.hasOwn(BENCHMARKS, k)) : BENCHMARK_KEYS.filter((k) => k.startsWith(digits));
+  const want = yearVariant(year);
+  const letters = new Set();
+  for (const key of keys) {
+    for (const [, marker] of BENCHMARKS[key].b || []) {
+      const { letter, variant } = parseMarker(marker);
+      if (letter && (!variant || variant === want)) letters.add(letter);
+    }
+  }
+  return [...letters].sort().map((letter) => ({ letter, label: ROUTE_LABELS[letter] || letter }));
+}

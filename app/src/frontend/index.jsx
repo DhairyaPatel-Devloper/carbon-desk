@@ -7,8 +7,8 @@ const App = () => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    invoke('getAppInfo')
-      .then(setInfo)
+    invoke('bootstrap')
+      .then((r) => (r.ok ? setInfo(r.value) : setError(r.error.message)))
       .catch((e) => setError(String(e && e.message ? e.message : e)));
   }, []);
 
