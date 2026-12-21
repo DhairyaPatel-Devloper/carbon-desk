@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.forge/
+*.log
+.DS_Store
+.vscode/
+.idea/
+.env
+.env.*
+coverage/
+# source spreadsheets and PDFs are downloaded by tools/, never committed
+tools/.cache/
+# media is never committed
+*.mp4
+*.mp3
+*.mov
+*.wav
