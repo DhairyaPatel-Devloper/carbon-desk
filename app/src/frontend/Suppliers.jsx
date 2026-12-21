@@ -12,6 +12,7 @@ export const Suppliers = ({ boot, reload }) => {
   const [form, setForm] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  const [confirmId, setConfirmId] = useState(null);
   const canEdit = boot.access.edit;
   const countries = boot.options.countries.map((c) => ({ label: c, value: c }));
   const set = (key) => (value) => setForm((f) => ({ ...f, [key]: value }));
@@ -77,7 +78,14 @@ export const Suppliers = ({ boot, reload }) => {
         content: canEdit ? (
           <Row>
             <Button spacing="compact" onClick={() => { setError(null); setForm({ ...EMPTY, ...s }); }}>Edit</Button>
-            <Button spacing="compact" appearance="subtle" onClick={() => remove(s.id)}>Remove</Button>
+            {confirmId === s.id ? (
+              <>
+                <Button spacing="compact" appearance="danger" onClick={() => { setConfirmId(null); remove(s.id); }}>Yes, remove</Button>
+                <Button spacing="compact" onClick={() => setConfirmId(null)}>Keep</Button>
+              </>
+            ) : (
+              <Button spacing="compact" appearance="subtle" onClick={() => setConfirmId(s.id)}>Remove</Button>
+            )}
           </Row>
         ) : null,
       },

@@ -2,7 +2,8 @@
 
 import { actualRoute, defaultRoute } from '../engine/calculate.mjs';
 import { cnDigits, findGood, formatCn } from '../engine/catalogue.mjs';
-import { DIRECT_ONLY_SECTORS } from '../engine/constants.mjs';
+// Actual numbers are calculated for goods made from bought metal in these two sectors.
+const ACTUAL_SECTORS = ['Iron and steel', 'Aluminium'];
 import { fail, ok } from '../engine/result.mjs';
 import { newId } from './ids.mjs';
 import { getSupplier } from './suppliers.mjs';
@@ -34,7 +35,7 @@ export async function saveProduct(ctx, input, settings) {
   const base = defaultRoute({ cn: input.cn, country: settings.country, year: settings.year });
   if (!base.ok) return base;
 
-  const actualSupported = DIRECT_ONLY_SECTORS.includes(good.value.sector);
+  const actualSupported = ACTUAL_SECTORS.includes(good.value.sector);
   const rawInputs = Array.isArray(input?.inputs) ? input.inputs : [];
   if (rawInputs.length > MAX_INPUTS) return fail('too_many_inputs', `List at most ${MAX_INPUTS} inputs.`, { field: 'inputs' });
   if (actualSupported && rawInputs.length === 0) {
@@ -86,7 +87,12 @@ export async function saveProduct(ctx, input, settings) {
       process: { directEmissionsT: 0, outputT: 1 },
       inputs: inputs.map((x) => ({ name: x.name, cn: x.cn, country: x.country, tonnesPerTonne: x.tonnesPerTonne, kind: x.source === 'supplier' ? 'default' : x.source })),
     });
-    if (!dry.ok) return dry;
+    if (!dry.ok) {
+      if (dry.error.code === 'route_needed' && dry.error.field === 'route' && dry.error.line === undefined) {
+        return fail('makes_metal', 'This good is made by melting or smelting metal, and its benchmark depends on the furnace route. This version covers goods made from bought metal (bolts, wire, tubes, castings from bought ingots and so on), not the making of steel or aluminium itself.', { field: 'cn' });
+      }
+      return dry;
+    }
   }
 
   let existing = null;

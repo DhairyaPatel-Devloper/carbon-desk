@@ -24,14 +24,17 @@ export const Method = ({ boot }) => {
         <Text weight="bold">With the producer's own data</Text>
         <Text>Emissions per tonne = the factory's own direct emissions per tonne (fuel x net calorific value x emission factor), plus, for each bought input, tonnes used x the supplier's emissions per tonne. The free allocation is the Column A benchmark for the factory's own step plus the inputs' own free allocation.</Text>
         <Text weight="bold">Supplier figures</Text>
-        <Text>A supplier's figure replaces the default value only when the supplier states it is verified, a proof file is attached and someone on your team has accepted it. An unverified figure is shown as "possible", never as declarable. With no figure, the default value with mark-up applies to that input. Scrap and metal made in the EU count as zero.</Text>
+        <Text>A supplier's figure replaces the default value only when the supplier states it is verified, a proof file for that answer is attached and someone on your team has accepted it. An unverified figure is shown as "if supplier figures are verified", never as today's number. With no figure, the default value with mark-up applies to that input, for the country the supplier is registered in. Scrap and metal made in the EU count as zero.</Text>
+        <Text weight="bold">When a number counts</Text>
+        <Text>A number can be declared only when the factory's own fuel and production figures have been verified by an accredited verifier. Until then every figure here is labelled an estimate, and the buyer pays on the default value. The rules allow default values for bought metal next to the factory's own verified data.</Text>
       </Stack>
       <SectionMessage appearance="warning" title="What this app does not do">
         <Stack space="space.050">
           <Text>It does not replace an accredited verifier, and it does not file anything with the EU. Results are estimates until verified.</Text>
-          <Text>It calculates actual numbers for iron, steel and aluminium goods made from bought metal (direct emissions only, as the rule requires for these goods). For cement, fertilisers and hydrogen it shows the default value only.</Text>
+          <Text>It calculates actual numbers for iron, steel and aluminium goods made from bought metal, such as bolts, wire and tubes (direct emissions only, as the rule requires for these goods). For the making of steel or aluminium itself, and for cement, fertilisers and hydrogen, it shows the default value only.</Text>
           <Text>Biomass, process emissions without fuel, and carbon prices already paid in the country of origin are not calculated.</Text>
           <Text>Benchmarks and the correction factor after 2030 are not published yet; later years are marked as preliminary.</Text>
+          <Text>The screens are in English. The supplier form is in English, Hindi and Gujarati.</Text>
         </Stack>
       </SectionMessage>
       <Heading size="small">Sources</Heading>

@@ -75,7 +75,7 @@ const App = () => {
     <Inline spread="space-between" alignBlock="center">
       <Stack space="space.0">
         <Heading size="large">Carbon Desk</Heading>
-        <Text color="color.text.subtle">Your product's carbon number for EU buyers, with the proof behind it</Text>
+        <Text color="color.text.subtle">Your product's carbon number for EU buyers, and the proof behind it</Text>
       </Stack>
       {boot.settings ? <Text color="color.text.subtle">{`${boot.settings.companyName} · ${boot.settings.country} · ${boot.settings.year} · project ${boot.settings.projectKey}`}</Text> : null}
     </Inline>
@@ -90,7 +90,7 @@ const App = () => {
           <SectionMessage appearance="information" title="Welcome. Two minutes to set up.">
             <Stack space="space.050">
               <Text>Since 2026 the EU charges importers for the carbon in steel, aluminium and other goods. If you cannot give your buyer a verified number, the EU assumes a high default value and your buyer pays more.</Text>
-              <Text>Carbon Desk turns a buyer's request into Jira tasks, collects figures and proof from your suppliers through a private link, and calculates your real number with the EU method.</Text>
+              <Text>Carbon Desk turns a buyer's request into Jira tasks, collects figures and proof from your suppliers through a private link, and calculates your number with the EU method. It is an estimate until a verifier has checked it; it shows what verification is worth and gets the evidence ready.</Text>
             </Stack>
           </SectionMessage>
         ) : null}
@@ -113,16 +113,16 @@ const App = () => {
     setOpenRequest(null);
     setTab(TABS.indexOf(name));
   };
-  const open = (id, initial) => {
-    setOpenRequest({ id, initial: initial && initial.request ? initial : null, links: initial?.links || null });
+  const open = (id, extra) => {
+    setOpenRequest({ id, initial: extra && extra.request ? extra : null, links: extra?.links || [], warnings: extra?.warnings || [] });
     setTab(TABS.indexOf('requests'));
   };
 
   let requestsPanel;
   if (openRequest === 'new') {
-    requestsPanel = <NewRequest boot={boot} onCancel={() => setOpenRequest(null)} onCreated={(value) => { reload(); setOpenRequest({ id: value.request.id, initial: value }); }} />;
+    requestsPanel = <NewRequest boot={boot} onCancel={() => setOpenRequest(null)} onCreated={(value, warnings) => { reload(); setOpenRequest({ id: value.request.id, initial: value, links: value.links || [], warnings: warnings || [] }); }} />;
   } else if (openRequest) {
-    requestsPanel = <RequestDetail key={openRequest.id} boot={boot} id={openRequest.id} initial={openRequest.initial} onBack={() => setOpenRequest(null)} reload={reload} />;
+    requestsPanel = <RequestDetail key={openRequest.id} boot={boot} id={openRequest.id} initial={openRequest.initial} firstLinks={openRequest.links} firstWarnings={openRequest.warnings} onBack={() => setOpenRequest(null)} reload={reload} />;
   } else {
     requestsPanel = <Requests boot={boot} onOpen={(id) => open(id)} onNew={() => setOpenRequest('new')} />;
   }

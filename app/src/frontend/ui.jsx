@@ -57,7 +57,7 @@ export const TaskStatus = ({ status }) => {
 };
 
 const COUNTS = {
-  verified: ['Verified: replaces the EU default', 'success'],
+  verified: ['Accepted as verified by your team', 'success'],
   estimate: ['Estimate: EU default still applies', 'moved'],
   default: ['No figure: EU default applies', 'removed'],
 };

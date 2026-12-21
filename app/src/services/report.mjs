@@ -34,22 +34,30 @@ const csvCell = (value) => {
 export function buildReport({ settings, request, tasks, result, now, preparedBy }) {
   const ready = result.ready;
   const route = ready ? result.declarable : null;
-  const verified = ready && route.verified;
-  const status = !ready ? 'EU DEFAULT VALUE - no actual data' : verified ? 'ACTUAL VALUES - all inputs verified according to the records below' : 'ESTIMATE - NOT VERIFIED. The EU accepts actual values only after verification.';
+  const verified = ready && result.countsToday === true;
+  const status = !ready
+    ? 'EU DEFAULT VALUE - no actual data'
+    : verified
+      ? 'ACTUAL VALUES - stated as verified by the producer and its suppliers (records below). Carbon Desk has not checked the verification reports.'
+      : 'ESTIMATE - NOT VERIFIED. The producer\'s own data is not verified, so the EU default value applies until it is.';
+  // The standard PDF fonts cannot print other scripts. Say so instead of printing question marks.
+  const name = (text) => (/[\u0100-\uFFFF]/.test(String(text ?? '')) ? '(name in another script: see the Jira work item)' : String(text ?? ''));
   const date = now.toISOString().slice(0, 10);
   const product = request.product;
+  const fuelTask = tasks.find((x) => x.kind === 'fuel');
 
   const pdf = makePdf({ footer: `Carbon Desk data sheet ${request.issueKey}, prepared ${date}` });
   pdf.text('CBAM emissions data sheet', { font: 'bold', size: 18 }).space(2);
   pdf.text('Embedded emissions of a good exported to the EU, for the importer (CBAM declarant)', { gray: 0.35 });
+  pdf.text('Working paper. Not the operator\'s emissions report and not a verification report.', { gray: 0.35 });
   pdf.notice(status);
 
   pdf.heading('1. Parties and goods');
   pdf.facts([
-    ['Producer', `${settings.companyName}, ${settings.country}`],
-    ['Buyer (EU importer)', request.buyerName],
+    ['Producer', `${name(settings.companyName)}, ${request.country || settings.country}`],
+    ['Buyer (EU importer)', name(request.buyerName)],
     ['Buyer reference', request.buyerRef],
-    ['Product name', product.name],
+    ['Product name', name(product.name)],
     ['CN code', product.cn],
     ['CN name', product.description],
     ['Quantity', `${n(request.quantityT, 3)} t`],
@@ -83,7 +91,9 @@ export function buildReport({ settings, request, tasks, result, now, preparedBy 
     if (result.potential) costRows.push(['If supplier figures are verified', n(result.potential.see), n(result.potential.sefa), n(result.potential.certificatesPerTonne), eur(result.potential.costPerTonneEur), eur(result.potential.costEur, 0)]);
   }
   pdf.table(['Case', 'SEE', 'SEFA', 'Cert./t', 'Cost per t', 'This order'], costRows, [32, 8, 8, 8, 12, 13]);
-  if (ready) pdf.space(4).text(`Difference to the EU default: ${eur(result.savingNow.perTonneEur)} per tonne, ${eur(result.savingNow.totalEur, 0)} on this order (${n(result.savingNow.percent, 0)}%).`);
+  if (ready) {
+    pdf.space(4).text(`Difference to the EU default: ${eur(result.savingNow.perTonneEur)} per tonne, ${eur(result.savingNow.totalEur, 0)} on this order (${n(result.savingNow.percent, 0)}%).${verified ? '' : ' This is an estimate: the buyer pays on the default value until the producer\'s own data is verified.'}`);
+  }
 
   if (ready) {
     pdf.heading('4. Own production process');
@@ -102,13 +112,13 @@ export function buildReport({ settings, request, tasks, result, now, preparedBy 
       ['Production in the year', `${n(route.process.outputT, 3)} t`],
       ['Own emissions per tonne', `${n(route.process.see)} t CO2e per t`],
       ['Benchmark for the own step (Column A)', `${n(route.process.benchmark.value)} ${route.process.benchmark.marker || ''}`],
-      ['Status', route.process.verified ? 'verified according to the producer' : 'not verified'],
+      ['Status', route.process.verified ? `verified according to the producer${fuelTask?.data?.verifierName ? ` (verifier: ${name(fuelTask.data.verifierName)}, report: ${name(fuelTask.data.reportRef)})` : ''}` : 'not verified'],
     ], { labelWidth: 235 });
 
     pdf.heading('5. Precursors (bought metal)');
     pdf.table(
       ['Input', 'CN', 't per t', 'SEE', 'SEFA', 'Basis'],
-      route.inputs.map((x) => [x.name, x.cn || '', n(x.tonnesPerTonne, 3), n(x.see), n(x.sefa), x.basis]),
+      route.inputs.map((x) => [name(x.name), x.cn || '', n(x.tonnesPerTonne, 3), n(x.see), n(x.sefa), `${x.basis}${x.sefaBasis ? `; SEFA: ${x.sefaBasis}` : ''}`]),
       [26, 8, 7, 7, 7, 30]
     );
   }
@@ -128,8 +138,8 @@ export function buildReport({ settings, request, tasks, result, now, preparedBy 
         : counts === 'estimate'
           ? `Estimate${task.status === 'accepted' ? ', accepted as an estimate' : ', not yet accepted'}. EU default applies.`
           : 'No figure. EU default applies.';
-    const stated = !d ? '' : d.answer === 'number' ? `${n(d.see)} t CO2e/t for ${d.period}; plant: ${oneLine(d.installation)}, ${d.country}${d.route ? `; ${ROUTE_LABELS[d.route] || d.route}` : ''}; ${d.verified ? 'says it is verified' : 'says it is not verified'}` : 'says they have no figure';
-    proofRows.push([task.supplierName, task.issueKey || '', status, stated, currentProofs(task).map((x) => x.filename).join(', ') || 'none']);
+    const stated = !d ? '' : d.answer === 'number' ? `${n(d.see)} t CO2e/t for ${d.period}; plant: ${name(oneLine(d.installation))}, ${d.country}${d.route ? `; ${ROUTE_LABELS[d.route] || d.route}` : ''}; ${d.verified ? `says it is verified${d.verifierName ? ` by ${name(oneLine(d.verifierName))}` : ''}` : 'says it is not verified'}` : 'says they have no figure';
+    proofRows.push([name(task.supplierName), task.issueKey || '', status, stated, currentProofs(task).map((x) => x.filename).join(', ') || 'none']);
   }
   if (proofRows.length) pdf.table(['Supplier', 'Jira', 'Status (Carbon Desk)', 'As stated by the supplier', 'Files on the task'], proofRows, [16, 8, 24, 26, 14]);
   else pdf.text('No supplier records for this request.');
@@ -155,7 +165,7 @@ export function buildReport({ settings, request, tasks, result, now, preparedBy 
     ['Specific free allocation SEFA (t CO2e / t of good)', sefa],
     ['Year of production', request.year],
     ['Producer', settings.companyName],
-    ['Country', settings.country],
+    ['Country', request.country || settings.country],
     ['Status', status],
     ['Prepared', date],
   ];

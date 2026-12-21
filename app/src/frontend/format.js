@@ -16,11 +16,15 @@ export const dateText = (iso) => {
   return Number.isNaN(d.getTime()) ? String(iso) : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 };
 
+// Whole days from the user's own calendar day (not the UTC day) to the due date.
 export const daysUntil = (iso, now = new Date()) => {
   const due = new Date(`${String(iso).slice(0, 10)}T00:00:00Z`).getTime();
-  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
   return Math.round((due - today) / 86400000);
 };
+
+const UNIT_NAMES = { t: 'tonnes', kg: 'kilograms', GJ: 'GJ (net calorific value)', MWh: 'MWh', L: 'litres', m3: 'cubic metres' };
+export const unitName = (unit) => UNIT_NAMES[unit] || unit;
 
 export const dueText = (iso, now = new Date()) => {
   const d = daysUntil(iso, now);

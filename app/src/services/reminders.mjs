@@ -8,29 +8,33 @@ import { getSettings } from './settings.mjs';
 
 export const REMIND_DAYS_BEFORE = [7, 3, 1, 0];
 export const LATE_EVERY_DAYS = 3;
+export const STOP_AFTER_DAYS_LATE = 30;
 export const WAITING_AFTER_DAYS = 2;
 export const MAX_COMMENTS_PER_RUN = 40;
+const AT_ONCE = 5;
 
 const dayNumber = (iso) => Math.floor(new Date(`${String(iso).slice(0, 10)}T00:00:00Z`).getTime() / 86400000);
 
-export function reminderFor(task, request, today, lastRemindedOn) {
+// Which reminder a task is due for today. Stages are "on or after", so a day the run missed is
+// caught up the next day instead of being lost. Returns { stage, text } or null.
+export function reminderFor(task, request, today, lastStage) {
   const todayNumber = dayNumber(today);
-  if (lastRemindedOn === today) return null;
   const daysLeft = dayNumber(request.dueDate) - todayNumber;
   const due = daysLeft > 1 ? `in ${daysLeft} days` : daysLeft === 1 ? 'tomorrow' : daysLeft === 0 ? 'today' : `${-daysLeft} day${daysLeft === -1 ? '' : 's'} ago`;
 
   if (task.status === 'open') {
-    const dueSoon = REMIND_DAYS_BEFORE.includes(daysLeft);
-    const late = daysLeft < 0 && -daysLeft % LATE_EVERY_DAYS === 0;
-    if (!dueSoon && !late) return null;
+    if (daysLeft > REMIND_DAYS_BEFORE[0] || daysLeft < -STOP_AFTER_DAYS_LATE) return null;
+    const stage = daysLeft >= 0 ? `before-${REMIND_DAYS_BEFORE.filter((d) => d >= daysLeft).at(-1)}` : Math.floor(-daysLeft / LATE_EVERY_DAYS) >= 1 ? `late-${Math.floor(-daysLeft / LATE_EVERY_DAYS)}` : null;
+    if (!stage || stage === lastStage) return null;
     const what = task.kind === 'supplier' ? `${task.supplierName} has not answered yet. Send them their private link again from Carbon Desk, or call them.` : 'These figures are still needed. Enter them in Carbon Desk.';
-    return `Reminder from Carbon Desk: the carbon number for ${request.buyerName} ${daysLeft >= 0 ? 'is due' : 'was due'} ${due} (${request.dueDate}). ${what} Until then the EU default value applies and the buyer pays more.`;
+    return { stage, text: `Reminder from Carbon Desk: the carbon number for ${request.buyerName} ${daysLeft >= 0 ? 'is due' : 'was due'} ${due} (${request.dueDate}). ${what} Until then the EU default value applies and the buyer pays more.` };
   }
   if (task.status === 'submitted' && task.data?.submittedAt) {
     const waiting = todayNumber - dayNumber(task.data.submittedAt);
-    if (waiting >= WAITING_AFTER_DAYS && waiting % WAITING_AFTER_DAYS === 0) {
-      return `Reminder from Carbon Desk: ${task.supplierName}'s answer has been waiting for a check for ${waiting} days. Accept or return it in Carbon Desk; the request for ${request.buyerName} is due ${due}.`;
-    }
+    if (waiting < WAITING_AFTER_DAYS || waiting > STOP_AFTER_DAYS_LATE) return null;
+    const stage = `waiting-${task.data.submittedAt}-${Math.floor(waiting / WAITING_AFTER_DAYS)}`;
+    if (stage === lastStage) return null;
+    return { stage, text: `Reminder from Carbon Desk: ${task.supplierName}'s answer has been waiting for a check for ${waiting} days. Accept or return it in Carbon Desk; the request for ${request.buyerName} is due ${due}.` };
   }
   return null;
 }
@@ -42,26 +46,41 @@ export async function runReminders(ctx) {
   if (!settings) return ok(summary);
   const today = ctx.now().toISOString().slice(0, 10);
 
-  for (const row of await ctx.store.list('request:')) {
-    const request = row.value;
-    summary.requests += 1;
-    for (const taskRow of await ctx.store.list(`task:${request.id}:`)) {
-      const task = taskRow.value;
-      summary.tasks += 1;
-      if (!task.issueKey || summary.reminded >= MAX_COMMENTS_PER_RUN) continue;
-      // The mark lives in its own key, so this run never writes a task record and cannot undo
-      // an answer or an acceptance that arrives while it is running.
-      const markKey = `reminded:${request.id}:${task.id}`;
-      const text = reminderFor(task, request, today, await ctx.store.get(markKey));
-      if (!text) continue;
-      const sent = await ctx.jira.comment(task.issueKey, doc(p(text)));
-      if (sent.ok) {
-        summary.reminded += 1;
-        await ctx.store.set(markKey, today);
-      } else {
-        summary.failed += 1;
-      }
-    }
+  // Read everything first (several requests at a time), then post the comments a few at a time.
+  const requests = (await ctx.store.list('request:')).map((row) => row.value);
+  summary.requests = requests.length;
+  const due = [];
+  for (let i = 0; i < requests.length; i += 10) {
+    await Promise.all(
+      requests.slice(i, i + 10).map(async (request) => {
+        const [tasks, marks] = await Promise.all([ctx.store.list(`task:${request.id}:`), ctx.store.list(`reminded:${request.id}:`)]);
+        const last = new Map(marks.map((row) => [row.key, row.value]));
+        for (const row of tasks) {
+          const task = row.value;
+          summary.tasks += 1;
+          if (!task.issueKey) continue;
+          // The mark lives in its own key, so this run never writes a task record and cannot undo
+          // an answer or an acceptance that arrives while it is running.
+          const markKey = `reminded:${request.id}:${task.id}`;
+          const reminder = reminderFor(task, request, today, last.get(markKey)?.stage);
+          if (reminder) due.push({ issueKey: task.issueKey, markKey, ...reminder });
+        }
+      })
+    );
+  }
+  const batch = due.slice(0, MAX_COMMENTS_PER_RUN);
+  for (let i = 0; i < batch.length; i += AT_ONCE) {
+    await Promise.all(
+      batch.slice(i, i + AT_ONCE).map(async (item) => {
+        const sent = await ctx.jira.comment(item.issueKey, doc(p(item.text)));
+        if (sent.ok) {
+          summary.reminded += 1;
+          await ctx.store.set(item.markKey, { on: today, stage: item.stage });
+        } else {
+          summary.failed += 1;
+        }
+      })
+    );
   }
   return ok(summary);
 }

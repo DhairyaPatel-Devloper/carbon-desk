@@ -63,7 +63,7 @@ export const Settings = ({ boot, onSaved, firstRun }) => {
         </SectionMessage>
       ) : null}
       <Row>
-        <Field id="companyName" label="Company name" error={error?.field === 'companyName' ? error.message : null}>
+        <Field id="companyName" label="Company name" help="As on your export invoice, in English letters (the buyer's data sheet is printed in English)." error={error?.field === 'companyName' ? error.message : null}>
           <Textfield id="companyName" value={form.companyName} onChange={(e) => set('companyName')(e.target.value)} placeholder="For example Shree Fasteners" />
         </Field>
         <Field id="country" label="Country where the goods are made" help="Decides which EU default values apply." error={error?.field === 'country' ? error.message : null}>
@@ -74,7 +74,7 @@ export const Settings = ({ boot, onSaved, firstRun }) => {
         <Field id="projectKey" label="Jira project for the carbon work" help="Requests and tasks are created here. Jira's permissions in this project decide who can see and change them." error={error?.field === 'projectKey' ? error.message : null}>
           <Select inputId="projectKey" options={projects} value={option(projects, form.projectKey)} onChange={(o) => set('projectKey')(o ? o.value : '')} placeholder="Choose a project" />
         </Field>
-        <Field id="year" label="Reporting year">
+        <Field id="year" label="Reporting year" help="The year offered first for new requests and look-ups.">
           <Select inputId="year" options={years} value={option(years, form.year)} onChange={(o) => set('year')(o ? o.value : form.year)} />
         </Field>
       </Row>

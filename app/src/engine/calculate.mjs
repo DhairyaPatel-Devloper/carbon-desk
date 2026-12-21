@@ -196,6 +196,7 @@ function resolveInput(raw, index, { year, cscf, mode }) {
     }
     let sefa = toNumber(raw.sefa);
     let sefaBasis = 'from the supplier\'s report';
+    let caution = null;
     if (sefa === null) {
       // The supplier gave emissions but not the free allocation figure. Use the Column B
       // benchmark for the route the supplier declared and say so.
@@ -205,6 +206,12 @@ function resolveInput(raw, index, { year, cscf, mode }) {
       if (!bm.ok) return fail(bm.error.code, `${label}: ${bm.error.message}`, { field: bm.error.field, line: index, options: bm.error.options });
       sefa = f.cbamFactor * f.cscf * bm.value.value;
       sefaBasis = `not in the supplier's report; calculated from the Column B benchmark ${bm.value.marker || ''}`.trim();
+      // A figure far below the benchmark of the chosen route usually means the wrong route was picked
+      // (for example a scrap-furnace figure with the blast-furnace benchmark), which would overstate
+      // the free allocation. Say so instead of quietly showing a very low cost.
+      if (see < 0.5 * bm.value.value) {
+        caution = `${label}: ${r6(see)} t CO2e per tonne is very low for the route "${bm.value.routeLabel || bm.value.marker || 'assumed by the EU default'}" (benchmark ${bm.value.value}). Check the production route with the supplier.`;
+      }
     } else if (sefa < 0 || sefa > MAX_SEE) {
       return fail('bad_sefa', `${label}: the free allocation value must be between 0 and ${MAX_SEE}.`, { field: 'sefa', line: index });
     }
@@ -214,6 +221,7 @@ function resolveInput(raw, index, { year, cscf, mode }) {
       see: r6(see),
       sefa: r6(sefa),
       sefaBasis,
+      caution,
       usedDefault: false,
       verified: kind === 'verified',
     });
@@ -237,6 +245,13 @@ function resolveInput(raw, index, { year, cscf, mode }) {
     benchmark: { value: bm.value.value, column: 'B', marker: bm.value.marker },
     see: r6(see),
     sefa: r6(sefa),
+    sefaBasis: `Column B benchmark ${bm.value.marker || ''}`.trim(),
+    caution:
+      dv.value.source === 'country'
+        ? null
+        : dv.value.source === 'other_countries'
+          ? `${label}: the EU table has no value for this material from ${raw.country || 'that country'}, so the value for "other countries and territories" was used.`
+          : `${label}: the country of origin is not known, so the highest default value (Annex IV) was used.`,
     usedDefault: true,
     verified: false,
   });
@@ -324,15 +339,20 @@ export function actualRoute(input) {
   const certificatesPerTonne = Math.max(0, see - sefa);
 
   const processVerified = input.process?.verified === true;
-  const allVerified = processVerified && resolved.every((x) => x.verified);
+  // What can be declared today. In "declarable" mode every input is a verified figure, zero by rule,
+  // or an EU default value, and the rules allow default values for inputs next to the producer's own
+  // verified data (Guidance No. 3, section on precursors). So it turns on the producer's own data.
+  const declarable = mode === 'declarable' && processVerified;
+  const fullyActual = processVerified && resolved.every((x) => x.verified);
   const warnings = [];
+  for (const x of resolved) if (x.caution) warnings.push(x.caution);
   if (totalInput < 1) warnings.push('Inputs add up to less than one tonne per tonne of product. Check that nothing is missing.');
   if (f.cscfPreliminary) warnings.push(`The correction factor for ${year.value} is not published yet; 1.0 is preliminary.`);
   if (mode === 'potential' && resolved.some((x) => x.kind === 'estimate')) {
     warnings.push('This scenario uses supplier estimates that are not verified. It shows what is possible, not what can be declared today.');
   }
-  if (!allVerified) {
-    warnings.push('Estimate: the EU accepts actual values only after an accredited verifier has checked them.');
+  if (!processVerified) {
+    warnings.push('Estimate: your own fuel and production figures are not verified. The EU accepts actual values only after an accredited verifier has checked them, so until then the buyer pays on the default value.');
   }
 
   return ok(
@@ -361,7 +381,8 @@ export function actualRoute(input) {
       see: r6(see),
       sefa: r6(sefa),
       certificatesPerTonne: r6(certificatesPerTonne),
-      verified: allVerified,
+      verified: declarable,
+      fullyActual,
       ...money({ certificatesPerTonne, price: price.value, quantityT: quantity.value }),
     },
     warnings
@@ -404,6 +425,8 @@ export function compare(input) {
       default: base.value,
       declarable: declarable.value,
       potential: potential ? potential.value : null,
+      // true only when the producer's own data is verified: then "declarable" is what the buyer can declare.
+      countsToday: declarable.value.verified === true,
       savingNow,
       savingPotential: potential ? saving(potential.value) : null,
     },

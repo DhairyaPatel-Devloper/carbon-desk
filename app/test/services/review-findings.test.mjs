@@ -13,7 +13,7 @@ import { PDF, exporter, pdfBytes, tokenOf } from '../helpers/world.mjs';
 
 const close = (actual, expected, eps = 0.01) => assert.ok(Math.abs(actual - expected) < eps, `expected ${expected}, got ${actual}`);
 const ORDER = { buyerName: 'Nordbolt GmbH', quantityT: 100, year: 2026, dueDate: '2027-01-15' };
-const ANSWER = { answer: 'number', see: '0.25', period: '2026', installation: 'Mill A, Rajkot', country: 'India', route: 'E', verified: 'yes', contactName: 'Ravi', contact: '+91 98765 43210' };
+const ANSWER = { answer: 'number', see: '0.25', period: '2026', installation: 'Mill A, Rajkot', country: 'India', route: 'E', verified: 'yes', verifierName: 'Bureau Example', contactName: 'Ravi', contact: '+91 98765 43210' };
 
 // A fake Jira whose calls take a few milliseconds, as real network calls do, so races can happen.
 function slow(ctx, ms = 5) {
@@ -85,7 +85,7 @@ test('R2: a report sent with a returned answer does not count for the next one, 
   assert.equal((await submitSupplierAnswer(ctx, token, { ...ANSWER, see: '0.2' }, { name: 'right plant.pdf', data: PDF })).ok, true);
   assert.equal((await accept()).ok, true);
   const comment = JSON.stringify(fake.state.comments.at(-1).body);
-  assert.match(comment, /as a verified figure: 0\.2 t CO2e per tonne for 2026, Mill A, Rajkot, India\. Proof checked: right plant\.pdf/);
+  assert.match(comment, /as verified, on the attached report \(right plant\.pdf\): 0\.2 t CO2e per tonne for 2026, Mill A, Rajkot, India\./);
 });
 
 test('R4: sixty answers sent at once cannot pass the limit of twenty', async () => {

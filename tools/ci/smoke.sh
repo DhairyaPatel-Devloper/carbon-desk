@@ -47,11 +47,11 @@ if [ -n "$FORM_URL" ]; then
 
   # File sizes: find out what the platform really accepts. The last accepted one stays as the answer.
   for BYTES in 2900000 1500000 300000; do
-    P="$(mktemp)"; { printf '%%PDF-1.4\n'; head -c "$BYTES" /dev/zero; printf '\n%%%%EOF\n'; } | base64 -w0 > "$P"
+    P="$(mktemp)"; { printf '%%PDF-1.4\n'; head -c "$BYTES" /dev/urandom; printf '\n%%%%EOF\n'; } | base64 -w0 > "$P"
     CODE="$(curl -sS -m 120 -o "$BODY_FILE" -w '%{http_code}' -H "x-selftest-key: $KEY" \
       --data-urlencode "answer=number" --data-urlencode "see=0.25" --data-urlencode "period=2026" \
       --data-urlencode "installation=Self-test plant" --data-urlencode "country=India" --data-urlencode "route=E" \
-      --data-urlencode "verified=yes" --data-urlencode "contactName=Self test" --data-urlencode "contact=selftest" \
+      --data-urlencode "verified=yes" --data-urlencode "verifierName=Self-test verifier" --data-urlencode "contactName=Self test" --data-urlencode "contact=selftest" \
       --data-urlencode "proofName=report.pdf" --data-urlencode "proofData@$P" "$FORM_URL&selftest=1")"
     if [ "$CODE" = "200" ] && grep -q 'Thank you' "$BODY_FILE"; then
       echo "PASS answer with a $BYTES byte file accepted"; ACCEPTED=1; break

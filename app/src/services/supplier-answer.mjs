@@ -1,7 +1,8 @@
 // Checks what a supplier sends through the public form. Used by the form handler and the tests.
 // Nothing here trusts the browser: every field is checked again on the server.
 
-import { isKnownCountry, routeOptions } from '../engine/catalogue.mjs';
+import { benchmark, isKnownCountry, routeOptions } from '../engine/catalogue.mjs';
+import { FIRST_YEAR, ROUTE_LABELS } from '../engine/constants.mjs';
 import { fail, ok } from '../engine/result.mjs';
 import * as v from './validate.mjs';
 
@@ -28,6 +29,15 @@ export const PROOF_TYPES = Object.freeze({
 });
 export const PROOF_NAME_MAX = 200;
 
+// The years a figure may cover: from the first year of the rule up to the request's year, and never
+// a year that has not started yet (nobody has actual emissions for a future year).
+export function answerYears(year, thisYear) {
+  const last = Math.max(FIRST_YEAR, Math.min(year, thisYear));
+  const years = [];
+  for (let y = last; y >= FIRST_YEAR; y -= 1) years.push(y);
+  return years;
+}
+
 export function checkSupplierAnswer(form, { cn, year, thisYear }) {
   const answer = v.oneOf(form?.answer, ['number', 'no_number'], { field: 'answer', label: 'Your answer' });
   if (!answer.ok) return answer;
@@ -49,7 +59,7 @@ export function checkSupplierAnswer(form, { cn, year, thisYear }) {
 
   const numbers = v.all({
     see: v.number(form?.see, { field: 'see', label: 'Emissions per tonne', min: 0, max: MAX_SUPPLIER_SEE }),
-    period: v.number(form?.period, { field: 'period', label: 'Year the figure covers', min: 2020, max: thisYear }),
+    period: v.number(form?.period, { field: 'period', label: 'Year the figure covers', min: FIRST_YEAR, max: answerYears(year, thisYear)[0] }),
     installation: v.text(form?.installation, { field: 'installation', label: 'Name of the plant', max: 120 }),
     country: v.text(form?.country, { field: 'country', label: 'Country of the plant', max: 80 }),
     verified: v.oneOf(form?.verified, ['yes', 'no'], { field: 'verified', label: 'Checked by an accredited verifier' }),
@@ -65,6 +75,18 @@ export function checkSupplierAnswer(form, { cn, year, thisYear }) {
     if (!picked.ok) return picked;
     route = picked.value;
   }
+  let verifierName = '';
+  if (numbers.value.verified === 'yes') {
+    const named = v.text(form?.verifierName, { field: 'verifierName', label: 'Name of the accredited verifier', max: 120 });
+    if (!named.ok) return named;
+    verifierName = named.value;
+  }
+  // A figure far below the benchmark of the chosen route usually means the wrong route was picked.
+  let lowForRoute = null;
+  const bm = route ? benchmark(cn, 'B', { year, route }) : null;
+  if (bm?.ok && numbers.value.see < 0.5 * bm.value.value) {
+    lowForRoute = `${numbers.value.see} t CO2e per tonne is very low for the route "${ROUTE_LABELS[route] || route}" (EU benchmark ${bm.value.value}). Check the production route with the supplier before you accept.`;
+  }
   const warnings = [];
   if (numbers.value.period !== year) {
     warnings.push(`The figure covers ${numbers.value.period}, but the request is for ${year}. The buyer may ask for a figure for ${year}.`);
@@ -79,6 +101,8 @@ export function checkSupplierAnswer(form, { cn, year, thisYear }) {
       country: numbers.value.country,
       route,
       verified: numbers.value.verified === 'yes',
+      ...(verifierName ? { verifierName } : {}),
+      ...(lowForRoute ? { lowForRoute } : {}),
     },
     warnings
   );

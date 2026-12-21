@@ -2,13 +2,13 @@
 // and a Jira client acting as the signed-in user, and the tests hand it stand-ins.
 
 import { defaultRoute } from './engine/calculate.mjs';
-import { findGood, searchGoods } from './engine/catalogue.mjs';
+import { benchmark, findGood, searchGoods } from './engine/catalogue.mjs';
 import { FUELS, FUEL_UNITS, SOURCES } from './engine/constants.mjs';
 import { fail, ok } from './engine/result.mjs';
 import { accessFor, maySetUp } from './services/access.mjs';
 import { INPUT_SOURCES, deleteProduct, listProducts, saveProduct } from './services/products.mjs';
 import { attachReport } from './services/report.mjs';
-import { createActionTask, createRequest, forIssue, getRequest, listRequests, newSupplierLink, removeRequest, reviewSupplierAnswer, saveOwnData } from './services/requests.mjs';
+import { createActionTask, createRequest, forIssue, getRequest, listRequests, newSupplierLink, removeRequest, reopenSupplierTask, retryTaskIssue, reviewSupplierAnswer, saveOwnData } from './services/requests.mjs';
 import { hasSample, loadSample, removeSample } from './services/sample.mjs';
 import { getSettings, saveSettings, settingsOptions } from './services/settings.mjs';
 import { deleteSupplier, listSuppliers, saveSupplier } from './services/suppliers.mjs';
@@ -100,6 +100,10 @@ export function buildResolvers(deps) {
     if (!good.ok) return good;
     const base = defaultRoute({ cn: payload.cn, country: settings.country, year: settings.year, priceEur: settings.priceEur ?? undefined });
     if (!base.ok) return base;
+    // Goods made by melting or smelting need a production route this version does not ask for.
+    if (benchmark(payload.cn, 'A', { year: settings.year }).error?.code === 'route_needed') {
+      return ok({ good: good.value, default: base.value, makesMetal: true }, base.warnings);
+    }
     return ok({ good: good.value, default: base.value }, base.warnings);
   });
 
@@ -107,6 +111,8 @@ export function buildResolvers(deps) {
   define('getRequest', 'view', ({ payload, ctx }) => getRequest(ctx, payload.id));
   define('saveOwnData', 'edit', ({ payload, ctx }) => saveOwnData(ctx, payload.requestId, payload.taskId, payload.data));
   define('reviewSupplierAnswer', 'edit', ({ payload, ctx }) => reviewSupplierAnswer(ctx, payload.requestId, payload.taskId, payload));
+  define('reopenSupplierTask', 'edit', ({ payload, ctx }) => reopenSupplierTask(ctx, payload.requestId, payload.taskId));
+  define('retryTaskIssue', 'edit', ({ payload, ctx }) => retryTaskIssue(ctx, payload.requestId, payload.taskId));
   define('newSupplierLink', 'edit', ({ payload, ctx }) => newSupplierLink(ctx, payload.requestId, payload.taskId));
   define('createActionTask', 'edit', ({ payload, ctx }) => createActionTask(ctx, payload.requestId, payload.actionId));
   define('attachReport', 'edit', ({ payload, ctx }) => attachReport(ctx, payload.requestId));

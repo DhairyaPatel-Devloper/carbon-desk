@@ -5,6 +5,7 @@ import { randomBytes } from 'node:crypto';
 import { listCountries, routeOptions } from '../engine/catalogue.mjs';
 import { ROUTE_LABELS } from '../engine/constants.mjs';
 import { resolveToken, submitSupplierAnswer } from '../services/requests.mjs';
+import { answerYears } from '../services/supplier-answer.mjs';
 import { formPage, messagePage, thanksPage } from './page.mjs';
 import { pickLang } from './strings.mjs';
 
@@ -47,6 +48,7 @@ function formValues(task) {
     installation: d.installation,
     country: d.country,
     verified: d.verified === undefined ? undefined : d.verified ? 'yes' : 'no',
+    verifierName: d.verifierName,
     millName: d.millName,
     // The link may be passed on to the mill, so the earlier person's name, phone, email and note
     // are not shown again. They are asked for afresh.
@@ -70,7 +72,7 @@ export async function handleSupplierForm(req, ctx) {
 
   const nonce = randomBytes(16).toString('base64');
   const routes = routeOptions(input.cn, request.year);
-  const page = (statusCode, values, error) =>
+  const page = (statusCode, values, error, hadFile = false) =>
     html(
       statusCode,
       formPage({
@@ -81,6 +83,8 @@ export async function handleSupplierForm(req, ctx) {
         material: input.name,
         cn: input.cn,
         year: request.year,
+        years: answerYears(request.year, ctx.now().getUTCFullYear()),
+        hadFile,
         dueDate: request.dueDate,
         routes,
         countries: listCountries(),
@@ -100,7 +104,7 @@ export async function handleSupplierForm(req, ctx) {
   }
   const params = new URLSearchParams(raw);
   const form = {};
-  for (const key of ['answer', 'see', 'route', 'period', 'installation', 'country', 'verified', 'millName', 'millContact', 'contactName', 'contact', 'note']) {
+  for (const key of ['answer', 'see', 'route', 'period', 'installation', 'country', 'verified', 'verifierName', 'millName', 'millContact', 'contactName', 'contact', 'note']) {
     const value = params.get(key);
     if (value !== null) form[key] = value;
   }
@@ -112,7 +116,7 @@ export async function handleSupplierForm(req, ctx) {
     if (sent.error.code === 'link_invalid') return html(404, messagePage({ lang, kind: 'invalid' }));
     if (sent.error.code === 'closed') return html(200, messagePage({ lang, kind: 'closed', company }));
     if (sent.error.code === 'too_many_submissions') return html(429, messagePage({ lang, kind: 'busy', company }));
-    return page(400, form, { field: sent.error.field || null, message: sent.error.message });
+    return page(400, form, { field: sent.error.field || null, code: sent.error.code, message: sent.error.message }, Boolean(proof));
   }
   const data = sent.value.task.data;
   return html(

@@ -61,7 +61,7 @@ export function makeJira(request) {
     async issueTypes(projectId) {
       const r = await call('GET', `/rest/api/3/issuetype/project?projectId=${enc(projectId)}`, null, 'reading work types');
       if (!r.ok) return r;
-      return ok((r.value || []).map((x) => ({ id: String(x.id), name: x.name, subtask: x.subtask === true, level: x.hierarchyLevel ?? 0 })));
+      return ok((r.value || []).map((x) => ({ id: String(x.id), name: x.name, untranslatedName: x.untranslatedName || x.name, subtask: x.subtask === true, level: x.hierarchyLevel ?? 0 })));
     },
 
     // Creates a work item. Fields the project does not allow on create (due date, labels) are

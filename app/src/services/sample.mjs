@@ -87,7 +87,7 @@ export async function loadSample(ctx) {
         submitSupplierAnswer(
           ctx,
           token,
-          { answer: 'number', see: '0.25', period: String(Math.min(settings.year, ctx.now().getUTCFullYear())), installation: 'Mill A melt shop (sample)', country: settings.country, route: 'E', verified: 'yes', contactName: 'Ravi (sample)', contact: 'sample@example.invalid', note: 'Sample answer with an illustrative figure.' },
+          { answer: 'number', see: '0.25', period: String(Math.min(settings.year, ctx.now().getUTCFullYear())), installation: 'Mill A melt shop (sample)', country: settings.country, route: 'E', verified: 'yes', verifierName: 'Sample verifier (not a real body)', contactName: 'Ravi (sample)', contact: 'sample@example.invalid', note: 'Sample answer with an illustrative figure.' },
           { name: 'SAMPLE verification report.pdf', data: proof.toString('base64') }
         ),
       ]);

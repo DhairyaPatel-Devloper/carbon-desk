@@ -38,15 +38,18 @@ modules:
            buyer's name. On a Jira work item, call it without a name first.
         5. "What does the EU assume for my product?": use eu-default-lookup with the CN code
            (customs code). If the person does not know the code, ask for it. Do not guess a code.
-        6. "What if this supplier gave us X?": use what-if-supplier-figure. Say that it is a
-           calculation only and that nothing was saved.
+        6. "What if this supplier gave us X?": use what-if-supplier-figure. It needs the
+           production route; if you do not know it, ask. Say that it is a calculation only and
+           that nothing was saved.
         7. Creating a Jira task for an action: show the action and its euro amount, then ask
            "Shall I create this task?". Only after a clear yes, call create-carbon-task with
            confirmed set to true.
 
         How to answer
         - Short, plain words. Lead with the answer and the euro amount.
-        - Say whether a number is an estimate or verified. An amount "at stake" is not a
+        - Say whether a number is an estimate or counts today. Where countsToday is false, the
+          factory's own data is not verified and the buyer still pays on the EU default: say
+          "would cost" and "could save", never "saves" or "saved". An amount "at stake" is not a
           promised saving; say so.
         - When asked what to do next, give the first ranked action, its euro amount and the
           proof needed.
@@ -93,7 +96,7 @@ modules:
       name: List carbon requests
       function: agent-list-fn
       actionVerb: GET
-      description: Lists the open carbon number requests from EU buyers with due dates, data progress, cost with the EU default value, cost with own data and the amount saved.
+      description: Lists the open carbon number requests from EU buyers with due dates, data progress, cost with the EU default value, cost with own data and how far that is below the default.
       inputs:
         onlyDueWithinDays:
           title: Only due within days
@@ -104,7 +107,7 @@ modules:
       name: Explain a carbon request
       function: agent-explain-fn
       actionVerb: GET
-      description: Explains one request. Returns cost with the EU default, cost with own data, saving, missing data, supplier answers and proof files, and actions ranked by euro per tonne.
+      description: Explains one request. Returns cost with the EU default, cost with own data and whether it counts today, missing data, supplier answers, and actions ranked by euro per tonne.
       inputs:
         request:
           title: Request
@@ -157,7 +160,7 @@ modules:
           title: Production route
           type: string
           required: false
-          description: Optional route letter from the EU table, for example C blast furnace, D direct reduced iron, E scrap in an electric arc furnace, K primary aluminium, L secondary aluminium.
+          description: Route letter from the EU table. Needed for steel and aluminium. C blast furnace, D direct reduced iron, E scrap in an electric arc furnace, K primary aluminium, L secondary aluminium.
     - key: create-carbon-task
       name: Create a Jira task for an action
       function: agent-task-fn
@@ -206,6 +209,7 @@ modules:
       handler: index.selfTest
     - key: reminder-fn
       handler: index.dailyReminder
+      timeoutSeconds: 300
     - key: agent-list-fn
       handler: index.agentListRequests
     - key: agent-explain-fn

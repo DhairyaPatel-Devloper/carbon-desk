@@ -13,7 +13,7 @@ async function review(ctx, requestId, taskId, decision) {
 
 const close = (actual, expected, eps = 0.01) => assert.ok(Math.abs(actual - expected) < eps, `expected ${expected}, got ${actual}`);
 const ORDER = { buyerName: 'Nordbolt GmbH', buyerRef: 'PO-4411', quantityT: 100, year: 2026, dueDate: '2027-01-15' };
-const ANSWER = { answer: 'number', see: '0.25', period: '2026', installation: 'Mill A, Rajkot', country: 'India', route: 'E', verified: 'yes', contactName: 'Ravi', contact: '+91 98765 43210' };
+const ANSWER = { answer: 'number', see: '0.25', period: '2026', installation: 'Mill A, Rajkot', country: 'India', route: 'E', verified: 'yes', verifierName: 'Bureau Example', contactName: 'Ravi', contact: '+91 98765 43210' };
 
 async function started() {
   const w = await exporter();

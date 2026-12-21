@@ -1,7 +1,7 @@
 // The supplier's page: plain HTML that works on a phone, with no outside files.
 // Everything a person typed is escaped before it is put on the page.
 
-import { LANGS, STRINGS } from './strings.mjs';
+import { ERRORS, FIELD_LABELS, LANGS, LOCALES, STRINGS } from './strings.mjs';
 
 export const esc = (value) =>
   String(value ?? '')
@@ -10,6 +10,12 @@ export const esc = (value) =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+
+// A date such as 2027-01-15 in the reader's language: 15 January 2027.
+export const longDate = (iso, lang) => {
+  const d = new Date(`${String(iso).slice(0, 10)}T00:00:00Z`);
+  return Number.isNaN(d.getTime()) ? String(iso) : d.toLocaleDateString(LOCALES[lang] || 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+};
 
 const fill = (template, values) => template.replace(/\{(\w+)\}/g, (_, key) => esc(values[key] ?? ''));
 
@@ -78,23 +84,24 @@ export function messagePage({ lang, kind, company }) {
 
 const field = (name, errors, inner) => `<div class="field${errors.field === name ? ' bad' : ''}">${inner}</div>`;
 
-export function formPage({ lang, token, nonce, company, material, cn, year, dueDate, routes, countries, values = {}, error = null, returned = null, proofs = [] }) {
+export function formPage({ lang, token, nonce, company, material, cn, year, years, dueDate, routes, countries, values = {}, error = null, returned = null, proofs = [], hadFile = false }) {
   const t = STRINGS[lang];
   const v = (key) => esc(values[key] ?? '');
   const errors = error || {};
   const checked = (key, value) => (String(values[key] ?? '') === value ? ' checked' : '');
   const selected = (key, value) => (String(values[key] ?? '') === String(value) ? ' selected' : '');
-  const years = [];
-  for (let y = year; y >= year - 3; y -= 1) years.push(y);
+  // The message in the reader's language where there is one, with the field it is about.
+  const errorText = error ? (ERRORS[lang] && ERRORS[lang][error.code]) || error.message : '';
+  const errorField = error && error.field && FIELD_LABELS[error.field] ? t[FIELD_LABELS[error.field]] : '';
 
   const body = `
 <div class="card">
 <h1>${esc(t.title)}</h1>
 <p>${fill(t.intro, { company, material, cn, year })}</p>
-${dueDate ? `<p class="muted">${fill(t.due, { date: dueDate })}</p>` : ''}
+${dueDate ? `<p class="muted">${fill(t.due, { date: longDate(dueDate, lang) })}</p>` : ''}
 </div>
 ${returned ? `<div class="box warn" role="status"><strong>${fill(t.returned, { company })}</strong><br>${esc(returned)}</div>` : ''}
-${error ? `<div class="box err" role="alert" id="error"><strong>${esc(t.error_top)}</strong><br>${esc(error.message)}</div>` : ''}
+${error ? `<div class="box err" role="alert" id="error"><strong>${esc(t.error_top)}</strong><br>${esc(errorText)}${errorField ? `<br><span class="muted">${esc(errorField)}</span>` : ''}${hadFile ? `<br>${esc(t.attach_again)}` : ''}</div>` : ''}
 <form class="card" method="post" action="?t=${encodeURIComponent(token)}&amp;lang=${lang}" id="f" novalidate>
 <fieldset${errors.field === 'answer' ? ' class="bad"' : ''}>
 <legend>${esc(t.q_answer)}</legend>
@@ -106,10 +113,10 @@ ${error ? `<div class="box err" role="alert" id="error"><strong>${esc(t.error_to
 ${field('see', errors, `<label class="q" for="see">${esc(t.see_label)}</label><input type="text" inputmode="decimal" id="see" name="see" value="${v('see')}" autocomplete="off"><p class="help">${esc(t.see_help)}</p>`)}
 ${
   routes.length
-    ? field('route', errors, `<label class="q" for="route">${esc(t.route_label)}</label><select id="route" name="route"><option value="">${esc(t.choose)}</option>${routes.map((r) => `<option value="${esc(r.letter)}"${selected('route', r.letter)}>${esc(r.label)}</option>`).join('')}</select>`)
+    ? field('route', errors, `<label class="q" for="route">${esc(t.route_label)}</label><select id="route" name="route"><option value="">${esc(t.choose)}</option>${routes.map((r) => `<option value="${esc(r.letter)}"${selected('route', r.letter)}>${esc(r.label)}</option>`).join('')}</select><p class="help">${esc(t.route_help)}</p>`)
     : ''
 }
-${field('period', errors, `<label class="q" for="period">${esc(t.period_label)}</label><select id="period" name="period">${years.map((y) => `<option value="${y}"${selected('period', y) || (values.period === undefined && y === year ? ' selected' : '')}>${y}</option>`).join('')}</select>`)}
+${field('period', errors, `<label class="q" for="period">${esc(t.period_label)}</label><select id="period" name="period">${years.map((y, i) => `<option value="${y}"${selected('period', y) || (values.period === undefined && i === 0 ? ' selected' : '')}>${y}</option>`).join('')}</select>`)}
 ${field('installation', errors, `<label class="q" for="installation">${esc(t.plant_label)}</label><input type="text" id="installation" name="installation" value="${v('installation')}" maxlength="120">`)}
 ${field('country', errors, `<label class="q" for="country">${esc(t.country_label)}</label><select id="country" name="country"><option value="">${esc(t.choose)}</option>${countries.map((c) => `<option value="${esc(c)}"${selected('country', c)}>${esc(c)}</option>`).join('')}</select>`)}
 <fieldset${errors.field === 'verified' ? ' class="bad"' : ''}>
@@ -117,6 +124,7 @@ ${field('country', errors, `<label class="q" for="country">${esc(t.country_label
 <label class="opt"><input type="radio" name="verified" value="yes"${checked('verified', 'yes')}> ${esc(t.yes)}</label>
 <label class="opt"><input type="radio" name="verified" value="no"${checked('verified', 'no')}> ${esc(t.no)}</label>
 </fieldset>
+<div id="ver">${field('verifierName', errors, `<label class="q" for="verifierName">${esc(t.verifier_label)}</label><input type="text" id="verifierName" name="verifierName" value="${v('verifierName')}" maxlength="120">`)}</div>
 ${field('proof', errors, `<label class="q" for="proofFile">${esc(t.proof_label)}</label><input type="file" id="proofFile" accept="application/pdf,image/jpeg,image/png"><input type="hidden" name="proofData" id="proofData"><input type="hidden" name="proofName" id="proofName"><p class="help">${esc(t.proof_help)}</p>${proofs.length ? `<p class="help">${fill(t.proof_have, { files: proofs.join(', ') })}</p>` : ''}<p class="help" id="proofMsg" role="status"></p><noscript><p class="help">${esc(t.proof_nojs)}</p></noscript>`)}
 </div>
 
@@ -139,7 +147,9 @@ var MAX=${3 * 1024 * 1024};
 var f=document.getElementById('f'),yes=document.getElementById('yes'),no=document.getElementById('no');
 var file=document.getElementById('proofFile'),data=document.getElementById('proofData'),name=document.getElementById('proofName'),msg=document.getElementById('proofMsg'),send=document.getElementById('send');
 var busy=false;
-function show(){var a=(f.querySelector('input[name=answer]:checked')||{}).value;yes.className=a==='number'?'':'hide';no.className=a==='no_number'?'':'hide';}
+var ver=document.getElementById('ver');
+function show(){var a=(f.querySelector('input[name=answer]:checked')||{}).value;yes.className=a==='number'?'':'hide';no.className=a==='no_number'?'':'hide';var v=(f.querySelector('input[name=verified]:checked')||{}).value;ver.className=v==='yes'?'':'hide';}
+Array.prototype.forEach.call(f.querySelectorAll('input[name=verified]'),function(r){r.addEventListener('change',show);});
 Array.prototype.forEach.call(f.querySelectorAll('input[name=answer]'),function(r){r.addEventListener('change',show);});
 show();
 function done(b64,n){data.value=b64;name.value=n;msg.textContent=T.ready.replace('{file}',n);busy=false;send.disabled=false;}
@@ -158,7 +168,7 @@ export function thanksPage({ lang, token, company, material, data, proofs, warni
   const t = STRINGS[lang];
   const rows = [];
   if (data.answer === 'number') {
-    rows.push([t.see_label, data.see], [t.route_label, data.routeLabel || data.route], [t.period_label, data.period], [t.plant_label, data.installation], [t.country_label, data.country], [t.verified_label, data.verified ? t.yes : t.no]);
+    rows.push([t.see_label, data.see], [t.route_label, data.routeLabel || data.route], [t.period_label, data.period], [t.plant_label, data.installation], [t.country_label, data.country], [t.verified_label, data.verified ? t.yes : t.no], [t.verifier_label, data.verifierName]);
     if (proofs.length) rows.push([t.proof_label, proofs.join(', ')]);
   } else {
     rows.push([t.q_answer, t.a_no], [t.mill_label, data.millName], [t.mill_contact, data.millContact]);

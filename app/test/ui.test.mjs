@@ -86,16 +86,19 @@ test('a request can be worked from the screen: accept a supplier figure and the 
   assert.match(before, /Data tasks/);
   assert.match(before, /Waiting for your check/);
   assert.match(before, /What would cut the cost most/);
-  assert.match(before, /How today's number is made/);
-  assert.match(before, /An estimate until it is verified/);
+  assert.match(before, /How the number is made/);
+  assert.match(before, /An estimate until your own data is verified/);
+  assert.match(before, /With your data \(estimate\)/);
+  assert.match(before, /Below the EU default/);
+  assert.equal(/Declarable today|Saved for the buyer/.test(before), false); // nothing is verified yet
   const line = findAll(p.doc(), (n) => n.type === 'LineChart');
   assert.equal(line.length, 1);
   assert.equal(line[0].props.data.length, 18); // 9 years x 2 lines
   const bars = findAll(p.doc(), (n) => n.type === 'BarChart' && n.props.xAccessor === 'scenario');
-  assert.deepEqual(bars[0].props.data.map((d) => d.scenario), ['No data (EU default)', 'Declarable today', 'If supplier figures are verified']);
+  assert.deepEqual(bars[0].props.data.map((d) => d.scenario), ['No data (EU default)', 'With your data (estimate)', 'If supplier figures are verified']);
   await p.click('Accept this figure');
   const after = p.text();
-  assert.match(after, /Verified: replaces the EU default/);
+  assert.match(after, /Accepted as verified by your team/);
   assert.notEqual(after, before);
   // Ask for a private link for the supplier who has not answered.
   await p.click('Make a new private link');

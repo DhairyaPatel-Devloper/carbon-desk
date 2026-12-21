@@ -53,6 +53,7 @@ export const Overview = ({ boot, reload, onOpen, goTo }) => {
   const withDefault = sum((s) => s.defaultCostEur);
   const withData = sum((s) => (s.ready ? s.nowCostEur : s.defaultCostEur));
   const saved = sum((s) => s.savingNowEur);
+  const counts = sum((s) => (s.verified ? s.savingNowEur : 0));
   const possible = sum((s) => (s.savingPotentialEur !== null && s.savingPotentialEur !== undefined ? s.savingPotentialEur - (s.savingNowEur || 0) : 0));
   const toCheck = requests.filter((r) => r.progress.waiting > 0);
   const urgent = requests.filter((r) => r.progress.done < r.progress.total && daysUntil(r.request.dueDate) <= 7);
@@ -71,8 +72,9 @@ export const Overview = ({ boot, reload, onOpen, goTo }) => {
       <Row>
         <Stat label="Open requests" value={String(requests.length)} hint={urgent.length ? `${urgent.length} due within a week or late` : 'none due this week'} />
         <Stat label="Carbon cost with EU default values" value={eur(withDefault)} hint="what buyers pay with no data from you" />
-        <Stat label="Carbon cost with your data" value={eur(withData)} hint="using what has been collected so far" />
-        <Stat label="Saved for your buyers" value={eur(saved)} hint={possible > 0.5 ? `${eur(possible)} more if supplier figures are verified` : 'against the EU default'} />
+        <Stat label="Carbon cost with your data" value={eur(withData)} hint="estimate from what has been collected so far" />
+        <Stat label="Below the EU default" value={eur(saved)} hint={counts > 0.5 ? `${eur(counts)} of it counts today (your data is verified)` : 'counts once your own data is verified'} />
+        {possible > 0.5 ? <Stat label="More if supplier figures are verified" value={eur(possible)} hint="supplier answers waiting for a verifier's report" /> : null}
       </Row>
       {toCheck.length ? (
         <SectionMessage appearance="warning" title="Supplier answers waiting for your check">
