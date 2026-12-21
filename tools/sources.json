@@ -1,0 +1,18 @@
+{
+  "default_values": {
+    "title": "Default values, definitive period (corrected version)",
+    "publisher": "European Commission, DG TAXUD",
+    "published": "2026-08-10",
+    "legal_basis": "Commission Implementing Regulation (EU) 2026/1740 correcting Implementing Regulation (EU) 2025/2621, Annexes I and IV",
+    "url": "https://taxation-customs.ec.europa.eu/document/download/1c05d211-80cb-4aaa-8ef0-e08005a95d7e_en?filename=DV%20correcting%20act_final%20update_06.08.xlsx",
+    "file": "default_values.xlsx"
+  },
+  "benchmarks": {
+    "title": "CBAM benchmarks, definitive period",
+    "publisher": "European Commission, DG TAXUD",
+    "published": "2026-02-13",
+    "legal_basis": "Commission Implementing Regulation (EU) 2025/2620, Annex, point 5",
+    "url": "https://taxation-customs.ec.europa.eu/document/download/9877523c-2a02-4926-a211-aefae7cf6d0d_en?filename=CBAM%20Benchmarks_20260206.xlsx",
+    "file": "benchmarks.xlsx"
+  }
+}
