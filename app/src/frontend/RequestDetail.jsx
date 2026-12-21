@@ -265,6 +265,10 @@ export const RequestDetail = ({ boot, id, initial, onBack, reload }) => {
     const record = await run(action.id, 'createActionTask', { requestId: request.id, actionId: action.id });
     if (record) setView((v) => ({ ...v, request: { ...v.request, actionTasks: [...(v.request.actionTasks || []).filter((x) => x.actionId !== record.actionId), record] } }));
   };
+  const report = async () => {
+    const record = await run('report', 'attachReport', { requestId: request.id });
+    if (record) setView((v) => ({ ...v, request: { ...v.request, reports: [...(v.request.reports || []), record] } }));
+  };
   const remove = async () => {
     const r = await run('remove', 'removeRequest', { id: request.id });
     if (r) {
@@ -389,6 +393,22 @@ export const RequestDetail = ({ boot, id, initial, onBack, reload }) => {
       ) : null}
 
       {ready ? <Breakdown result={result} /> : null}
+
+      {result.default ? (
+        <Card>
+          <Stack space="space.100">
+            <Heading size="xsmall">Data sheet for the buyer</Heading>
+            <Text color="color.text.subtle">A PDF (and a CSV copy) with the number, how it was made and the proof on file, using the field names of the European Commission's template. It is attached to the Jira work item, where you can download it and send it to the buyer. Its first line says whether it is an estimate or based on verified data.</Text>
+            {(request.reports || []).slice(-3).map((r) => (
+              <Text key={r.at} size="small">{`${dateText(r.at)}: ${r.pdfName}${r.by ? `, by ${r.by}` : ''}`}</Text>
+            ))}
+            <Row>
+              {canEdit ? <LoadingButton isLoading={busy === 'report'} onClick={report}>{(request.reports || []).length ? 'Attach an updated data sheet' : 'Attach the data sheet to the work item'}</LoadingButton> : null}
+              {(request.reports || []).length ? <Link href={`/browse/${request.issueKey}`} openNewTab>{`Open ${request.issueKey} to download it`}</Link> : null}
+            </Row>
+          </Stack>
+        </Card>
+      ) : null}
 
       {boot.access.admin ? (
         <Row>

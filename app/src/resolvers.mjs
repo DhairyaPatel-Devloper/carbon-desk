@@ -7,6 +7,7 @@ import { FUELS, FUEL_UNITS, SOURCES } from './engine/constants.mjs';
 import { fail, ok } from './engine/result.mjs';
 import { accessFor, maySetUp } from './services/access.mjs';
 import { INPUT_SOURCES, deleteProduct, listProducts, saveProduct } from './services/products.mjs';
+import { attachReport } from './services/report.mjs';
 import { createActionTask, createRequest, forIssue, getRequest, listRequests, newSupplierLink, removeRequest, reviewSupplierAnswer, saveOwnData } from './services/requests.mjs';
 import { hasSample, loadSample, removeSample } from './services/sample.mjs';
 import { getSettings, saveSettings, settingsOptions } from './services/settings.mjs';
@@ -103,6 +104,7 @@ export function buildResolvers(deps) {
   define('reviewSupplierAnswer', 'edit', ({ payload, ctx }) => reviewSupplierAnswer(ctx, payload.requestId, payload.taskId, payload));
   define('newSupplierLink', 'edit', ({ payload, ctx }) => newSupplierLink(ctx, payload.requestId, payload.taskId));
   define('createActionTask', 'edit', ({ payload, ctx }) => createActionTask(ctx, payload.requestId, payload.actionId));
+  define('attachReport', 'edit', ({ payload, ctx }) => attachReport(ctx, payload.requestId));
   define('loadSample', 'admin', ({ ctx }) => loadSample(ctx));
   define('removeSample', 'admin', ({ ctx }) => removeSample(ctx));
   define('removeRequest', 'admin', ({ payload, ctx }) => removeRequest(ctx, payload.id));
