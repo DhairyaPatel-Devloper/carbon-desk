@@ -53,7 +53,19 @@ major version, so the pipeline approves the `MAJOR_VERSION_RULE` check when it d
 ## Demo site
 
 - Site: `one-atlas-m3x2c.atlassian.net` (Forge demo site, includes Rovo, expires 2027-03-21)
-- The development environment is installed there in Jira.
+- The development environment is installed there in Jira (shown as "Carbon Desk (DEVELOPMENT)").
+  The smoke check uses it and leaves work items named "SELF-TEST (safe to delete)" in the first project.
+- The production environment is installed there too, since 22 December 2026 (shown as "Carbon Desk").
+  Use this one for the demo video.
+
+## Production
+
+- `/forge deploy production` deploys the current `main` to production. Deploys to production are
+  never automatic.
+- `/forge install production` installs or upgrades it on the demo site.
+- The installation link for other sites is made by hand in the developer console:
+  developer.atlassian.com/console > Carbon Desk > Distribution > Sharing. It needs the
+  production deploy above.
 
 ## Smoke check
 
