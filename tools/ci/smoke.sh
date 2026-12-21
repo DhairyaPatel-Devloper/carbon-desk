@@ -10,7 +10,7 @@ echo "== set a fresh self-test key (development only) and deploy"
 printf '%s' "$KEY" | forge variables set --encrypt --read-secret-value SELFTEST_KEY -e development --non-interactive >/dev/null 2>&1 \
   || forge variables set --encrypt SELFTEST_KEY "$KEY" -e development --non-interactive >/dev/null 2>&1 \
   || { echo "could not set the variable"; exit 1; }
-forge deploy --non-interactive -e development 2>&1 | tail -3 || exit 1
+forge deploy --non-interactive -e development --approve MAJOR_VERSION_RULE 2>&1 | tail -3 || exit 1
 
 SITE="$(forge install list -e development --json --non-interactive 2>/dev/null | grep -Eo '[a-z0-9-]+\.atlassian\.net' | head -1)"
 [ -n "$SITE" ] || { echo "no installation found"; exit 1; }

@@ -67,10 +67,13 @@ case "$CMD" in
 
   deploy)
     need_registered
+    # The supplier form is a web trigger that returns a page, so the app cannot carry the
+    # "Runs on Atlassian" badge, and adding it counts as a major version. That is a known,
+    # accepted trade-off (see docs/ENVIRONMENTS.md), so this one rule is approved here.
     echo "== forge lint"
-    forge lint --non-interactive -e "$ENVIRONMENT" || exit $?
+    forge lint --non-interactive -e "$ENVIRONMENT" --approve MAJOR_VERSION_RULE || exit $?
     echo "== forge deploy ($ENVIRONMENT)"
-    forge deploy --non-interactive -e "$ENVIRONMENT" || exit $?
+    forge deploy --non-interactive -e "$ENVIRONMENT" --approve MAJOR_VERSION_RULE || exit $?
     echo "== upgrade the installation on the demo site (ignored if not installed yet)"
     forge install --upgrade --demo-site --product jira -e "$ENVIRONMENT" --confirm-scopes --non-interactive \
       || echo "(no installation to upgrade yet; run '/forge install')"

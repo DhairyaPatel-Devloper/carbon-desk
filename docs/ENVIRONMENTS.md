@@ -41,3 +41,23 @@ result back to that issue with the secrets and any email address scrubbed.
 - Environments created by Forge: development, staging, production
 
 The app uses no paid Forge features (no Forge LLM calls), so the developer space has nothing to bill.
+
+## Runs on Atlassian badge
+
+The supplier form is a Forge web trigger that returns a page to a person outside Jira. Forge
+calls this a dynamic web trigger, and apps with one cannot carry the "Runs on Atlassian" badge.
+The app still uses only Atlassian compute and storage and calls no outside service; the only
+data that leaves is what a supplier sees on their own private link. Adding the form counts as a
+major version, so the pipeline approves the `MAJOR_VERSION_RULE` check when it deploys.
+
+## Demo site
+
+- Site: `one-atlas-m3x2c.atlassian.net` (Forge demo site, includes Rovo, expires 2027-03-21)
+- The development environment is installed there in Jira.
+
+## Smoke check
+
+`/forge smoke` (a comment on the CI log issue) sets a one-time key, deploys to development and
+runs the self-test inside Forge: storage, Jira calls made as the app, the public supplier form
+with a file upload, acceptance and clean-up. It only exists in the development environment and
+stores its data under a separate `selftest:` prefix.
