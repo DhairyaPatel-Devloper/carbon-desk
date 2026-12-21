@@ -13,8 +13,8 @@ resources:
   - key: main
     path: src/frontend/index.jsx
 app:
-  # The real id is written by the "Forge" workflow (register step). See docs/ENVIRONMENTS.md.
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  # Registered through the "Forge" workflow (/forge register). See docs/ENVIRONMENTS.md.
+  id: ari:cloud:ecosystem::app/ef6c4da8-efbc-4fb6-846d-4e6f58eacc4c
   runtime:
     name: nodejs22.x
 permissions:

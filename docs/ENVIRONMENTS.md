@@ -31,3 +31,13 @@ result back to that issue with the secrets and any email address scrubbed.
 | --- | --- | --- |
 | development | (filled in after `/forge site`) | Forge demo site: Jira, Confluence, JSM and Rovo |
 | production | same site, production install | What judges install through the sharing link |
+
+## Registration record
+
+- App name: Carbon Desk
+- App id: `ef6c4da8-efbc-4fb6-846d-4e6f58eacc4c`
+- Registered on 21 Dec 2026 through `/forge register`, under Dhairya's Atlassian account
+- Developer space: "Carbon Desk" (created by the same run; Dhairya is its admin and billing admin)
+- Environments created by Forge: development, staging, production
+
+The app uses no paid Forge features (no Forge LLM calls), so the developer space has nothing to bill.
