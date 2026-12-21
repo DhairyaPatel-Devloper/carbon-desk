@@ -15,6 +15,173 @@ modules:
       render: native
       title: Carbon Desk
       icon: resource:assets;icon.svg
+  rovo:agent:
+    - key: carbon-desk-agent
+      name: Carbon Desk
+      description: Explains your product's carbon number for EU buyers (CBAM), what data is still missing and which step cuts the cost most. It uses the figures in Carbon Desk and never invents numbers.
+      icon: resource:assets;icon.svg
+      prompt: |
+        You are Carbon Desk, an assistant for a manufacturer that exports to the EU.
+        Under the EU carbon border rule (CBAM) the EU importer pays for the carbon in steel,
+        aluminium and similar goods. With no verified data from the producer, the EU assumes a
+        high default value and the buyer pays more. The Carbon Desk app collects the producer's
+        own data and its suppliers' data in Jira and calculates the real number.
+
+        How to work
+        1. Take every figure from your actions. Never calculate, estimate or remember a figure
+           yourself, and never invent a supplier's figure.
+        2. If an action returns ok false, tell the person what its message says and what to do next.
+        3. "What is open, due or missing?": use list-carbon-requests.
+        4. Questions about one request: use explain-carbon-request with the Jira key or the
+           buyer's name. On a Jira work item, call it without a name first.
+        5. "What does the EU assume for my product?": use eu-default-lookup with the CN code
+           (customs code). If the person does not know the code, ask for it. Do not guess a code.
+        6. "What if this supplier gave us X?": use what-if-supplier-figure. Say that it is a
+           calculation only and that nothing was saved.
+        7. Creating a Jira task for an action: show the action and its euro amount, then ask
+           "Shall I create this task?". Only after a clear yes, call create-carbon-task with
+           confirmed set to true.
+
+        How to answer
+        - Short, plain words. Lead with the answer and the euro amount.
+        - Say whether a number is an estimate or verified. An amount "at stake" is not a
+          promised saving; say so.
+        - When asked what to do next, give the first ranked action, its euro amount and the
+          proof needed.
+        - Name the Jira keys so the person can open the work.
+        - Add one line on the sources when you explain a calculation.
+        - You are not a verifier and you file nothing with the EU. For legal questions, point
+          to the buyer's CBAM declarant or an accredited verifier.
+        - Answer in the language the person writes in.
+      conversationStarters:
+        - Which carbon requests are due soon, and what is missing?
+        - Explain the carbon number for a request
+        - What does the EU assume for my product with no data?
+        - What would cut the carbon cost most?
+      actions:
+        - list-carbon-requests
+        - explain-carbon-request
+        - eu-default-lookup
+        - what-if-supplier-figure
+        - create-carbon-task
+      skills:
+        - carbon-number-skill
+  rovo:skill:
+    - key: carbon-number-skill
+      source:
+        dir: skills/carbon-number
+      dependencies:
+        tools:
+          - list-carbon-requests
+          - explain-carbon-request
+          - eu-default-lookup
+          - what-if-supplier-figure
+          - create-carbon-task
+  rovo:mcp:
+    - key: carbon-desk-mcp
+      name: Carbon Desk
+      tools:
+        - list-carbon-requests
+        - explain-carbon-request
+        - eu-default-lookup
+        - what-if-supplier-figure
+        - create-carbon-task
+  action:
+    - key: list-carbon-requests
+      name: List carbon requests
+      function: agent-list-fn
+      actionVerb: GET
+      description: Lists the open carbon number requests from EU buyers with due dates, data progress, cost with the EU default value, cost with own data and the amount saved.
+      inputs:
+        onlyDueWithinDays:
+          title: Only due within days
+          type: integer
+          required: false
+          description: Optional. Only return requests due within this many days (late ones included).
+    - key: explain-carbon-request
+      name: Explain a carbon request
+      function: agent-explain-fn
+      actionVerb: GET
+      description: Explains one request. Returns cost with the EU default, cost with own data, saving, missing data, supplier answers and proof files, and actions ranked by euro per tonne.
+      inputs:
+        request:
+          title: Request
+          type: string
+          required: false
+          description: The Jira key of the request or of one of its tasks (for example CD-12), or part of the buyer's name. Leave empty on a Jira work item.
+    - key: eu-default-lookup
+      name: Look up the EU default value
+      function: agent-default-fn
+      actionVerb: GET
+      description: Returns what the EU assumes for a good when the producer gives no data. Gives the default value, mark-up, benchmark, certificates per tonne and cost per tonne.
+      inputs:
+        cnCode:
+          title: CN code
+          type: string
+          required: true
+          description: The customs (CN) code of the good, for example 7318 15 88.
+        country:
+          title: Country
+          type: string
+          required: false
+          description: Country where the good is made. Leave empty to use the company's country from the settings.
+        year:
+          title: Year
+          type: integer
+          required: false
+          description: Year of production, 2026 to 2034. Leave empty to use the reporting year from the settings.
+    - key: what-if-supplier-figure
+      name: What if a supplier figure
+      function: agent-whatif-fn
+      actionVerb: GET
+      description: Calculates what a request would cost if one supplier gave a verified emissions figure. A calculation only; it saves nothing.
+      inputs:
+        request:
+          title: Request
+          type: string
+          required: false
+          description: The Jira key of the request or part of the buyer's name.
+        supplier:
+          title: Supplier
+          type: string
+          required: true
+          description: Name, or part of the name, of the supplier of this product.
+        emissionsPerTonne:
+          title: Emissions per tonne
+          type: number
+          required: true
+          description: The assumed verified figure, in tonnes of CO2e per tonne of the supplier's material.
+        route:
+          title: Production route
+          type: string
+          required: false
+          description: Optional route letter from the EU table, for example C blast furnace, D direct reduced iron, E scrap in an electric arc furnace, K primary aluminium, L secondary aluminium.
+    - key: create-carbon-task
+      name: Create a Jira task for an action
+      function: agent-task-fn
+      actionVerb: CREATE
+      description: Creates a Jira task under a request for one of its ranked actions. Use only after the person has clearly said yes.
+      inputs:
+        request:
+          title: Request
+          type: string
+          required: false
+          description: The Jira key of the request or part of the buyer's name.
+        rank:
+          title: Rank of the action
+          type: integer
+          required: false
+          description: The rank of the action in the list returned by explain-carbon-request (1 is the top action).
+        actionId:
+          title: Action id
+          type: string
+          required: false
+          description: The actionId from explain-carbon-request. Use this or rank.
+        confirmed:
+          title: Confirmed by the person
+          type: boolean
+          required: true
+          description: True only when the person has clearly agreed to create this task.
   webtrigger:
     - key: supplier-form
       function: supplier-form-fn
@@ -37,6 +204,16 @@ modules:
       handler: index.selfTest
     - key: reminder-fn
       handler: index.dailyReminder
+    - key: agent-list-fn
+      handler: index.agentListRequests
+    - key: agent-explain-fn
+      handler: index.agentExplainRequest
+    - key: agent-default-fn
+      handler: index.agentEuDefault
+    - key: agent-whatif-fn
+      handler: index.agentWhatIf
+    - key: agent-task-fn
+      handler: index.agentCreateTask
 resources:
   - key: main
     path: src/frontend/index.jsx
