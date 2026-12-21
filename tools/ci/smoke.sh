@@ -6,6 +6,8 @@ set -uo pipefail
 cd "$(dirname "$0")/../../app"
 
 KEY="$(openssl rand -hex 24)"
+# Whatever happens below, the key is removed again when this script ends.
+trap 'forge variables unset SELFTEST_KEY -e development --non-interactive >/dev/null 2>&1 || true' EXIT
 echo "== set a fresh self-test key (development only) and deploy"
 printf '%s' "$KEY" | forge variables set --encrypt --read-secret-value SELFTEST_KEY -e development --non-interactive >/dev/null 2>&1 \
   || forge variables set --encrypt SELFTEST_KEY "$KEY" -e development --non-interactive >/dev/null 2>&1 \
@@ -45,7 +47,7 @@ if [ -n "$FORM_URL" ]; then
 
   # File sizes: find out what the platform really accepts. The last accepted one stays as the answer.
   for BYTES in 2900000 1500000 300000; do
-    P="$(mktemp)"; { printf '%%PDF-1.4\n'; head -c "$BYTES" /dev/zero; } | base64 -w0 > "$P"
+    P="$(mktemp)"; { printf '%%PDF-1.4\n'; head -c "$BYTES" /dev/zero; printf '\n%%%%EOF\n'; } | base64 -w0 > "$P"
     CODE="$(curl -sS -m 120 -o "$BODY_FILE" -w '%{http_code}' -H "x-selftest-key: $KEY" \
       --data-urlencode "answer=number" --data-urlencode "see=0.25" --data-urlencode "period=2026" \
       --data-urlencode "installation=Self-test plant" --data-urlencode "country=India" --data-urlencode "route=E" \
@@ -65,6 +67,5 @@ else
   echo "FAIL no supplier link, steps 2 and 3 skipped"; FAILED=1
 fi
 
-forge variables unset SELFTEST_KEY -e development --non-interactive >/dev/null 2>&1 || true
 [ "$FAILED" = "0" ] && echo "SMOKE: ALL PASS" || echo "SMOKE: FAILED"
 exit "$FAILED"

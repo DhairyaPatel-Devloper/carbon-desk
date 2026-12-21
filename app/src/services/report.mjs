@@ -7,8 +7,9 @@ import { FUEL_BY_KEY, ROUTE_LABELS } from '../engine/constants.mjs';
 import { fail, ok, r6 } from '../engine/result.mjs';
 import { b, doc, p } from '../jira/adf.mjs';
 import { makePdf } from './pdf.mjs';
-import { loadRequest } from './requests.mjs';
-import { computeResult } from './results.mjs';
+import { withLock } from './lock.mjs';
+import { currentProofs, loadRequest } from './requests.mjs';
+import { computeResult, inputKind } from './results.mjs';
 import { getSettings } from './settings.mjs';
 
 const n = (value, digits = 4) => (value === null || value === undefined ? 'n/a' : Number(value).toLocaleString('en-GB', { maximumFractionDigits: digits }));
@@ -20,6 +21,9 @@ export function defaultShare(route) {
   const fromDefaults = route.inputs.filter((x) => x.usedDefault).reduce((sum, x) => sum + x.seeContribution, 0);
   return r6(fromDefaults / route.see);
 }
+
+const oneLine = (text) => String(text ?? '').replace(/\s+/g, ' ').trim();
+export const MAX_REPORTS = 25;
 
 const csvCell = (value) => {
   let s = value === null || value === undefined ? '' : String(value);
@@ -114,10 +118,20 @@ export function buildReport({ settings, request, tasks, result, now, preparedBy 
   for (const task of tasks) {
     if (task.kind !== 'supplier') continue;
     const d = task.data;
-    const what = !d ? 'no answer' : d.answer === 'number' ? `${n(d.see)} t CO2e/t for ${d.period}, ${d.installation}, ${d.country}${d.route ? `, ${ROUTE_LABELS[d.route] || d.route}` : ''}; ${d.verified ? 'verified according to the supplier' : 'not verified'}; ${task.status === 'accepted' ? `accepted by ${task.reviewedBy || 'the producer'}` : 'not yet accepted'}` : 'supplier has no figure';
-    proofRows.push([task.supplierName, task.issueKey || '', what, (task.proofs || []).map((x) => x.filename).join(', ') || 'none']);
+    const counts = inputKind(task);
+    // The app's own finding comes first and stands alone. What the supplier typed is kept apart,
+    // so words typed into the form can never read as the app's verdict.
+    const status = !d
+      ? 'No answer. EU default applies.'
+      : counts === 'verified'
+        ? `Verified figure, accepted by ${task.reviewedBy || 'the producer'}.`
+        : counts === 'estimate'
+          ? `Estimate${task.status === 'accepted' ? ', accepted as an estimate' : ', not yet accepted'}. EU default applies.`
+          : 'No figure. EU default applies.';
+    const stated = !d ? '' : d.answer === 'number' ? `${n(d.see)} t CO2e/t for ${d.period}; plant: ${oneLine(d.installation)}, ${d.country}${d.route ? `; ${ROUTE_LABELS[d.route] || d.route}` : ''}; ${d.verified ? 'says it is verified' : 'says it is not verified'}` : 'says they have no figure';
+    proofRows.push([task.supplierName, task.issueKey || '', status, stated, currentProofs(task).map((x) => x.filename).join(', ') || 'none']);
   }
-  if (proofRows.length) pdf.table(['Supplier', 'Jira', 'Answer', 'Files on the work item'], proofRows, [22, 9, 36, 20]);
+  if (proofRows.length) pdf.table(['Supplier', 'Jira', 'Status (Carbon Desk)', 'As stated by the supplier', 'Files on the task'], proofRows, [16, 8, 24, 26, 14]);
   else pdf.text('No supplier records for this request.');
 
   pdf.heading(ready ? '7. Method, sources and limits' : '5. Method, sources and limits');
@@ -159,6 +173,9 @@ export async function attachReport(ctx, requestId) {
   const { request, tasks } = loaded;
   const result = computeResult(settings, request, tasks);
   if (!result.default) return fail('no_result', result.error?.message || 'The number could not be calculated.', {});
+  if ((request.reports || []).length >= MAX_REPORTS) {
+    return fail('too_many_reports', `This request already has ${MAX_REPORTS} data sheets. Delete old ones from the Jira work item, or start a new request.`, {});
+  }
 
   const report = buildReport({ settings, request, tasks, result, now: ctx.now(), preparedBy: ctx.user?.displayName });
   const pdf = await ctx.jira.attach(request.issueKey, { filename: report.pdfName, contentType: 'application/pdf', bytes: report.pdf });
@@ -173,7 +190,10 @@ export async function attachReport(ctx, requestId) {
   if (!comment.ok) warnings.push(`Jira comment: ${comment.error.message}`);
 
   const record = { at: ctx.now().toISOString(), by: ctx.user?.displayName || null, pdfName: report.pdfName, csvName: csv.ok ? report.csvName : null, status: report.status, verified: report.verified };
-  request.reports = [...(request.reports || []).slice(-9), record];
-  await ctx.store.set(`request:${request.id}`, request);
+  await withLock(ctx.store, `request:${request.id}`, async () => {
+    const latest = (await ctx.store.get(`request:${request.id}`)) || request;
+    latest.reports = [...(latest.reports || []), record];
+    await ctx.store.set(`request:${request.id}`, latest);
+  });
   return ok(record, warnings);
 }

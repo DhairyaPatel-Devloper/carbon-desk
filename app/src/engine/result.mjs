@@ -21,13 +21,16 @@ export function isFiniteNumber(x) {
 
 // Accepts numbers or numeric strings ("12.5", "12,5"); returns a finite number or null.
 export function toNumber(x) {
-  if (isFiniteNumber(x)) return x;
+  if (isFiniteNumber(x)) return x === 0 ? 0 : x;
   if (typeof x !== 'string') return null;
   const s = x.trim().replace(/\s+/g, '');
   if (s === '') return null;
+  // "1,000" could be one thousand or one: refuse it instead of guessing.
+  if (/^-?\d{1,3}(,\d{3})+$/.test(s)) return null;
   // "1,5" -> 1.5 ; "1,234.5" -> 1234.5
   const normalised = /^-?\d+,\d+$/.test(s) ? s.replace(',', '.') : s.replace(/,/g, '');
   if (!/^-?\d+(\.\d+)?$/.test(normalised)) return null;
   const n = Number(normalised);
-  return Number.isFinite(n) ? n : null;
+  if (!Number.isFinite(n)) return null;
+  return n === 0 ? 0 : n; // never negative zero
 }

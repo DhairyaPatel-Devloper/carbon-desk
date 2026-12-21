@@ -46,7 +46,7 @@ export const Settings = ({ boot, onSaved, firstRun }) => {
       <SectionMessage appearance="information" title={firstRun ? 'Carbon Desk is not set up yet' : 'Settings'}>
         <Text>
           {firstRun
-            ? 'Ask an administrator of your Jira site or project to open Carbon Desk once and choose the project that will hold the carbon work.'
+            ? 'Ask an administrator of your Jira site to open Carbon Desk once and choose the project that will hold the carbon work.'
             : 'Only an administrator of the Jira project (or of the site) can change the settings.'}
         </Text>
       </SectionMessage>

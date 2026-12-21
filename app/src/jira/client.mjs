@@ -2,6 +2,7 @@
 //   request(method, path, { json, body, headers }) -> { status, data }
 // The Forge transport (jira/forge-transport.js) runs them as the signed-in user or as the app.
 
+import { randomBytes } from 'node:crypto';
 import { fail, ok } from '../engine/result.mjs';
 
 const enc = encodeURIComponent;
@@ -40,8 +41,10 @@ export function makeJira(request) {
     },
 
     // Which of these permissions the caller has, optionally inside one project.
-    async permissions(keys, projectKey) {
-      const q = `permissions=${enc(keys.join(','))}${projectKey ? `&projectKey=${enc(projectKey)}` : ''}`;
+    // project: { id } (preferred: an id cannot be reused by another project) or { key }.
+    async permissions(keys, project) {
+      const scope = project?.id ? `&projectId=${enc(project.id)}` : project?.key ? `&projectKey=${enc(project.key)}` : '';
+      const q = `permissions=${enc(keys.join(','))}${scope}`;
       const r = await call('GET', `/rest/api/3/mypermissions?${q}`, null, 'checking permissions');
       if (!r.ok) return r;
       const out = {};
@@ -96,7 +99,7 @@ export function makeJira(request) {
     // Uploads one file to a work item. The multipart body is built by hand so it does not
     // depend on which fetch implementation the runtime uses.
     async attach(issueKey, { filename, contentType, bytes }) {
-      const boundary = `----carbondesk${Date.now().toString(16)}${Math.random().toString(16).slice(2)}`;
+      const boundary = `----carbondesk${randomBytes(16).toString('hex')}`;
       const safeName = String(filename).replace(/[\r\n"\\]/g, '_');
       const head = Buffer.from(
         `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="${safeName}"\r\nContent-Type: ${contentType}\r\n\r\n`,

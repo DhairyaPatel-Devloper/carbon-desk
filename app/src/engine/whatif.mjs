@@ -62,7 +62,7 @@ export function whatIf(input) {
   const fuels = Array.isArray(input.process?.fuels) ? input.process.fuels : null;
   if (fuels) {
     fuels.forEach((line, i) => {
-      const fuel = FUEL_BY_KEY[line.fuel];
+      const fuel = Object.hasOwn(FUEL_BY_KEY, line.fuel) ? FUEL_BY_KEY[line.fuel] : undefined;
       if (!fuel) return;
       const cut = compare({
         ...input,

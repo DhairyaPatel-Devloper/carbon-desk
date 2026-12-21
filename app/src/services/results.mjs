@@ -9,7 +9,7 @@ import { whatIf } from '../engine/whatif.mjs';
 export function inputKind(task) {
   const d = task?.data;
   if (!d || d.answer !== 'number') return 'default';
-  return d.verified === true && task.status === 'accepted' && (task.proofs || []).length > 0 ? 'verified' : 'estimate';
+  return d.verified === true && task.status === 'accepted' && (task.proofs || []).some((x) => !x.stale) ? 'verified' : 'estimate';
 }
 
 export function engineInput(settings, request, tasks) {
@@ -26,7 +26,10 @@ export function engineInput(settings, request, tasks) {
     const task = tasks.find((x) => x.kind === 'supplier' && x.inputId === input.id);
     const kind = inputKind(task);
     if (kind === 'default') return { ...base, kind };
-    return { ...base, country: task.data.country || input.country, kind, see: task.data.see, route: task.data.route || undefined };
+    // What a supplier typed may only change the number once it is verified and accepted. Until then
+    // the EU default applies for the country this supplier is registered in, whatever the form says.
+    const country = kind === 'verified' ? task.data.country || input.country : input.country;
+    return { ...base, country, kind, see: task.data.see, route: task.data.route || undefined };
   });
 
   return {
@@ -70,7 +73,7 @@ export function computeResult(settings, request, tasks) {
     if (action.type !== 'verify_supplier') continue;
     const productInput = supplierInputs.find((x) => x.index === action.inputIndex);
     const task = tasks.find((x) => x.kind === 'supplier' && x.inputId === productInput?.id);
-    if (task?.status === 'submitted' && task.data?.verified === true && (task.proofs || []).length > 0) {
+    if (task?.status === 'submitted' && task.data?.verified === true && (task.proofs || []).some((x) => !x.stale)) {
       action.title = `Check and accept ${task.supplierName}'s figure`;
       action.detail = `${task.supplierName} sent ${task.data.see} t CO2e per tonne with a verification report. It replaces the EU default once someone on your team has checked the report and accepted it.`;
       action.evidence = 'The verification report already attached to the Jira task.';

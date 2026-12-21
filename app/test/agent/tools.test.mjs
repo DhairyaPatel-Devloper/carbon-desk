@@ -72,7 +72,8 @@ test('the explanation carries the same numbers as the screens, and ranks at-stak
   const millA = r.tasks.find((t) => /Mill A/.test(t.supplier || ''));
   assert.equal(millA.status, 'waiting for your check');
   assert.equal(millA.counts, 'estimate: EU default still applies');
-  assert.deepEqual(millA.proofFiles, ['SAMPLE verification report.pdf']);
+  assert.equal(millA.proofFilesOnTheJiraTask, 1);
+  assert.equal(JSON.stringify(r).includes('SAMPLE verification report'), false); // file names are typed by suppliers
 
   const empty = await tools.explainRequest({ request: 'Baltic' });
   assert.equal(empty.ownNumberReady, false);

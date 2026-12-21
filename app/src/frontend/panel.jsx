@@ -35,7 +35,7 @@ const Panel = () => {
             <Text>This task:</Text>
             <TaskStatus status={task.status} />
             {task.kind === 'supplier' ? <Counts kind={task.counts} /> : null}
-            {(task.proofs || []).length ? <Lozenge appearance="new">{`${task.proofs.length} proof file${task.proofs.length === 1 ? '' : 's'} attached`}</Lozenge> : null}
+            {(task.proofs || []).filter((x) => !x.stale).length ? <Lozenge appearance="new">{`${task.proofs.filter((x) => !x.stale).length} proof file${task.proofs.filter((x) => !x.stale).length === 1 ? '' : 's'} attached`}</Lozenge> : null}
           </Row>
           {task.kind === 'fuel' && task.data ? <Text>{`Fuel entered: ${num(task.data.tCO2, 3)} t CO2 with the official factors.`}</Text> : null}
           {task.kind === 'production' && task.data ? <Text>{`Production entered: ${num(task.data.outputT, 3)} t.`}</Text> : null}

@@ -7,11 +7,26 @@ import * as v from './validate.mjs';
 
 export const MAX_SUPPLIER_SEE = 15; // t CO2e per tonne; above this is a typing mistake, not steel or aluminium
 export const PROOF_MAX_BYTES = 3 * 1024 * 1024;
+const startsWith = (bytes, magic) => magic.every((byte, i) => bytes[i] === byte);
+const tailHas = (bytes, text, within) => bytes.subarray(Math.max(0, bytes.length - within)).includes(Buffer.from(text, 'latin1'));
+
+// A file must begin AND end like the type it claims to be, and be more than a few bytes.
+// This does not prove what the document says; a person still has to read it before accepting.
 export const PROOF_TYPES = Object.freeze({
-  'application/pdf': { ext: 'pdf', magic: [0x25, 0x50, 0x44, 0x46] }, // %PDF
-  'image/jpeg': { ext: 'jpg', magic: [0xff, 0xd8, 0xff] },
-  'image/png': { ext: 'png', magic: [0x89, 0x50, 0x4e, 0x47] },
+  'application/pdf': {
+    ext: 'pdf',
+    looksRight: (bytes) => bytes.length >= 64 && /^%PDF-[12]\.\d/.test(bytes.subarray(0, 8).toString('latin1')) && tailHas(bytes, '%%EOF', 1024),
+  },
+  'image/jpeg': {
+    ext: 'jpg',
+    looksRight: (bytes) => bytes.length >= 64 && startsWith(bytes, [0xff, 0xd8, 0xff]) && bytes.subarray(Math.max(0, bytes.length - 64)).includes(Buffer.from([0xff, 0xd9])),
+  },
+  'image/png': {
+    ext: 'png',
+    looksRight: (bytes) => bytes.length >= 64 && startsWith(bytes, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]) && tailHas(bytes, 'IEND', 16),
+  },
 });
+export const PROOF_NAME_MAX = 200;
 
 export function checkSupplierAnswer(form, { cn, year, thisYear }) {
   const answer = v.oneOf(form?.answer, ['number', 'no_number'], { field: 'answer', label: 'Your answer' });
@@ -82,14 +97,15 @@ export function checkProof(input) {
   const bytes = Buffer.from(data, 'base64');
   if (bytes.length === 0) return ok(null);
   if (bytes.length > PROOF_MAX_BYTES) return fail('file_too_large', 'The file is too large. Send a PDF or photo under 3 MB.', { field: 'proof' });
-  const match = Object.entries(PROOF_TYPES).find(([, t]) => t.magic.every((byte, i) => bytes[i] === byte));
-  if (!match) return fail('bad_file_type', 'Attach a PDF, a JPG photo or a PNG image.', { field: 'proof' });
+  const match = Object.entries(PROOF_TYPES).find(([, t]) => t.looksRight(bytes));
+  if (!match) return fail('bad_file_type', 'Attach a complete PDF, JPG photo or PNG image. This file is not one of those, or it is cut off.', { field: 'proof' });
   const [contentType, type] = match;
-  const stem = v
-    .cleanText(input.name || 'proof')
-    .replace(/\.[A-Za-z0-9]{1,5}$/, '')
-    .replace(/[^A-Za-z0-9 _-]+/g, '_')
-    .replace(/^[_\s]+|[_\s]+$/g, '')
-    .slice(0, 60);
+  // The name is cut first and trimmed without a regular expression that could run slowly on hostile input.
+  let stem = v.cleanText(String(input.name ?? 'proof').slice(0, PROOF_NAME_MAX)).replace(/\.[A-Za-z0-9]{1,5}$/, '').replace(/[^A-Za-z0-9 _-]/g, '_');
+  let start = 0;
+  let end = stem.length;
+  while (start < end && (stem[start] === '_' || stem[start] === ' ')) start += 1;
+  while (end > start && (stem[end - 1] === '_' || stem[end - 1] === ' ')) end -= 1;
+  stem = stem.slice(start, end).replace(/_{2,}/g, '_').slice(0, 60);
   return ok({ filename: `${stem || 'proof'}.${type.ext}`, contentType, bytes, size: bytes.length });
 }

@@ -4,6 +4,13 @@ import { createActionTask, createRequest, forIssue, getRequest, listRequests, ne
 import { adfText } from '../helpers/fake-jira.mjs';
 import { PDF, exporter, tokenOf } from '../helpers/world.mjs';
 
+// Accept or return the answer that is on file right now (what a person looking at the page would send).
+async function review(ctx, requestId, taskId, decision) {
+  const now = (await getRequest(ctx, requestId)).value;
+  const task = now.tasks.find((x) => x.id === taskId);
+  return reviewSupplierAnswer(ctx, requestId, taskId, { submittedAt: task.data?.submittedAt, ...decision });
+}
+
 const close = (actual, expected, eps = 0.01) => assert.ok(Math.abs(actual - expected) < eps, `expected ${expected}, got ${actual}`);
 const ORDER = { buyerName: 'Nordbolt GmbH', buyerRef: 'PO-4411', quantityT: 100, year: 2026, dueDate: '2027-01-15' };
 const ANSWER = { answer: 'number', see: '0.25', period: '2026', installation: 'Mill A, Rajkot', country: 'India', route: 'E', verified: 'yes', contactName: 'Ravi', contact: '+91 98765 43210' };
@@ -103,7 +110,7 @@ test('full path: own data, supplier answer, acceptance, and the number falls fro
   assert.equal(now.result.actions[0].type, 'verify_supplier');
 
   // Accepted: the verified figure replaces the default.
-  const accepted = await reviewSupplierAnswer(ctx, id, supplier.id, { decision: 'accept' });
+  const accepted = await review(ctx, id, supplier.id, { decision: 'accept' });
   assert.equal(accepted.ok, true);
   now = accepted.value;
   close(now.result.declarable.costPerTonneEur, 22.88);
@@ -126,12 +133,12 @@ test('a "verified" claim without a proof file is refused, and a claim never coun
   const token = tokenOf(created.links[0].url);
   const noProof = await submitSupplierAnswer(ctx, token, ANSWER, null);
   assert.equal(noProof.error.code, 'proof_needed');
-  const fake = await submitSupplierAnswer(ctx, token, ANSWER, { name: 'x.pdf', data: Buffer.from('<html>not a pdf</html>').toString('base64') });
-  assert.equal(fake.error.code, 'bad_file_type');
+  const notPdf = await submitSupplierAnswer(ctx, token, ANSWER, { name: 'x.pdf', data: Buffer.from('<html>not a pdf</html>'.padEnd(100)).toString('base64') });
+  assert.equal(notPdf.error.code, 'bad_file_type');
   const estimate = await submitSupplierAnswer(ctx, token, { ...ANSWER, verified: 'no' }, null);
   assert.equal(estimate.ok, true);
   const supplier = created.tasks.find((x) => x.kind === 'supplier');
-  const accepted = await reviewSupplierAnswer(ctx, created.request.id, supplier.id, { decision: 'accept' });
+  const accepted = await review(ctx, created.request.id, supplier.id, { decision: 'accept' });
   assert.equal(accepted.value.tasks.find((x) => x.kind === 'supplier').counts, 'estimate');
 });
 
@@ -140,8 +147,8 @@ test('an answer can be returned with a reason; the figure is then not used at al
   const supplier = created.tasks.find((x) => x.kind === 'supplier');
   const token = tokenOf(created.links[0].url);
   await submitSupplierAnswer(ctx, token, { ...ANSWER, see: '0.02', verified: 'no' }, null);
-  assert.equal((await reviewSupplierAnswer(ctx, created.request.id, supplier.id, { decision: 'return' })).error.code, 'required');
-  const back = await reviewSupplierAnswer(ctx, created.request.id, supplier.id, { decision: 'return', reason: 'Looks like kg, not tonnes' });
+  assert.equal((await review(ctx, created.request.id, supplier.id, { decision: 'return' })).error.code, 'required');
+  const back = await review(ctx, created.request.id, supplier.id, { decision: 'return', reason: 'Looks like kg, not tonnes' });
   assert.equal(back.ok, true);
   const task = back.value.tasks.find((x) => x.kind === 'supplier');
   assert.equal(task.status, 'open');

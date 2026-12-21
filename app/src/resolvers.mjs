@@ -74,12 +74,17 @@ export function buildResolvers(deps) {
   });
 
   define('saveSettings', null, async ({ payload, ctx, settings, access }) => {
-    // The first set-up has no project yet, so the check is made against the project being chosen.
-    const allowed = await maySetUp(ctx.jira, typeof payload.projectKey === 'string' ? payload.projectKey : undefined);
+    if (typeof payload.projectKey !== 'string' || !payload.projectKey.trim()) {
+      return fail('required', 'Choose the Jira project for the carbon work.', { field: 'projectKey' });
+    }
+    // First set-up: a site administrator. Later: an administrator of the current project (or of the
+    // site) who also administers the project being chosen. The check is made against that project.
+    const allowed = await maySetUp(ctx.jira, payload.projectKey.trim());
     if (!allowed.ok) return allowed;
-    if (!allowed.value || (settings && !access.admin)) return fail('forbidden', DENIED.admin, {});
+    const mayChoose = allowed.value.siteAdmin || allowed.value.projectAdmin;
+    if (settings ? !(access.admin && mayChoose) : !allowed.value.siteAdmin) return fail('forbidden', settings ? DENIED.admin : 'Only an administrator of the Jira site can set Carbon Desk up.', {});
     const me = await ctx.jira.myself();
-    return saveSettings({ ...ctx, user: me.ok ? me.value : ctx.user }, payload);
+    return saveSettings({ ...ctx, user: me.ok ? me.value : ctx.user }, { ...payload, projectKey: payload.projectKey.trim() });
   });
 
   define('saveSupplier', 'edit', ({ payload, ctx }) => saveSupplier(ctx, payload));
