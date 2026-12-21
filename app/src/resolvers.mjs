@@ -1,0 +1,114 @@
+// Every call the screens can make. This file does not import Forge: index.js hands it the store
+// and a Jira client acting as the signed-in user, and the tests hand it stand-ins.
+
+import { defaultRoute } from './engine/calculate.mjs';
+import { findGood, searchGoods } from './engine/catalogue.mjs';
+import { FUELS, FUEL_UNITS, SOURCES } from './engine/constants.mjs';
+import { fail, ok } from './engine/result.mjs';
+import { accessFor, maySetUp } from './services/access.mjs';
+import { INPUT_SOURCES, deleteProduct, listProducts, saveProduct } from './services/products.mjs';
+import { createActionTask, createRequest, forIssue, getRequest, listRequests, newSupplierLink, removeRequest, reviewSupplierAnswer, saveOwnData } from './services/requests.mjs';
+import { hasSample, loadSample, removeSample } from './services/sample.mjs';
+import { getSettings, saveSettings, settingsOptions } from './services/settings.mjs';
+import { deleteSupplier, listSuppliers, saveSupplier } from './services/suppliers.mjs';
+import { APP_VERSION } from './version.mjs';
+
+const DENIED = {
+  view: 'You need access to the Jira project that holds the carbon work to see this.',
+  edit: 'You need permission to create work in the Jira project to change this.',
+  admin: 'Only an administrator of the Jira project (or of the site) can do this.',
+};
+
+// deps: { store, jira, formUrl, now? }  ->  { name: async (payload, forgeContext) => result }
+export function buildResolvers(deps) {
+  const table = {};
+  const base = (user) => ({ store: deps.store, jira: deps.jira, user, now: deps.now || (() => new Date()), formUrl: deps.formUrl });
+
+  // Every screen call goes through here: check access, run, never throw.
+  function define(name, level, run) {
+    table[name] = async (payload = {}, forgeContext = {}) => {
+      try {
+        const settings = await getSettings(deps.store);
+        const access = await accessFor(deps.jira, settings);
+        if (!access.ok) return access;
+        if (level && !access.value[level]) return fail('forbidden', DENIED[level], {});
+        let user = { accountId: forgeContext?.accountId || null, displayName: null };
+        if (level === 'edit' || level === 'admin') {
+          const me = await deps.jira.myself();
+          if (me.ok) user = me.value;
+        }
+        return await run({ payload: payload && typeof payload === 'object' ? payload : {}, ctx: base(user), settings, access: access.value, forgeContext });
+      } catch (err) {
+        console.error(`resolver ${name} failed:`, err?.message || err);
+        return fail('unexpected', 'Something went wrong on our side. Please try again.', {});
+      }
+    };
+  }
+
+  define('bootstrap', null, async ({ ctx, settings, access }) => {
+    const out = {
+      version: APP_VERSION,
+      settings: access.view || access.setup ? settings : null,
+      access,
+      options: { ...settingsOptions(), fuels: FUELS.map((f) => ({ key: f.key, name: f.name })), units: FUEL_UNITS, inputSources: INPUT_SOURCES },
+      sources: SOURCES,
+      projects: [],
+      suppliers: [],
+      products: [],
+      requests: [],
+      sampleLoaded: false,
+    };
+    if (access.setup) {
+      const projects = await ctx.jira.projects();
+      if (projects.ok) out.projects = projects.value;
+    }
+    if (settings && access.view) {
+      out.suppliers = await listSuppliers(ctx.store);
+      out.products = await listProducts(ctx.store);
+      const requests = await listRequests(ctx);
+      out.requests = requests.ok ? requests.value : [];
+      out.sampleLoaded = await hasSample(ctx.store);
+    }
+    return ok(out);
+  });
+
+  define('saveSettings', null, async ({ payload, ctx, settings, access }) => {
+    // The first set-up has no project yet, so the check is made against the project being chosen.
+    const allowed = await maySetUp(ctx.jira, typeof payload.projectKey === 'string' ? payload.projectKey : undefined);
+    if (!allowed.ok) return allowed;
+    if (!allowed.value || (settings && !access.admin)) return fail('forbidden', DENIED.admin, {});
+    const me = await ctx.jira.myself();
+    return saveSettings({ ...ctx, user: me.ok ? me.value : ctx.user }, payload);
+  });
+
+  define('saveSupplier', 'edit', ({ payload, ctx }) => saveSupplier(ctx, payload));
+  define('deleteSupplier', 'edit', ({ payload, ctx }) => deleteSupplier(ctx, payload.id));
+  define('saveProduct', 'edit', ({ payload, ctx, settings }) => saveProduct(ctx, payload, settings));
+  define('deleteProduct', 'edit', ({ payload, ctx }) => deleteProduct(ctx, payload.id));
+
+  define('searchGoods', 'view', async ({ payload }) => ok(searchGoods(String(payload.query || '').slice(0, 80), 20)));
+
+  // What the EU assumes for a good from the exporter's country, shown while a product is being entered.
+  define('lookupGood', 'view', async ({ payload, settings }) => {
+    const good = findGood(payload.cn);
+    if (!good.ok) return good;
+    const base = defaultRoute({ cn: payload.cn, country: settings.country, year: settings.year, priceEur: settings.priceEur ?? undefined });
+    if (!base.ok) return base;
+    return ok({ good: good.value, default: base.value }, base.warnings);
+  });
+
+  define('createRequest', 'edit', ({ payload, ctx }) => createRequest(ctx, payload));
+  define('getRequest', 'view', ({ payload, ctx }) => getRequest(ctx, payload.id));
+  define('saveOwnData', 'edit', ({ payload, ctx }) => saveOwnData(ctx, payload.requestId, payload.taskId, payload.data));
+  define('reviewSupplierAnswer', 'edit', ({ payload, ctx }) => reviewSupplierAnswer(ctx, payload.requestId, payload.taskId, payload));
+  define('newSupplierLink', 'edit', ({ payload, ctx }) => newSupplierLink(ctx, payload.requestId, payload.taskId));
+  define('createActionTask', 'edit', ({ payload, ctx }) => createActionTask(ctx, payload.requestId, payload.actionId));
+  define('loadSample', 'admin', ({ ctx }) => loadSample(ctx));
+  define('removeSample', 'admin', ({ ctx }) => removeSample(ctx));
+  define('removeRequest', 'admin', ({ payload, ctx }) => removeRequest(ctx, payload.id));
+
+  // The panel on a Jira work item. The work item id comes from Jira's own context, not from the page.
+  define('issuePanel', 'view', ({ ctx, forgeContext }) => forIssue(ctx, String(forgeContext?.extension?.issue?.id || '')));
+
+  return table;
+}

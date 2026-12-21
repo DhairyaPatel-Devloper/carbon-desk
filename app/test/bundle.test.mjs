@@ -30,7 +30,9 @@ test('the backend bundles, with every Forge entry point exported', async () => {
 });
 
 test('the screens bundle for the browser without pulling in server code', async () => {
-  const code = await bundle('src/frontend/index.jsx', 'browser');
-  assert.equal(code.includes('node:crypto'), false);
-  assert.equal(code.includes('COUNTRY_DEFAULTS'), false);
+  for (const entry of ['src/frontend/index.jsx', 'src/frontend/panel.jsx']) {
+    const code = await bundle(entry, 'browser');
+    assert.equal(code.includes('node:crypto'), false, entry);
+    assert.equal(code.includes('COUNTRY_DEFAULTS'), false, entry);
+  }
 });

@@ -6,6 +6,15 @@ modules:
         function: resolver
       render: native
       title: Carbon Desk
+      icon: resource:assets;icon.svg
+  jira:issuePanel:
+    - key: carbon-desk-panel
+      resource: panel
+      resolver:
+        function: resolver
+      render: native
+      title: Carbon Desk
+      icon: resource:assets;icon.svg
   webtrigger:
     - key: supplier-form
       function: supplier-form-fn
@@ -25,6 +34,10 @@ modules:
 resources:
   - key: main
     path: src/frontend/index.jsx
+  - key: panel
+    path: src/frontend/panel.jsx
+  - key: assets
+    path: static
 app:
   # Registered through the "Forge" workflow (/forge register). See docs/ENVIRONMENTS.md.
   id: ari:cloud:ecosystem::app/ef6c4da8-efbc-4fb6-846d-4e6f58eacc4c
