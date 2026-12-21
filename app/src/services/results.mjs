@@ -63,6 +63,20 @@ export function computeResult(settings, request, tasks) {
   const what = whatIf(input);
   if (!what.ok) return { ...out, error: what.error };
   const path = trajectory(input);
+  // When a supplier already sent a figure with a verification report, the next step is the
+  // exporter's own check, not another round with the supplier. Say so.
+  const supplierInputs = (request.product.inputs || []).map((x, index) => ({ ...x, index }));
+  for (const action of what.value.actions) {
+    if (action.type !== 'verify_supplier') continue;
+    const productInput = supplierInputs.find((x) => x.index === action.inputIndex);
+    const task = tasks.find((x) => x.kind === 'supplier' && x.inputId === productInput?.id);
+    if (task?.status === 'submitted' && task.data?.verified === true && (task.proofs || []).length > 0) {
+      action.title = `Check and accept ${task.supplierName}'s figure`;
+      action.detail = `${task.supplierName} sent ${task.data.see} t CO2e per tonne with a verification report. It replaces the EU default once someone on your team has checked the report and accepted it.`;
+      action.evidence = 'The verification report already attached to the Jira task.';
+      action.awaitingAcceptance = true;
+    }
+  }
   return {
     ready: true,
     default: what.value.base.default,

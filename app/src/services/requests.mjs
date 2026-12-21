@@ -71,10 +71,7 @@ export async function listRequests(ctx) {
   const settings = await getSettings(ctx.store);
   if (!settings) return ok([]);
   const rows = await ctx.store.list('request:');
-  const out = [];
-  for (const row of rows) {
-    out.push(view(settings, row.value, await loadTasks(ctx.store, row.value), { full: false }));
-  }
+  const out = await Promise.all(rows.map(async (row) => view(settings, row.value, await loadTasks(ctx.store, row.value), { full: false })));
   out.sort((a, b2) => (a.request.dueDate < b2.request.dueDate ? -1 : a.request.dueDate > b2.request.dueDate ? 1 : a.request.createdAt < b2.request.createdAt ? -1 : 1));
   return ok(out);
 }
@@ -228,40 +225,46 @@ export async function createRequest(ctx, input) {
   await ctx.store.set(requestKey(request.id), request);
   await ctx.store.set(issueKey(request.issueId), { requestId: request.id, taskId: null });
 
+  // The tasks are independent of each other, so their Jira work items are created side by side.
+  // That keeps a request with several suppliers well inside the time one call may take.
   const warnings = [];
-  const links = [];
-  const tasks = [];
-  for (const spec of taskSpecs(request)) {
-    const task = {
-      id: newId('tsk'),
-      requestId: request.id,
-      kind: spec.kind,
-      title: spec.title,
-      inputId: spec.inputId || null,
-      supplierId: spec.supplierId || null,
-      supplierName: spec.supplierName || null,
-      inputName: spec.inputName || null,
-      issueKey: null,
-      issueId: null,
-      status: 'open',
-      data: null,
-      proofs: [],
-      submissions: 0,
-      createdAt: request.createdAt,
-    };
-    const created = await issueFor(ctx, { settings, request, types, spec });
-    if (created.ok) {
-      task.issueKey = created.value.key;
-      task.issueId = created.value.id;
-      await ctx.store.set(issueKey(task.issueId), { requestId: request.id, taskId: task.id });
-    } else {
-      warnings.push(`The Jira task "${spec.title}" could not be created: ${created.error.message}`);
-    }
-    if (task.kind === 'supplier') links.push(await freshLink(ctx, task, request));
-    await ctx.store.set(taskKey(request.id, task.id), task);
-    tasks.push(task);
-    request.taskIds.push(task.id);
-  }
+  const built = await Promise.all(
+    taskSpecs(request).map(async (spec) => {
+      const task = {
+        id: newId('tsk'),
+        requestId: request.id,
+        kind: spec.kind,
+        title: spec.title,
+        inputId: spec.inputId || null,
+        supplierId: spec.supplierId || null,
+        supplierName: spec.supplierName || null,
+        inputName: spec.inputName || null,
+        issueKey: null,
+        issueId: null,
+        status: 'open',
+        data: null,
+        proofs: [],
+        submissions: 0,
+        createdAt: request.createdAt,
+      };
+      let warning = null;
+      const created = await issueFor(ctx, { settings, request, types, spec });
+      if (created.ok) {
+        task.issueKey = created.value.key;
+        task.issueId = created.value.id;
+        await ctx.store.set(issueKey(task.issueId), { requestId: request.id, taskId: task.id });
+      } else {
+        warning = `The Jira task "${spec.title}" could not be created: ${created.error.message}`;
+      }
+      const link = task.kind === 'supplier' ? await freshLink(ctx, task, request) : null;
+      await ctx.store.set(taskKey(request.id, task.id), task);
+      return { task, link, warning };
+    })
+  );
+  const tasks = built.map((x) => x.task);
+  const links = built.map((x) => x.link).filter(Boolean);
+  for (const x of built) if (x.warning) warnings.push(x.warning);
+  request.taskIds = tasks.map((x) => x.id);
   await ctx.store.set(requestKey(request.id), request);
 
   return ok({ ...view(settings, request, tasks, { full: true }), links }, warnings);
@@ -323,8 +326,10 @@ export async function saveOwnData(ctx, requestId, taskId, input) {
 
   const warnings = [];
   if (task.issueKey) {
-    await bestEffort(warnings, 'Jira comment', ctx.jira.comment(task.issueKey, doc(p(line), p(`Entered in Carbon Desk by ${ctx.user?.displayName || 'a team member'}.`))));
-    await bestEffort(warnings, 'Jira status', ctx.jira.moveTo(task.issueKey, 'done'));
+    await Promise.all([
+      bestEffort(warnings, 'Jira comment', ctx.jira.comment(task.issueKey, doc(p(line), p(`Entered in Carbon Desk by ${ctx.user?.displayName || 'a team member'}.`)))),
+      bestEffort(warnings, 'Jira status', ctx.jira.moveTo(task.issueKey, 'done')),
+    ]);
   }
   const fresh = await getRequest(ctx, request.id);
   return fresh.ok ? ok(fresh.value, warnings) : fresh;
@@ -423,8 +428,10 @@ export async function submitSupplierAnswer(ctx, token, form, proofInput) {
             ]),
             note('The EU default value applies to this input until a figure arrives. You can send the same link to the mill.', 'warning')
           );
-    await bestEffort(warnings, 'Jira comment', ctx.jira.comment(task.issueKey, body));
-    await bestEffort(warnings, 'Jira status', ctx.jira.moveTo(task.issueKey, 'indeterminate'));
+    await Promise.all([
+      bestEffort(warnings, 'Jira comment', ctx.jira.comment(task.issueKey, body)),
+      bestEffort(warnings, 'Jira status', ctx.jira.moveTo(task.issueKey, 'indeterminate')),
+    ]);
   }
   return ok({ task: publicTask(task), request, input }, warnings);
 }
@@ -461,8 +468,10 @@ export async function reviewSupplierAnswer(ctx, requestId, taskId, input) {
   }
   await ctx.store.set(taskKey(request.id, task.id), task);
   if (task.issueKey) {
-    await bestEffort(warnings, 'Jira comment', ctx.jira.comment(task.issueKey, doc(p(line))));
-    await bestEffort(warnings, 'Jira status', ctx.jira.moveTo(task.issueKey, decision.value === 'accept' ? 'done' : 'new'));
+    await Promise.all([
+      bestEffort(warnings, 'Jira comment', ctx.jira.comment(task.issueKey, doc(p(line)))),
+      bestEffort(warnings, 'Jira status', ctx.jira.moveTo(task.issueKey, decision.value === 'accept' ? 'done' : 'new')),
+    ]);
   }
   const fresh = await getRequest(ctx, request.id);
   return fresh.ok ? ok(fresh.value, warnings) : fresh;

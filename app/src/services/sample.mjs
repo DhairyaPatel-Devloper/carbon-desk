@@ -66,33 +66,40 @@ export async function loadSample(ctx) {
     await mark(ctx.store, `product:${washers.id}`);
 
     // Request 1: own data is in, one supplier has answered and waits for a check, one has not.
-    const first = must(await createRequest(ctx, { buyerName: 'Nordbolt GmbH (sample)', buyerRef: 'PO-4411', productId: bolts.id, quantityT: 100, year: settings.year, dueDate: plusDays(ctx.now(), 10), note: 'Sample request. Safe to remove.' }));
-    await mark(ctx.store, `request:${first.request.id}`);
-    const task = (kind) => first.tasks.find((x) => x.kind === kind);
-    must(await saveOwnData(ctx, first.request.id, task('fuel').id, { fuels: [{ fuel: 'residual_fuel_oil', quantity: 30, unit: 't' }, { fuel: 'diesel', quantity: 8, unit: 't' }] }));
-    must(await saveOwnData(ctx, first.request.id, task('production').id, { outputT: 1000 }));
-    const linkA = first.links.find((l) => l.supplierName === millA.name);
-    const token = new URL(linkA.url).searchParams.get('t');
-    const proof = samplePdf([
-      'SAMPLE DOCUMENT - NOT A REAL VERIFICATION REPORT',
-      'Created by the Carbon Desk sample exporter to show where proof files go.',
-      `Installation: Mill A, scrap-based (sample), ${settings.country}`,
-      `Reporting period: ${settings.year}`,
-      'Specific embedded emissions (direct): 0.25 t CO2e per tonne (illustrative)',
-      'Production route: carbon steel, scrap / electric arc furnace',
-    ]);
-    must(
-      await submitSupplierAnswer(
-        ctx,
-        token,
-        { answer: 'number', see: '0.25', period: String(Math.min(settings.year, ctx.now().getUTCFullYear())), installation: 'Mill A melt shop (sample)', country: settings.country, route: 'E', verified: 'yes', contactName: 'Ravi (sample)', contact: 'sample@example.invalid', note: 'Sample answer with an illustrative figure.' },
-        { name: 'SAMPLE verification report.pdf', data: proof.toString('base64') }
-      )
-    );
-
-    // Request 2: nothing collected yet.
-    const second = must(await createRequest(ctx, { buyerName: 'Baltic Fixings AB (sample)', buyerRef: 'RFQ-208', productId: washers.id, quantityT: 40, year: settings.year, dueDate: plusDays(ctx.now(), 4), note: 'Sample request. Safe to remove.' }));
-    await mark(ctx.store, `request:${second.request.id}`);
+    // Request 2: nothing collected yet. The two are built side by side to keep the wait short.
+    const buildFirst = async () => {
+      const first = must(await createRequest(ctx, { buyerName: 'Nordbolt GmbH (sample)', buyerRef: 'PO-4411', productId: bolts.id, quantityT: 100, year: settings.year, dueDate: plusDays(ctx.now(), 10), note: 'Sample request. Safe to remove.' }));
+      await mark(ctx.store, `request:${first.request.id}`);
+      const task = (kind) => first.tasks.find((x) => x.kind === kind);
+      const linkA = first.links.find((l) => l.supplierName === millA.name);
+      const token = new URL(linkA.url).searchParams.get('t');
+      const proof = samplePdf([
+        'SAMPLE DOCUMENT - NOT A REAL VERIFICATION REPORT',
+        'Created by the Carbon Desk sample exporter to show where proof files go.',
+        `Installation: Mill A, scrap-based (sample), ${settings.country}`,
+        `Reporting period: ${settings.year}`,
+        'Specific embedded emissions (direct): 0.25 t CO2e per tonne (illustrative)',
+        'Production route: carbon steel, scrap / electric arc furnace',
+      ]);
+      const done = await Promise.all([
+        saveOwnData(ctx, first.request.id, task('fuel').id, { fuels: [{ fuel: 'residual_fuel_oil', quantity: 30, unit: 't' }, { fuel: 'diesel', quantity: 8, unit: 't' }] }),
+        saveOwnData(ctx, first.request.id, task('production').id, { outputT: 1000 }),
+        submitSupplierAnswer(
+          ctx,
+          token,
+          { answer: 'number', see: '0.25', period: String(Math.min(settings.year, ctx.now().getUTCFullYear())), installation: 'Mill A melt shop (sample)', country: settings.country, route: 'E', verified: 'yes', contactName: 'Ravi (sample)', contact: 'sample@example.invalid', note: 'Sample answer with an illustrative figure.' },
+          { name: 'SAMPLE verification report.pdf', data: proof.toString('base64') }
+        ),
+      ]);
+      done.forEach(must);
+      return first;
+    };
+    const buildSecond = async () => {
+      const second = must(await createRequest(ctx, { buyerName: 'Baltic Fixings AB (sample)', buyerRef: 'RFQ-208', productId: washers.id, quantityT: 40, year: settings.year, dueDate: plusDays(ctx.now(), 4), note: 'Sample request. Safe to remove.' }));
+      await mark(ctx.store, `request:${second.request.id}`);
+      return second;
+    };
+    const [first] = await Promise.all([buildFirst(), buildSecond()]);
 
     return ok({ requestId: first.request.id, links: first.links.filter((l) => l.supplierName !== millA.name) }, [...new Set(warnings)]);
   } catch (err) {
