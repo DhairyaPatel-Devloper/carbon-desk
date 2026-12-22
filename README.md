@@ -170,7 +170,7 @@ You need Node.js 22. No Atlassian account is needed for these.
 ```
 cd app
 npm ci
-npm test          # more than 190 tests
+npm test          # more than 200 tests
 npm run lint
 npm run preview   # the screens in a normal browser, on sample data
 npm run site      # builds the demo into site/demo

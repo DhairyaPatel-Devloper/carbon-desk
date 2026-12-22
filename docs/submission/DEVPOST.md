@@ -35,7 +35,8 @@ With proof from the factory and just one of its two steel mills, the same bill w
 fourteen thousand.
 
 This is the EU's Carbon Border Adjustment Mechanism (CBAM). It counts for goods imported since 1
-January 2026; the certificates that pay for them go on sale on 1 February 2027. It reaches factories in every country that sells steel or aluminium goods to the EU. With no
+January 2026; the certificates that pay for them go on sale on 1 February 2027. It reaches factories in every country that sells steel or aluminium goods to the EU. About
+20,000 importers in the EU come under it. (The European Commission says some 182,000 small ones, 90% of all, are exempt, and that more than 99% of the emissions stay covered.) With no
 proof, the same 100 tonnes of bolts carry a bill of about EUR 38,000 from Türkiye, EUR 41,000 from
 India, EUR 47,000 from China and EUR 64,000 from Indonesia. The EU's mark-up grows to 20% in 2027 and
 30% from 2028. From 2028 the rule is set to cover 417 more steel and aluminium products.
@@ -93,7 +94,7 @@ One Forge app. No server of our own, no outside service, and no AI model call of
   values (121 countries and the table for other countries) and 570 benchmark codes from the
   European Commission's workbooks.
 - The tests reproduce the Commission's worked example for a screws and nuts factory within
-  0.002. There are more than 190 tests, including the screens, which are rendered with the real backend
+  0.002. There are more than 200 tests, including the screens, which are rendered with the real backend
   calls and clicked through.
 - The backend takes its storage and its Jira client as arguments. So the same code runs in
   Forge, in the tests, and in the demo in the browser on our docs site.
@@ -187,7 +188,8 @@ assistant tab and in the judge guide.
    answer as the mill. Back on the order press **Refresh**.
 6. Press **Download report (PDF)** for the buyer's report.
 7. Open the **AI assistant** tab and press a question. Then ask the agent: "Add a mill: Test Steel, in
-   Türkiye." It asks for a yes first. (This step needs Rovo on the site; the rest does not.)
+   Türkiye." It asks for a yes, and Rovo shows
+   a card to confirm. The mill is then on the **Suppliers** tab. (This step needs Rovo on the site; the rest does not.)
 8. To try your own order: **Home > Your own order > Fill in an example**.
 
 Every step with what you should see, a path without Rovo, and troubleshooting:
