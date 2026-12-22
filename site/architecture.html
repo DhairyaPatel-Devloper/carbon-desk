@@ -62,7 +62,7 @@
         <tr><td>Supplier form</td><td><code>webtrigger</code></td><td>A public page for one supplier and one request, opened with a private link</td></tr>
         <tr><td>Daily reminder</td><td><code>scheduledTrigger</code></td><td>Comments on open tasks 7, 3, 1 and 0 days before the due date and every third day after it (for a month), and on supplier answers that wait for a check</td></tr>
         <tr><td>Agent</td><td><code>rovo:agent</code>, <code>action</code>, <code>rovo:skill</code></td><td>Answers questions by calling the engine and the stored data</td></tr>
-        <tr><td>Tools for other agents</td><td><code>rovo:mcp</code></td><td>The same five tools as MCP tools: four read, one creates a Jira task after a clear yes</td></tr>
+        <tr><td>Tools for other agents</td><td><code>rovo:mcp</code></td><td>The same six tools as MCP tools: four read; two add a Jira task or a supplier after a clear yes</td></tr>
         <tr><td>Backend</td><td><code>function</code></td><td>Resolver for the screens; handlers for the form, the reminder and the actions</td></tr>
       </tbody>
     </table></div>
@@ -116,9 +116,9 @@
 <section id="agent">
   <div class="wrap">
     <h2>The Rovo agent and the MCP tools</h2>
-    <p class="sub">One set of five tools serves both. They call the same services and the same engine as the screens, under the asking person's own Jira permissions.</p>
+    <p class="sub">One set of six tools serves both. They call the same services and the same engine as the screens, under the asking person's own Jira permissions.</p>
     <figure class="diagram">
-      <div class="scroll"><a href="assets/diagrams/agent-mcp.svg"><img src="assets/diagrams/agent-mcp.svg" alt="A person in Rovo chat reaches the Carbon Desk agent; an outside MCP client reaches the Atlassian MCP server. Both call the same five tools: list-carbon-requests, explain-carbon-request, eu-default-lookup, what-if-supplier-figure and create-carbon-task. The tools call the same services and engine as the screens." width="1200" height="600" loading="lazy"></a></div>
+      <div class="scroll"><a href="assets/diagrams/agent-mcp.svg"><img src="assets/diagrams/agent-mcp.svg" alt="A person in Rovo chat reaches the Carbon Desk agent; an outside MCP client reaches the Atlassian MCP server. Both call the same six tools: list-carbon-requests, explain-carbon-request, eu-default-lookup, what-if-supplier-figure and create-carbon-task. The tools call the same services and engine as the screens." width="1200" height="600" loading="lazy"></a></div>
       <figcaption><span>Two ways in, one set of tools</span><span class="swipe">Swipe sideways, or tap to open</span></figcaption>
     </figure>
     <div class="tablewrap"><table>
@@ -129,6 +129,7 @@
         <tr><td><code>eu-default-lookup</code></td><td>What the EU assumes for a good with no data: default value, mark-up, benchmark, certificates and cost per tonne</td><td>No</td></tr>
         <tr><td><code>what-if-supplier-figure</code></td><td>What a request would cost if one supplier gave a verified figure. A calculation only</td><td>No</td></tr>
         <tr><td><code>create-carbon-task</code></td><td>Creates a Jira task under a request for one of its ranked actions</td><td>Yes, only after a clear yes</td></tr>
+        <tr><td><code>add-supplier</code></td><td>Adds a mill or trader to the Suppliers list</td><td>Yes, only after a clear yes</td></tr>
       </tbody>
     </table></div>
     <p>The agent's instructions tell it to use the tools for every figure and never to make one up. The app itself calls no AI model. The MCP tools are off until a site administrator turns them on.</p>
@@ -192,9 +193,9 @@
     store/            storage layer over Forge storage, with an in-memory twin for tests
     jira/             the few Jira REST calls the app makes
     supplier-form/    token handling and the HTML of the public form
-    agent/            the five tools behind the Rovo actions and MCP
+    agent/            the six tools behind the Rovo actions and MCP
     web/              the screens (React, one stylesheet), built into web-build/
-  test/               191 tests (node:test)
+  test/               192 tests (node:test)
 tools/                import scripts for the Commission's workbooks, the CI helper
 site/                 this site</code></pre>
     <div class="note ok"><p><b>The rule that keeps it testable:</b> outside the screens, only the Forge entry points (<code>index.js</code> and the development-only <code>selftest.js</code>), <code>store/forge-store.js</code> and <code>jira/forge-transport.js</code> import Forge packages. Services take a store and a Jira client as arguments, so the same code runs in Forge, in the tests, in the local preview and in the live preview on this site.</p></div>
@@ -212,7 +213,7 @@ site/                 this site</code></pre>
     <h2>Pipeline</h2>
     <p class="sub">Nobody needs a laptop with the Forge CLI. The Atlassian token never leaves GitHub's secret store.</p>
     <figure class="diagram">
-      <div class="scroll"><a href="assets/diagrams/pipeline.svg"><img src="assets/diagrams/pipeline.svg" alt="Issue, branch and pull request, CI with lint and 191 tests, merge to main, deploy to development through GitHub Actions, smoke check, production deploy by explicit command, and the sharing link for judges." width="1200" height="420" loading="lazy"></a></div>
+      <div class="scroll"><a href="assets/diagrams/pipeline.svg"><img src="assets/diagrams/pipeline.svg" alt="Issue, branch and pull request, CI with lint and 192 tests, merge to main, deploy to development through GitHub Actions, smoke check, production deploy by explicit command, and the sharing link for judges." width="1200" height="420" loading="lazy"></a></div>
       <figcaption><span>From an issue to the judges' install</span><span class="swipe">Swipe sideways, or tap to open</span></figcaption>
     </figure>
   </div>

@@ -105,7 +105,7 @@ def overview():
     doors = [("Screens", ["Custom UI: the app page", "and the work item panel"], ["globalPage, issuePanel"]),
              ("Supplier form", ["A public page for one", "supplier and one request"], ["webtrigger"]),
              ("Data sheet", ["PDF and CSV, attached", "to the Jira work item"], ["services/report, services/pdf"]),
-             ("Agent tools", ["Five tools: four read,", "one creates a task"], ["rovo:agent, action, rovo:mcp"])]
+             ("Agent tools", ["Six tools: four read,", "two add, after a yes"], ["rovo:agent, action, rovo:mcp"])]
     for x, (t, ls, m) in zip(cols, doors):
         d.box(x, 200, w, 112, t, ls, "app", m)
     for i, x in enumerate(cols):
@@ -223,20 +223,21 @@ def numbers():
 
 def agent():
     d = D("agent-mcp", 1200, 600, "The Rovo agent and the MCP tools",
-          "A person in Rovo chat and an outside MCP client both reach the same five tools, which call the same services and engine as the screens.")
+          "A person in Rovo chat and an outside MCP client both reach the same six tools, which call the same services and engine as the screens.")
     d.box(40, 50, 270, 92, "Person in Rovo chat", ["asks in plain words, inside", "the Jira site"], "per")
     d.box(40, 330, 270, 92, "Outside MCP client", ["another agent or assistant,", "signed in with OAuth"], "per")
     d.box(380, 50, 270, 92, "Rovo agent: Carbon Desk", ["instructions and a skill; it must", "use the tools for every figure"], "atl", ["rovo:agent, rovo:skill"])
     d.box(380, 330, 270, 110, "Atlassian MCP server", ["off until a site administrator", "turns the tools on"], "atl", ["rovo:mcp"])
     d.arrow([(310, 96), (378, 96)]); d.arrow([(310, 376), (378, 376)])
-    d.frame(710, 30, 450, 430, "Five tools (Forge actions)")
+    d.frame(710, 30, 450, 430, "Six tools (Forge actions)")
     tools = [("list-carbon-requests", "what is open, due and missing", "app"), ("explain-carbon-request", "one request: figures, tasks, actions", "app"),
              ("eu-default-lookup", "what the EU assumes for a code", "app"), ("what-if-supplier-figure", "a calculation; saves nothing", "app"),
-             ("create-carbon-task", "writes: only after a clear yes", "ext")]
+             ("create-carbon-task", "writes: only after a clear yes", "ext"),
+             ("add-supplier", "writes: only after a clear yes", "ext")]
     for k, (name, what, kind) in enumerate(tools):
-        yy = 70 + k * 76
-        d.add(f'<rect x="730" y="{yy}" width="410" height="62" rx="10" class="box {kind}"/>')
-        d.text(746, yy + 25, name, "m"); d.text(746, yy + 46, what, "s")
+        yy = 70 + k * 64
+        d.add(f'<rect x="730" y="{yy}" width="410" height="54" rx="10" class="box {kind}"/>')
+        d.text(746, yy + 23, name, "m"); d.text(746, yy + 43, what, "s")
     d.arrow([(650, 96), (708, 96)]); d.arrow([(650, 376), (708, 376)])
     d.box(380, 490, 780, 84, "The same services and engine as the screens", ["Jira permissions of the asking person apply. Every figure comes from the calculation, never from the model."], "app")
     d.arrow([(935, 460), (935, 488)])
@@ -245,9 +246,9 @@ def agent():
 
 def pipeline():
     d = D("pipeline", 1200, 420, "From an issue to the judges' install",
-          "Issue, branch and pull request; CI runs lint and 191 tests; merging deploys the development environment; production is deployed only by an explicit command.")
+          "Issue, branch and pull request; CI runs lint and 192 tests; merging deploys the development environment; production is deployed only by an explicit command.")
     steps = [("Issue", ["every change starts", "as a GitHub issue"], "per"), ("Branch and PR", ["never a commit", "straight to main"], "per"),
-             ("CI", ["ESLint and 191 tests,", "screens included"], "atl"), ("Merge to main", ["squash merge when", "the checks are green"], "per")]
+             ("CI", ["ESLint and 192 tests,", "screens included"], "atl"), ("Merge to main", ["squash merge when", "the checks are green"], "per")]
     xs = [40, 330, 620, 910]
     for x, (t, ls, k) in zip(xs, steps):
         d.box(x, 40, 250, 96, t, ls, k)

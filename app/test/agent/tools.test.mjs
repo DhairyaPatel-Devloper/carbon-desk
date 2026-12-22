@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildTools } from '../../src/agent/tools.mjs';
 import { buildResolvers } from '../../src/resolvers.mjs';
+import { listSuppliers } from '../../src/services/suppliers.mjs';
 import { saveSettings } from '../../src/services/settings.mjs';
 import { context } from '../helpers/world.mjs';
 
@@ -163,4 +164,20 @@ test('the tools follow Jira permissions', async () => {
   const fresh = context();
   const notSetUp = buildTools({ store: fresh.ctx.store, jira: fresh.ctx.jira, now: fresh.ctx.now });
   assert.match((await notSetUp.listRequests()).message, /not set up yet/);
+});
+
+test('add a mill: asks for name and country, needs a yes, and refuses nothing twice', async () => {
+  const { tools, deps } = await world();
+  const count = async () => (await listSuppliers(deps.store)).length;
+  const before = await count();
+  assert.equal((await tools.addSupplier({ name: 'Mill Z', confirmed: true })).ok, false);
+  assert.match((await tools.addSupplier({ name: 'Mill Z', country: 'Atlantis', confirmed: true })).message, /not a country/);
+  assert.match((await tools.addSupplier({ name: 'Mill Z', country: 'Germany', confirmed: true })).message, /not charged/);
+  assert.match((await tools.addSupplier({ name: 'Mill Z', country: 'india' })).message, /confirm/);
+  assert.equal(await count(), before);
+  const made = await tools.addSupplier({ name: 'Mill Z', country: 'turkey', email: 'mill@example.com', confirmed: true });
+  assert.deepEqual(made.supplier, { name: 'Mill Z', country: 'Türkiye' });
+  const again = await tools.addSupplier({ name: 'mill z', country: 'Türkiye', confirmed: true });
+  assert.equal(again.alreadyExisted, true);
+  assert.equal(await count(), before + 1);
 });

@@ -74,7 +74,7 @@ the agent.
   with the workbooks and found no difference.
 - **The engine reproduces the Commission's worked example** (Guidance No. 5d, a screws and nuts
   factory) within 0.002 in its tests (`app/test/engine/golden.test.mjs`).
-- **191 automated tests**, including the screens: the real Jira pages are rendered in the
+- **192 automated tests**, including the screens: the real Jira pages are rendered in the
   tests with the real backend calls and clicked through (`app/test/web.test.mjs`).
 - **Checked on the real platform.** `/forge smoke` runs inside Forge on a Jira site: storage,
   Jira calls, the public supplier form from outside with a file upload, acceptance, clean-up.
@@ -96,7 +96,7 @@ the agent.
 | Forge web trigger | The supplier's private form |
 | Forge scheduled trigger | Daily reminders on open tasks |
 | Rovo (`rovo:agent`, `action`, `rovo:skill`) | The Carbon Desk agent and its playbook |
-| Atlassian MCP (`rovo:mcp`) | The same five tools for any MCP client |
+| Atlassian MCP (`rovo:mcp`) | The same six tools for any MCP client |
 
 No outside service, no database of its own, no AI model call of its own.
 
