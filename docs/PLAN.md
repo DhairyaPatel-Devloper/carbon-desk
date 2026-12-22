@@ -1,5 +1,8 @@
 # Carbon Desk: product plan
 
+This is the plan written before the build, kept as a record. The app has changed since: see
+`ARCHITECTURE.md` for what was built and `JUDGE_GUIDE.md` for the current path through it.
+
 Built for Codegeist 2026, category **Apps for Specialized Industries** (manufacturing).
 
 ## The problem

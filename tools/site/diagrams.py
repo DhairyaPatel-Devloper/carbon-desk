@@ -93,6 +93,43 @@ class D:
         print("wrote", self.name)
 
 
+def problem():
+    d = D("problem", 1200, 640, "The problem in one picture",
+          "A mill makes steel and releases most of the CO2. A factory makes bolts from it. A buyer in Europe imports the bolts and pays for the CO2. For the sample order the bill is EUR 40,848 with no proof and EUR 14,067 with checked figures from the factory and one mill.")
+    y, w, h = 40, 300, 112
+    xs = [40, 450, 860]
+    who = [("A mill makes the steel", ["Melting the metal releases", "most of the CO2."], "ext"),
+           ("A factory makes the bolts", ["It buys that steel and burns", "a little fuel of its own."], "app"),
+           ("A buyer in Europe imports", ["Since 2026 the EU sends this", "buyer a bill for the CO2."], "atl")]
+    for x, (t, ls, k), n in zip(xs, who, (1, 2, 3)):
+        d.add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="12" class="box {k}"/>')
+        d.num(x + 26, y + 29, n)
+        d.text(x + 48, y + 35, t, "t")
+        for j, line in enumerate(ls):
+            d.text(x + 16, y + 68 + j * 20, line, "s")
+    d.arrow([(342, 72), (448, 72)], "steel", 395, 62)
+    d.arrow([(752, 72), (858, 72)], "bolts", 805, 62)
+    d.arrow([(858, 122), (752, 122)], "how much\nCO2?", 805, 143, dashed=True)
+    d.arrow([(448, 122), (342, 122)], "how much\nCO2?", 395, 143, dashed=True)
+    d.text(40, 226, "The buyer's CO2 bill for the same 100 tonnes of bolts", "h")
+    full = 760
+    rows = [("Nobody can prove the CO2", 40848, "ext", "The EU assumes a high value and adds 10% on top."),
+            ("The factory and one mill can prove it", 14067, "app", "Their real figures count once an accredited verifier has checked them. The second mill stays on the EU's high value.")]
+    yy = 268
+    for name, eur, kind, note in rows:
+        wbar = round(full * eur / 40848)
+        d.text(40, yy, name, "t")
+        d.add(f'<rect x="40" y="{yy + 14}" width="{wbar}" height="46" rx="8" class="box {kind}"/>')
+        d.text(40 + wbar + 18, yy + 46, f"EUR {eur:,}", "big")
+        d.text(40, yy + 82, note, "s")
+        yy += 124
+    d.add('<rect x="40" y="506" width="1120" height="68" rx="12" class="box per"/>')
+    d.text(60, 534, "The hard part is asking every mill, on time, and keeping the proof.", "t")
+    d.text(60, 556, "Carbon Desk runs that work in Jira: one task per missing figure, a private form for each mill, and the bill recalculated as proof arrives.", "s")
+    d.text(40, 612, "Sample order: hex bolts made in India, 2026. EU values and price are official; the factory and mill figures are illustrative.", "s")
+    d.save()
+
+
 def overview():
     d = D("overview", 1200, 770, "Carbon Desk: the parts",
           "People at the top use four doors into one Forge app. The app's backend holds the services, the calculation engine and the official EU data, and uses Jira, Forge storage and a scheduled trigger.")
@@ -269,5 +306,5 @@ def pipeline():
 
 
 if __name__ == "__main__":
-    for f in (overview, request_flow, supplier_form, numbers, agent, pipeline):
+    for f in (problem, overview, request_flow, supplier_form, numbers, agent, pipeline):
         f()

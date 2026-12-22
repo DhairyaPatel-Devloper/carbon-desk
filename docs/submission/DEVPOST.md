@@ -8,13 +8,13 @@ submission time.
 | Field | Text |
 | --- | --- |
 | Project name | Carbon Desk for Jira |
-| Elevator pitch | The EU now bills importers for the carbon in steel. Carbon Desk turns a buyer's carbon request into Jira work, collects proof from suppliers and shows what each missing answer costs. |
+| Elevator pitch | A factory sells bolts to Europe and its buyer gets a bill for the CO2 released when the steel was made. Carbon Desk is a Jira app that collects the mills' proof and shows that bill fall. |
 | Category | Apps for Specialized Industries (manufacturing) |
 | Bonus prizes | Best Agents; Best app with Atlassian MCP |
 | Built with | forge, jira, rovo, atlassian-mcp, custom-ui, react, javascript, node.js, esbuild, github-actions |
-| Video | [YouTube link] |
-| Installation link | [from the developer console] |
-| Try it out | https://carbon-desk.bydhairya.cv (overview, judge guide, architecture, live preview) |
+| Video | [YouTube link, added at submission] |
+| Installation link | [installation link from the developer console, added at submission] |
+| Try it out | https://carbon-desk.bydhairya.cv (overview, judge guide, architecture); demo at https://carbon-desk.bydhairya.cv/demo/ |
 
 ## About the project
 
@@ -24,51 +24,52 @@ Everything below goes into the long description.
 
 ## Inspiration
 
-A factory ships bolts to a buyer in Europe. The bolts arrive on time. So does a second bill:
-forty thousand euro, for carbon.
+A factory sells 100 tonnes of steel bolts to a buyer in Europe. The bolts arrive on time. So does a
+second bill for the buyer: forty thousand euro, for the CO2 released when the steel was made.
 
-Since 1 January 2026 the EU charges importers for the carbon inside steel and aluminium goods
-(CBAM, the Carbon Border Adjustment Mechanism). If the factory cannot prove its real number, the
-EU assumes a high default value and adds a mark-up, the buyer pays more, and the next order goes
-to someone who can prove theirs. This reaches factories in every country that sells these goods
-to the EU. The same 100 tonnes of bolts, with no proof, carry a carbon bill of about EUR 38,000
-from Türkiye, EUR 41,000 from India, EUR 47,000 from China and EUR 64,000 from Indonesia. From
-2028 the rule is set to cover 417 more steel and aluminium products.
+Nobody could prove how much CO2 that really was. So the EU assumed a high amount and added 10%.
+With proof from the factory and just one of its two steel mills, the same bill would be about
+fourteen thousand.
 
-The hard part is not the formula. In our sample, 98% of a bolt's number was emitted at the mills
-that made the steel. So a small exporter has to chase suppliers for a figure and a proof, on
-time, and know what each missing answer costs. That is tracked work with owners, due dates and
-evidence. That is what Jira is for.
+This is the EU's Carbon Border Adjustment Mechanism (CBAM), in its payment phase since 1 January
+2026. It reaches factories in every country that sells steel or aluminium goods to the EU. With no
+proof, the same 100 tonnes of bolts carry a bill of about EUR 38,000 from Türkiye, EUR 41,000 from
+India, EUR 47,000 from China and EUR 64,000 from Indonesia. The EU's mark-up grows to 20% in 2027 and
+30% from 2028. From 2028 the rule is set to cover 417 more steel and aluminium products.
+
+The formula is not the hard part. In our sample, 98% of the CO2 in a bolt comes from the mills that
+made the steel, not from the factory. So a small exporter has to ask each mill for a figure and a
+proof, on time, and know what each missing answer costs. That is tracked work with owners, due dates
+and evidence. That is what Jira is for.
 
 ## What it does
 
 Carbon Desk is a Jira app that runs the whole chase.
 
-- **One request, one work item.** A buyer's request becomes a Jira work item, with one task for
-  each person or supplier who holds a piece of the data.
-- **Suppliers answer on a phone.** Each supplier gets a private link to a short form. No Jira
-  account. Their figure and proof file land on their Jira task, where a person accepts or
-  returns them.
-- **Asked in one press.** The email to the mill opens ready to send, with its link. When the mill
-  attaches a PDF, the app finds the figure they typed in it and shows the reviewer the line.
-- **Three figures, honestly labelled.** With no data (the EU default), with your data, and if
-  supplier figures were verified. The app always says whether a figure is an estimate or can be
-  declared today, and shows every part of the sum with its source.
-- **What to do next, in euro.** Actions are ranked by euro per tonne and become Jira tasks with
-  one press.
-- **A data sheet for the buyer.** A PDF and CSV in the field names of the Commission's
-  template, with the proof trail, downloaded in one press or attached to the work item.
-- **Your own order in one form.** Buyer, product and mills become a request with its Jira tasks.
+- **One order, one work item.** A buyer's request becomes a Jira work item, with one task for each
+  missing figure.
+- **Mills answer on a phone.** The email to the mill opens ready to send, with a private link to a
+  short form. No Jira account. The figure and proof file land on the mill's Jira task.
+- **A person checks the proof.** If the mill sends a PDF, the app finds the figure in its text and
+  shows the line. A person accepts it or sends it back. Nothing a mill types changes the estimate
+  before that.
+- **Three bills, honestly labelled.** With no data, with your data, and if the mills' figures were
+  verified. The app always says whether a figure is an estimate or can be declared today.
+- **What to do next, in euro.** Actions are ranked by euro per tonne and become Jira tasks with one
+  press.
+- **A report for the buyer.** A PDF to download, or a PDF and CSV attached to the work item, in the
+  field names of the European Commission's template.
+- **Your own order in one form.** Buyer, product and mills become an order with its Jira tasks.
 - **Reminders.** A daily comment on open tasks as the due date comes close.
-- **An agent that explains, and never invents.** A Rovo agent answers "what is missing?", "what
-  does the EU assume for this code?" and "what if this mill gave us 0.3?" from the same
-  calculated figures. The same tools are open to other agents through Atlassian MCP.
+- **An agent that explains.** A Rovo agent answers "what is missing?" and "what if this mill gave us
+  0.3?" from the calculated figures, and adds a mill or a task after a clear yes. The same tools are
+  open to other agents through Atlassian MCP.
 
-In the sample exporter, the buyer pays EUR 40,848 on the EU default. With the factory's own
-fuel data the estimate is EUR 29,781. With one mill's scrap-based figure accepted with a
-verifier's report it is EUR 14,067. (The factory and supplier figures are illustrative; the EU
-values are official.) Carbon Desk shows that gap before the exporter pays a verifier, and files
-the supplier evidence the verifier will ask for.
+The sample order shows it. The buyer pays EUR 40,848 on the EU's assumed value. With the factory's
+own fuel data the estimate is EUR 29,781. With one mill's figure accepted with a verifier's report it
+is EUR 14,067. These are estimates until the factory's own figures are verified too. So the exporter
+sees what proof is worth before paying a verifier, and has the mills' evidence filed when the
+verifier asks for it. (The EU values are official; the factory and mill figures are illustrative.)
 
 ## How we built it
 
@@ -92,7 +93,7 @@ One Forge app. No server of our own, no outside service, and no AI model call of
   0.002. There are 192 tests, including the screens, which are rendered with the real backend
   calls and clicked through.
 - The backend takes its storage and its Jira client as arguments. So the same code runs in
-  Forge, in the tests, and in a live preview in the browser on our docs site.
+  Forge, in the tests, and in the demo in the browser on our docs site.
 - A pipeline deploys through GitHub Actions and runs a smoke check inside Forge on a real Jira
   site: storage, Jira calls, the public form from outside with a file upload.
 - Before submission a security review and a quality review were run against the code, twice.
@@ -121,7 +122,7 @@ One Forge app. No server of our own, no outside service, and no AI model call of
 - The number can be checked: every figure has a source, the sum is shown line by line, and an
   independent review matched all 10,910 default values against the Commission's workbook.
 - A supplier with no Jira account can answer on a phone in a few minutes.
-- The agent explains figures; it never makes them up.
+- The agent gets every figure from the app's calculation, so its answers can be checked on the screens.
 - A judge can try the real screens in a browser before installing anything.
 
 ## What we learned
@@ -149,8 +150,8 @@ exposes the same six tools through the Atlassian MCP server (`rovo:mcp`).
 
 ### Best Agents
 
-The Carbon Desk agent is useful because it cannot guess. Its instructions make it call a tool
-for every figure, and the tools run the same engine as the screens:
+The Carbon Desk agent does not have to guess. It is instructed to call a tool for every figure, and
+the tools run the same calculation as the screens:
 
 - `list-carbon-requests`: what is open, due and missing
 - `explain-carbon-request`: one request, with both costs, the missing data and ranked actions
@@ -165,24 +166,29 @@ and the request on screen, and **Ask AI to explain this** does the same for one 
 ### Best app with Atlassian MCP
 
 The same six tools are exposed with `rovo:mcp`, so an outside agent can ask a factory's Jira
-what a carbon request is missing and what it would cost. The tools stay off until a site
-administrator turns them on, each call runs under the asking person's own Jira permissions, and
-the only tool that writes asks for a yes first. The address and the steps are on the app's AI
+what a carbon request is missing and what it would cost. Four tools read. Two write: one creates a
+Jira task and one adds a mill, each only after a clear yes. The tools stay off until a site
+administrator turns them on, and each call runs under the asking person's own Jira permissions. The address and the steps are on the app's AI
 assistant tab and in the judge guide.
 
 ### Testing instructions
 
 1. Open the installation link and install the app on a Jira Cloud site where you are a site
    administrator.
-2. Open **Apps > Carbon Desk**, fill in the set-up form (country `India`, year `2026`, price
-   empty) and press **Save and start**.
-3. Press **Load the sample exporter**. The Nordbolt request opens: EUR 40,848 with no data,
-   EUR 29,781 with your data.
-4. Press **Accept this figure** on Mill A. The estimate falls to EUR 14,067.
-5. On Mill B press **Ask the supplier**, **Make a new private link**, **Open the supplier
-   form**, and answer as the supplier.
-6. Open the **AI assistant** tab and press a question to ask the Rovo agent.
+2. Open **Apps > Carbon Desk**, fill in the set-up form (country `India`, year `2026`, price empty)
+   and press **Save and start**.
+3. Press **Load the sample exporter**. The Nordbolt order opens: EUR 40,848 with no data, EUR 29,781
+   with your data.
+4. Under Mill A press **Accept this figure**. The estimate falls to EUR 14,067.
+5. On Mill B press **Ask the supplier**, **Make a new private link**, **Open the supplier form**, and
+   answer as the mill. Back on the order press **Refresh**.
+6. Press **Download report (PDF)** for the buyer's report.
+7. Open the **AI assistant** tab and press a question. Then ask the agent: "Add a mill: Test Steel, in
+   Türkiye." It asks for a yes first. (This step needs Rovo on the site; the rest does not.)
+8. To try your own order: **Home > Your own order > Fill in an example**.
 
-The full five-minute path, with what to expect at each step, is in the judge guide:
-https://carbon-desk.bydhairya.cv/guide (also `docs/JUDGE_GUIDE.md`). No Jira site to hand? The live preview
-at https://carbon-desk.bydhairya.cv/demo/ runs the same screens on the same sample in a browser.
+Every step with what you should see, a path without Rovo, and troubleshooting:
+https://carbon-desk.bydhairya.cv/guide (also `docs/JUDGE_GUIDE.md`).
+
+No Jira site? The demo at https://carbon-desk.bydhairya.cv/demo/ runs the same screens on the same
+sample in a browser.
