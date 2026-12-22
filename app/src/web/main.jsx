@@ -4,11 +4,13 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { call } from '../frontend/api.js';
 import { startTheme } from './bridge.js';
+import { AskBar } from './ask.jsx';
 import { Assistant } from './assistant.jsx';
 import { Home } from './home.jsx';
 import { How } from './how.jsx';
 import { Banner, Button, Loading, Logo, Problem } from './kit.jsx';
 import { Products } from './products.jsx';
+import { QuickStart } from './quick.jsx';
 import { RequestDetail } from './request.jsx';
 import { NewRequest, Requests } from './requests.jsx';
 import { SampleControls, Settings } from './settings.jsx';
@@ -62,7 +64,6 @@ const App = () => {
       <Logo />
       <div className="brand">
         <h1>Carbon Desk</h1>
-        <p>Your carbon number for EU buyers, with proof</p>
       </div>
       {boot.settings ? <p className="company">{`${boot.settings.companyName} · ${boot.settings.country} · ${boot.settings.year} · project ${boot.settings.projectKey}`}</p> : null}
     </header>
@@ -105,9 +106,21 @@ const App = () => {
     window.scrollTo?.(0, 0);
   };
 
+  const openId = page === 'requests' && openRequest && openRequest !== 'new' ? openRequest.id : null;
   let body;
   if (page === 'home') body = <Home boot={boot} reload={reload} onOpen={open} goTo={goTo} />;
-  else if (page === 'products') body = <Products boot={boot} reload={reload} />;
+  else if (page === 'quick') {
+    body = (
+      <QuickStart
+        boot={boot}
+        onCancel={() => goTo('home')}
+        onCreated={(value, warnings) => {
+          reload();
+          open(value.request.id, { ...value, warnings });
+        }}
+      />
+    );
+  } else if (page === 'products') body = <Products boot={boot} reload={reload} />;
   else if (page === 'suppliers') body = <Suppliers boot={boot} reload={reload} />;
   else if (page === 'assistant') body = <Assistant boot={boot} />;
   else if (page === 'how') body = <How boot={boot} />;
@@ -145,6 +158,7 @@ const App = () => {
           </button>
         ))}
       </nav>
+      <AskBar key={`${page}-${openId || ''}`} page={page} request={openId ? boot.requests.find((r) => r.request.id === openId)?.request || openRequest.initial?.request : null} boot={boot} />
       <div className="stack">
         {boot.access.projectGone ? (
           <Banner tone="error" title="The Jira project for the carbon work cannot be found">

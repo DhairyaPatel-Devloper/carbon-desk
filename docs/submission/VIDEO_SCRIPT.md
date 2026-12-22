@@ -146,7 +146,7 @@ All five are synthetic voices. The captions show who is speaking.
 
 ### 10. trust
 
-- **Picture:** Four counters: 10,910 EU default values, 121 countries, 570 benchmark codes, 182
+- **Picture:** Four counters: 10,910 EU default values, 121 countries, 570 benchmark codes, 191
   automated tests. A green bar: the Commission's worked example, reproduced within 0.002.
 
 > **Narrator:** The default values are the European Commission's own: ten thousand nine hundred of them.

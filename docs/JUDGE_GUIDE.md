@@ -100,7 +100,26 @@ claude mcp add --transport http carbon-desk https://mcp.atlassian.com/forge/ef6c
 
 If a tool answers that consent is needed, run it once in Rovo chat first.
 
-## 7. Clean up
+## 7. Use your own data (1 minute)
+
+On **Home** press **Your own order** (or **Enter your own order** when the app is empty). Type a
+buyer, choose what you sell, add your mills and press **Create the order and Jira tasks**. **Fill
+in an example** fills the form for you. The mills, the product, the request and the Jira tasks are
+made together, and with the two optional factory figures you see your own number at once.
+
+To play the mill, put your own email address on it, open the request, press **Ask the supplier**
+and then **Email the form to the mill**. The email opens ready to send with the private link.
+
+## 8. Small things to notice
+
+- **Numbers / Chart** on Home and on a request shows the same figures as bars.
+- **Download report (PDF)** on a request gives the buyer's report in one press.
+- **Ask AI** is at the top of every page and knows which request you are looking at.
+- When a mill attaches a PDF, the app searches its text for the figure they typed and shows the
+  line it found. This is a text search, not AI. A photo or a scan cannot be read, and it says so.
+- **How it works** lists where every kind of data is stored. All of it stays in Atlassian.
+
+## 9. Clean up
 
 **Settings > Remove the sample data** deletes the sample from the app. The sample work items
 stay in Jira and can be deleted there.

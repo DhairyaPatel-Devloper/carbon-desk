@@ -3,11 +3,27 @@
 import React, { useState } from 'react';
 import { call } from '../frontend/api.js';
 import { dateText, daysUntil, dueText, eur, num } from '../frontend/format.js';
+import { saveFile } from './bridge.js';
 import { Area, Button, Card, Chip, Empty, Field, Input, PageHead, Problem, ProgressBar, Select, clean } from './kit.jsx';
 
 export const DueChip = ({ date, done = false }) => {
   const days = daysUntil(date);
   return <Chip tone={done ? 'neutral' : days <= 7 ? 'red' : days <= 14 ? 'amber' : 'neutral'}>{done ? `Due ${dateText(date)}` : dueText(date)}</Chip>;
+};
+
+const ReportButton = ({ id }) => {
+  const [state, setState] = useState(null);
+  const get = async () => {
+    setState('busy');
+    const r = await call('downloadReport', { requestId: id });
+    if (r.ok) saveFile(r.value.name, r.value.base64);
+    setState(r.ok ? null : 'failed');
+  };
+  return (
+    <Button busy={state === 'busy'} onClick={get}>
+      {state === 'failed' ? 'Report failed, try again' : 'Report (PDF)'}
+    </Button>
+  );
 };
 
 export const RequestCards = ({ requests, onOpen }) => (
@@ -39,9 +55,10 @@ export const RequestCards = ({ requests, onOpen }) => (
             )}
           </div>
         </div>
-        <Button block onClick={() => onOpen(request.id)}>
-          Open
-        </Button>
+        <div className="actions">
+          <Button onClick={() => onOpen(request.id)}>Open</Button>
+          <ReportButton id={request.id} />
+        </div>
       </article>
     ))}
   </div>

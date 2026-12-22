@@ -3,6 +3,14 @@
 import React from 'react';
 import { Banner, Card, PageHead } from './kit.jsx';
 
+const STORED = [
+  ['Settings, suppliers, products, requests, figures', 'Forge storage: Atlassian keeps it for this app, on this Jira site only'],
+  ["Mills' report files", 'Attachments on the Jira task of that mill'],
+  ['Data sheets you attach', 'Attachments on the Jira work item of the request'],
+  ["Mills' answers, as a record", 'Comments on their Jira task'],
+  ['Private links', 'Not stored. Only a fingerprint (SHA-256) is kept, to recognise the link'],
+];
+
 export const How = ({ boot }) => (
   <div className="stack">
     <PageHead title="How the number is calculated" sub="The EU method, in plain words" />
@@ -33,6 +41,19 @@ export const How = ({ boot }) => (
         <li>The screens and the supplier form are in English.</li>
       </ul>
     </Banner>
+    <Card title="Where your data is stored" sub="Everything stays in Atlassian. Carbon Desk has no server or database of its own.">
+      <table className="plain">
+        <tbody>
+          {STORED.map(([what, where]) => (
+            <tr key={what}>
+              <th scope="row">{what}</th>
+              <td>{where}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="hint">People who can see the Jira project can see this data. Removing the app deletes its storage; the Jira work items stay.</p>
+    </Card>
     <Card title="Sources" sub="Default values and benchmarks are imported from the European Commission's own workbooks. The calculation reproduces the Commission's worked examples in the automated tests.">
       <ul className="sources">
         {Object.entries(boot.sources || {}).map(([key, s]) => (

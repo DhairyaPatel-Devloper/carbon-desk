@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { MCP_URL, askAgent, rovoAvailable } from './bridge.js';
-import { Banner, Button, Card, CopyButton, Icon, PageHead, clean } from './kit.jsx';
+import { Banner, Button, Card, CopyButton, PageHead, clean } from './kit.jsx';
 
 const TOOLS = [
   ['See what is due', 'Lists the open requests with dates, missing data and cost.'],
@@ -10,6 +10,14 @@ const TOOLS = [
   ['Look up the EU default', 'What the EU assumes for a customs code when you give no data.'],
   ['Try a “what if”', 'What an order would cost if a supplier gave a certain verified figure. Saves nothing.'],
   ['Create a Jira task', 'Turns a suggested action into a task, only after you say yes.'],
+];
+
+const USES = [
+  ['Ask AI line, on every page', 'AI (Rovo agent)', 'Answers in plain words. It must call the app for every figure.'],
+  ['Ask AI to explain this, on a request', 'AI (Rovo agent)', 'Explains one number, what is missing and what to do first.'],
+  ['Outside AI tools', 'MCP', 'Another assistant can ask the same questions, with your own Jira permissions.'],
+  ['The carbon number', 'No AI', "Calculated with the EU's formula and official values. The same input always gives the same answer."],
+  ["Reading a mill's PDF report", 'No AI', 'The app searches the text for the figure they typed and shows the line. A person accepts it.'],
 ];
 
 export const Assistant = ({ boot }) => {
@@ -29,38 +37,52 @@ export const Assistant = ({ boot }) => {
   const claude = `claude mcp add --transport http carbon-desk ${MCP_URL}`;
   return (
     <div className="stack">
-      <PageHead title="AI assistant" sub="Ask in your own words. Every figure comes from the app's calculation, never from the AI's memory." />
+      <PageHead title="AI assistant" sub="Where AI is used in Carbon Desk, and where it is not. The AI never makes up a figure: it reads them from the app." />
       {rovo === false || failed ? (
         <Banner tone="warn" title="Rovo is not available on this site">
           The agent runs in Rovo, Atlassian's AI. A site administrator can turn Rovo on in Atlassian Administration. Everything else in Carbon Desk works without it.
         </Banner>
       ) : null}
-      <Card title="Ask the Carbon Desk agent" sub="Opens Rovo chat at the side of this page. Pick a question to start." tone="ai">
-        <div className="questions">
+      <Card title="Ask a question" sub="Opens Rovo chat beside this page, on the Carbon Desk agent. The Ask AI line at the top of every page does the same.">
+        <ul className="questions">
           {questions.map((q) => (
-            <button type="button" key={q} onClick={() => ask(q)}>
-              <Icon name="spark" />
-              <span>{q}</span>
-              <Icon name="right" />
-            </button>
-          ))}
-        </div>
-        <div className="actions">
-          <Button kind="primary" icon="spark" onClick={() => ask()}>
-            Open the agent
-          </Button>
-          <span className="hint">You can also choose “Ask Rovo” at the top of Jira and pick Carbon Desk.</span>
-        </div>
-      </Card>
-      <Card title="What the agent can do">
-        <ul className="tools">
-          {TOOLS.map(([name, text]) => (
-            <li key={name}>
-              <strong>{name}</strong>
-              <span className="muted">{text}</span>
+            <li key={q}>
+              <button type="button" onClick={() => ask(q)}>
+                {q}
+              </button>
             </li>
           ))}
         </ul>
+        <div className="actions">
+          <Button onClick={() => ask()}>Open the agent</Button>
+        </div>
+      </Card>
+      <Card title="Where AI works, and where it does not">
+        <table className="plain">
+          <tbody>
+            {USES.map(([what, how, text]) => (
+              <tr key={what}>
+                <th scope="row">{what}</th>
+                <td>
+                  <strong>{how}</strong>
+                </td>
+                <td>{text}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Card>
+      <Card title="What the agent can do" sub="Five tools. The same five are open to other AI tools through MCP.">
+        <table className="plain">
+          <tbody>
+            {TOOLS.map(([name, text]) => (
+              <tr key={name}>
+                <th scope="row">{name}</th>
+                <td>{text}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </Card>
       <Card title="Use it from other AI tools (MCP)" sub="MCP lets an AI tool outside Jira use the same five tools, with your own Jira permissions.">
         <ol className="how-steps">

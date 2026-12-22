@@ -15,7 +15,6 @@ const PATHS = {
   left: 'M19 12H5M11 6l-6 6 6 6',
   down: 'M6 9l6 6 6-6',
   refresh: 'M20 11a8 8 0 10-2.3 6M20 5v6h-6',
-  spark: 'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z',
   plug: 'M9 3v5M15 3v5M7 8h10v3a5 5 0 01-10 0zM12 16v5',
   doc: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6',
   plus: 'M12 5v14M5 12h14',

@@ -245,9 +245,9 @@ def agent():
 
 def pipeline():
     d = D("pipeline", 1200, 420, "From an issue to the judges' install",
-          "Issue, branch and pull request; CI runs lint and 182 tests; merging deploys the development environment; production is deployed only by an explicit command.")
+          "Issue, branch and pull request; CI runs lint and 191 tests; merging deploys the development environment; production is deployed only by an explicit command.")
     steps = [("Issue", ["every change starts", "as a GitHub issue"], "per"), ("Branch and PR", ["never a commit", "straight to main"], "per"),
-             ("CI", ["ESLint and 182 tests,", "screens included"], "atl"), ("Merge to main", ["squash merge when", "the checks are green"], "per")]
+             ("CI", ["ESLint and 191 tests,", "screens included"], "atl"), ("Merge to main", ["squash merge when", "the checks are green"], "per")]
     xs = [40, 330, 620, 910]
     for x, (t, ls, k) in zip(xs, steps):
         d.box(x, 40, 250, 96, t, ls, k)

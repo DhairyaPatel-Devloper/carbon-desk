@@ -157,6 +157,7 @@ export function buildTools(deps) {
                 productionRoute: t.data?.route ? ROUTE_LABELS[t.data.route] : null,
                 supplierSaysVerified: t.data?.answer === 'number' ? t.data.verified : null,
                 proofFilesOnTheJiraTask: (t.proofs || []).filter((x) => !x.stale).length,
+                figureFoundInTheirPdf: (t.proofs || []).filter((x) => !x.stale && x.check?.kind === 'read').map((x) => x.check.figure).pop() ?? null,
               }
             : {}),
         })),

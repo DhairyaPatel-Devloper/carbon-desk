@@ -49,13 +49,16 @@ Carbon Desk is a Jira app that runs the whole chase.
 - **Suppliers answer on a phone.** Each supplier gets a private link to a short form. No Jira
   account. Their figure and proof file land on their Jira task, where a person accepts or
   returns them.
+- **Asked in one press.** The email to the mill opens ready to send, with its link. When the mill
+  attaches a PDF, the app finds the figure they typed in it and shows the reviewer the line.
 - **Three figures, honestly labelled.** With no data (the EU default), with your data, and if
   supplier figures were verified. The app always says whether a figure is an estimate or can be
   declared today, and shows every part of the sum with its source.
 - **What to do next, in euro.** Actions are ranked by euro per tonne and become Jira tasks with
   one press.
 - **A data sheet for the buyer.** A PDF and CSV in the field names of the Commission's
-  template, with the proof trail, attached to the work item.
+  template, with the proof trail, downloaded in one press or attached to the work item.
+- **Your own order in one form.** Buyer, product and mills become a request with its Jira tasks.
 - **Reminders.** A daily comment on open tasks as the due date comes close.
 - **An agent that explains, and never invents.** A Rovo agent answers "what is missing?", "what
   does the EU assume for this code?" and "what if this mill gave us 0.3?" from the same
@@ -86,7 +89,7 @@ One Forge app. No server of our own, no outside service, and no AI model call of
   values (121 countries and the table for other countries) and 570 benchmark codes from the
   European Commission's workbooks.
 - The tests reproduce the Commission's worked example for a screws and nuts factory within
-  0.002. There are 182 tests, including the screens, which are rendered with the real backend
+  0.002. There are 191 tests, including the screens, which are rendered with the real backend
   calls and clicked through.
 - The backend takes its storage and its Jira client as arguments. So the same code runs in
   Forge, in the tests, and in a live preview in the browser on our docs site.
@@ -155,8 +158,8 @@ for every figure, and the tools run the same engine as the screens:
 - `what-if-supplier-figure`: what a request would cost if a supplier gave a verified figure
 - `create-carbon-task`: creates a Jira task for a ranked action, only after a clear yes
 
-It opens from inside the app: the AI assistant tab and **Ask AI to explain this** on a request
-start Rovo chat on the agent with the question filled in.
+It opens from inside the app: an **Ask AI** line at the top of every page passes on the question
+and the request on screen, and **Ask AI to explain this** does the same for one number.
 
 ### Best app with Atlassian MCP
 

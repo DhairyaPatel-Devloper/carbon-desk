@@ -7,7 +7,8 @@ import { FUELS, FUEL_UNITS, SOURCES } from './engine/constants.mjs';
 import { fail, ok } from './engine/result.mjs';
 import { accessFor, maySetUp } from './services/access.mjs';
 import { INPUT_SOURCES, deleteProduct, listProducts, saveProduct } from './services/products.mjs';
-import { attachReport } from './services/report.mjs';
+import { PRESETS, quickStart } from './services/quick-start.mjs';
+import { attachReport, downloadReport } from './services/report.mjs';
 import { createActionTask, createRequest, forIssue, getRequest, listRequests, newSupplierLink, removeRequest, reopenSupplierTask, retryTaskIssue, reviewSupplierAnswer, saveOwnData } from './services/requests.mjs';
 import { hasSample, loadSample, removeSample } from './services/sample.mjs';
 import { getSettings, saveSettings, settingsOptions } from './services/settings.mjs';
@@ -51,7 +52,7 @@ export function buildResolvers(deps) {
       version: APP_VERSION,
       settings: access.view || access.setup ? settings : null,
       access,
-      options: { ...settingsOptions(), fuels: FUELS.map((f) => ({ key: f.key, name: f.name })), units: FUEL_UNITS, inputSources: INPUT_SOURCES },
+      options: { ...settingsOptions(), fuels: FUELS.map((f) => ({ key: f.key, name: f.name })), units: FUEL_UNITS, inputSources: INPUT_SOURCES, presets: PRESETS },
       sources: SOURCES,
       projects: [],
       suppliers: [],
@@ -108,6 +109,7 @@ export function buildResolvers(deps) {
   });
 
   define('createRequest', 'edit', ({ payload, ctx }) => createRequest(ctx, payload));
+  define('quickStart', 'edit', ({ payload, ctx, settings }) => quickStart(ctx, settings, payload));
   define('getRequest', 'view', ({ payload, ctx }) => getRequest(ctx, payload.id));
   define('saveOwnData', 'edit', ({ payload, ctx }) => saveOwnData(ctx, payload.requestId, payload.taskId, payload.data));
   define('reviewSupplierAnswer', 'edit', ({ payload, ctx }) => reviewSupplierAnswer(ctx, payload.requestId, payload.taskId, payload));
@@ -116,6 +118,10 @@ export function buildResolvers(deps) {
   define('newSupplierLink', 'edit', ({ payload, ctx }) => newSupplierLink(ctx, payload.requestId, payload.taskId));
   define('createActionTask', 'edit', ({ payload, ctx }) => createActionTask(ctx, payload.requestId, payload.actionId));
   define('attachReport', 'edit', ({ payload, ctx }) => attachReport(ctx, payload.requestId));
+  define('downloadReport', 'view', async ({ payload, ctx }) => {
+    const me = await ctx.jira.myself();
+    return downloadReport({ ...ctx, user: me.ok ? me.value : ctx.user }, payload.requestId);
+  });
   define('loadSample', 'admin', ({ ctx }) => loadSample(ctx));
   define('removeSample', 'admin', ({ ctx }) => removeSample(ctx));
   define('removeRequest', 'admin', ({ payload, ctx }) => removeRequest(ctx, payload.id));

@@ -7,6 +7,7 @@
 //   token:<sha256>          maps a supplier link to its task; the link itself is never stored
 //   issue:<jira issue id>   maps a Jira work item back to its request and task
 
+import { readProof } from './proof-reader.mjs';
 import { FIRST_YEAR, LAST_YEAR, FUEL_BY_KEY } from '../engine/constants.mjs';
 import { totalFuelEmissions } from '../engine/fuels.mjs';
 import { fail, ok, r6 } from '../engine/result.mjs';
@@ -525,6 +526,10 @@ export async function submitSupplierAnswer(ctx, token, form, proofInput) {
     if (!attached?.ok) return fail('file_not_stored', 'Your file could not be stored. Please try again in a minute.', { field: 'proof' });
     uploaded = { filename: attached.value.filename, size: proof.value.size, attachmentId: attached.value.id, at: ctx.now().toISOString(), on: fileHome };
   }
+
+  // What the file itself says, for the person who checks it. It never changes the answer.
+  const check = uploaded ? await readProof(proof.value, answer.value) : null;
+  if (check) uploaded.check = check;
 
   // Write onto the task as it is now: if it was accepted or its link replaced meanwhile, stop.
   const saved = await updateTask(ctx, request.id, seen.id, (task) => {
