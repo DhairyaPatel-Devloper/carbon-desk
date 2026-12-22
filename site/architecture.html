@@ -189,7 +189,7 @@
     supplier-form/    token handling and the HTML of the public form
     agent/            the six tools behind the Rovo actions and MCP
     web/              the screens (React, one stylesheet), built into web-build/
-  test/               192 tests (node:test)
+  test/               190+ tests (node:test)
 tools/                import scripts for the Commission's workbooks, the CI helper
 site/                 this site</code></pre>
     <div class="note"><p><b>The rule that keeps it testable:</b> outside the screens, only the Forge entry points (<code>index.js</code> and the development-only <code>selftest.js</code>), <code>store/forge-store.js</code> and <code>jira/forge-transport.js</code> import Forge packages. Services take a store and a Jira client as arguments, so the same code runs in Forge, in the tests, in the local preview and in the live preview on this site.</p></div>
@@ -207,7 +207,7 @@ site/                 this site</code></pre>
     <h2>Pipeline</h2>
     <p class="sub">Nobody needs a laptop with the Forge CLI. The Atlassian token never leaves GitHub's secret store.</p>
     <figure class="diagram">
-      <div class="scroll"><a href="assets/diagrams/pipeline.svg"><img src="assets/diagrams/pipeline.svg" alt="Issue, branch and pull request, CI with lint and 192 tests, merge to main, deploy to development through GitHub Actions, smoke check, production deploy by explicit command, and the sharing link for judges." width="1200" height="420" loading="lazy"></a></div>
+      <div class="scroll"><a href="assets/diagrams/pipeline.svg"><img src="assets/diagrams/pipeline.svg" alt="Issue, branch and pull request, CI with lint and 190+ tests, merge to main, deploy to development through GitHub Actions, smoke check, production deploy by explicit command, and the sharing link for judges." width="1200" height="420" loading="lazy"></a></div>
       <figcaption><span>From an issue to the judges' install</span><span class="swipe">Swipe sideways, or tap to open</span></figcaption>
     </figure>
   </div>

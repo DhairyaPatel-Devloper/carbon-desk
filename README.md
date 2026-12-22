@@ -120,7 +120,7 @@ is plain arithmetic, so the same input always gives the same answer.
   [docs/SOURCES.md](docs/SOURCES.md).
 - **Checked against the Commission's worked example** (Guidance No. 5d, a screws and nuts factory):
   the tests match it within 0.002.
-- **192 automated tests.** They include the screens, clicked through with the real backend calls on
+- **More than 190 automated tests.** They include the screens, clicked through with the real backend calls on
   a stand-in for Jira.
 - **Checked on the real platform.** A smoke check runs inside Forge on a Jira site: storage, Jira
   calls, the public form with a file upload. The last recorded run is in [docs/SMOKE_LOG.md](docs/SMOKE_LOG.md).
@@ -167,7 +167,7 @@ You need Node.js 22. No Atlassian account is needed for these.
 ```
 cd app
 npm ci
-npm test          # 192 tests
+npm test          # more than 190 tests
 npm run lint
 npm run preview   # the screens in a normal browser, on sample data
 npm run site      # builds the demo into site/demo

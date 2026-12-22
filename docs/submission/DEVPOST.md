@@ -90,7 +90,7 @@ One Forge app. No server of our own, no outside service, and no AI model call of
   values (121 countries and the table for other countries) and 570 benchmark codes from the
   European Commission's workbooks.
 - The tests reproduce the Commission's worked example for a screws and nuts factory within
-  0.002. There are 192 tests, including the screens, which are rendered with the real backend
+  0.002. There are more than 190 tests, including the screens, which are rendered with the real backend
   calls and clicked through.
 - The backend takes its storage and its Jira client as arguments. So the same code runs in
   Forge, in the tests, and in the demo in the browser on our docs site.

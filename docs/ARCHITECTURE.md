@@ -105,4 +105,4 @@ to done when someone on the team accepts the answer.
   used, so no extra content permission is needed. `npm run preview` opens the same screens in a
   normal browser on sample data. The AI assistant screen opens the Rovo agent through the
   bridge's `rovo.open` and shows the MCP address.
-- 192 automated tests. They render the screens in Node with the real calls on an in-memory store and a fake Jira (`test/helpers/ui.mjs`).
+- More than 190 automated tests. They render the screens in Node with the real calls on an in-memory store and a fake Jira (`test/helpers/ui.mjs`).

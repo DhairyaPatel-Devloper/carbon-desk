@@ -204,7 +204,7 @@ can delete them in Jira.
 | --- | --- |
 | Carbon Desk is not under **Apps** | Reload Jira. Check that the app was installed on this site and for Jira |
 | "Carbon Desk is not set up yet" | The first set-up needs a site administrator |
-| No **Load the sample exporter** button | It is there only for an administrator, and only while the sample is not loaded and there are no orders yet. Remove earlier orders with **Remove this request** |
+| No **Load the sample exporter** button | It needs an administrator, and **Home** shows it only while there are no orders. If **Settings** has a **Sample data** card, load it there. If not, remove your orders first with **Remove this request** |
 | "Jira did not allow this" | You cannot create work in the chosen project. Pick another one in **Settings** |
 | Figures differ from this guide | Check **Settings**: country `India`, year `2026`, price empty |
 | "Rovo is not available on this site" | Turn Rovo on in Atlassian Administration, or use the path without Rovo in step 6 |
