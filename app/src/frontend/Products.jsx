@@ -36,12 +36,23 @@ export const Products = ({ boot, reload }) => {
     setForm(product ? { ...product, inputs: product.inputs.map((x) => ({ ...x, cn: x.cn || '', supplierId: x.supplierId || '', tonnesPerTonne: String(x.tonnesPerTonne) })) } : { name: '', cn: '', inputs: [newInput()] });
   };
 
+  const [goodNames, setGoodNames] = useState({});
+  const nameOptions = async (options) => {
+    const names = {};
+    for (const o of options.slice(0, 12)) {
+      if (o.description || o.routeLabel) continue;
+      const r = await call('searchGoods', { query: o.cn });
+      names[o.cn] = r.ok ? r.value[0]?.description : '';
+    }
+    setGoodNames(names);
+  };
   const check = async () => {
     setError(null);
     const r = await call('lookupGood', { cn: form.cn });
     if (!r.ok) {
       setLookup(null);
-      return setError(r.error);
+      setError(r.error);
+      return nameOptions(r.error.options || []);
     }
     return setLookup(r.value);
   };
@@ -86,7 +97,7 @@ export const Products = ({ boot, reload }) => {
                       else setInput(error.line, 'cn')(o.cn);
                     }}
                   >{`Use ${o.cn}`}</Button>
-                  <Text>{o.description || o.routeLabel || ''}</Text>
+                  <Text>{o.description || o.routeLabel || goodNames[o.cn] || ''}</Text>
                 </Row>
               ))}
             </Stack>
@@ -130,7 +141,7 @@ export const Products = ({ boot, reload }) => {
         </Card>
 
         <Heading size="xsmall">Metal that goes into one tonne of this product</Heading>
-        <Text color="color.text.subtle">List what you buy to make it. The tonnes should add up to a little more than 1, because some metal is lost as scrap.</Text>
+        <Text color="color.text.subtle">List what you buy to make it. For cement, fertilisers, hydrogen, ingots, billets and slabs, leave this as it is: the EU default value is used. The tonnes should add up to a little more than 1, because some metal is lost as scrap.</Text>
         {form.inputs.map((input, i) => (
           <Card key={i}>
             <Stack space="space.100">

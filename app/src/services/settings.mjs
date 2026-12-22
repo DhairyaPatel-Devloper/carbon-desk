@@ -1,7 +1,7 @@
 // Company settings: who the exporter is, which Jira project holds the work, and the price used.
 
 import { FIRST_YEAR, LAST_YEAR, LATEST_PUBLISHED_PRICE } from '../engine/constants.mjs';
-import { isKnownCountry, listCountries } from '../engine/catalogue.mjs';
+import { isSelectableCountry, selectableCountries } from '../engine/catalogue.mjs';
 import { fail, ok } from '../engine/result.mjs';
 import * as v from './validate.mjs';
 
@@ -14,7 +14,7 @@ export async function getSettings(store) {
 export function settingsOptions() {
   const years = [];
   for (let y = FIRST_YEAR; y <= LAST_YEAR; y += 1) years.push(y);
-  return { countries: listCountries(), years, latestPrice: LATEST_PUBLISHED_PRICE };
+  return { countries: selectableCountries(), years, latestPrice: LATEST_PUBLISHED_PRICE };
 }
 
 export async function saveSettings(ctx, input) {
@@ -27,7 +27,7 @@ export async function saveSettings(ctx, input) {
   });
   if (!checked.ok) return checked;
   const value = checked.value;
-  if (!isKnownCountry(value.country)) {
+  if (!isSelectableCountry(value.country)) {
     return fail('unknown_country', 'Choose the country from the list. It decides which EU default values apply.', { field: 'country' });
   }
   if (!Number.isInteger(value.year)) return fail('bad_year', 'Reporting year must be a whole year.', { field: 'year' });

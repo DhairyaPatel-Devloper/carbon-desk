@@ -64,7 +64,7 @@ export const Settings = ({ boot, onSaved, firstRun }) => {
       ) : null}
       <Row>
         <Field id="companyName" label="Company name" help="As on your export invoice, in English letters (the buyer's data sheet is printed in English)." error={error?.field === 'companyName' ? error.message : null}>
-          <Textfield id="companyName" value={form.companyName} onChange={(e) => set('companyName')(e.target.value)} placeholder="For example Shree Fasteners" />
+          <Textfield id="companyName" value={form.companyName} onChange={(e) => set('companyName')(e.target.value)} placeholder="For example Harbor Fasteners" />
         </Field>
         <Field id="country" label="Country where the goods are made" help="Decides which EU default values apply." error={error?.field === 'country' ? error.message : null}>
           <Select inputId="country" options={countries} value={option(countries, form.country)} onChange={(o) => set('country')(o ? o.value : '')} placeholder="Choose a country" />

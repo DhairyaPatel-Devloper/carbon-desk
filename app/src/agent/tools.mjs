@@ -8,6 +8,7 @@ import { ROUTE_LABELS } from '../engine/constants.mjs';
 import { toNumber } from '../engine/result.mjs';
 import { accessFor } from '../services/access.mjs';
 import { createActionTask, listRequests, loadRequest } from '../services/requests.mjs';
+import { resolveCountry } from './countries.mjs';
 import { computeResult, engineInput, inputKind } from '../services/results.mjs';
 import { getSettings } from '../services/settings.mjs';
 import { cleanText } from '../services/validate.mjs';
@@ -199,7 +200,9 @@ export function buildTools(deps) {
     async euDefault(payload) {
       const o = await open(deps);
       if (o.error) return o.error;
-      const country = cleanText(payload?.country) || o.settings.country;
+      const place = resolveCountry(cleanText(payload?.country) || o.settings.country);
+      if (place.notCharged) return problem('Goods made in the EU, Iceland, Liechtenstein, Norway or Switzerland are not charged under CBAM.');
+      const country = place.name;
       const year = toNumber(payload?.year) ?? o.settings.year;
       const good = findGood(payload?.cnCode);
       if (!good.ok) return problem(good.error.message, { options: (good.error.options || []).slice(0, 15).map((x) => ({ cnCode: x.cn, description: x.description })) });
@@ -210,7 +213,7 @@ export function buildTools(deps) {
         cnCode: base.value.good.cn,
         description: base.value.good.description,
         sector: base.value.good.sector,
-        country: base.value.country || `${country} (not in the EU tables: the value for other countries was used)`,
+        country: base.value.country || `${country} (no table of its own was found under this name, so the value for other countries was used; check the spelling)`,
         year,
         defaultValue: base.value.defaultValue.value,
         defaultValueTakenFrom: `CN ${base.value.defaultValue.matchedCn}`,

@@ -121,10 +121,10 @@ the country in the sample data, not the limit of the product.
 
 ### 11. close, 2:44–2:58
 
-- **Picture:** End card: "From 2028: 417 more steel and aluminium products. Covered imports: EUR 111 billion to EUR 265 billion a year (European Commission estimate)." Then "Carbon Desk for Jira".
+- **Picture:** End card: "From 2028 (agreed, awaiting formal adoption): 417 more steel and aluminium products. Covered imports: EUR 111 billion to EUR 265 billion a year (European Commission estimate)." Then "Carbon Desk for Jira".
 - **Source on screen:** Akin Gump, "EU agrees to extend CBAM to 417 downstream steel and aluminium products".
 
-> And it is growing. From 2028, four hundred and seventeen more products join.
+> And it is growing. From 2028, four hundred and seventeen more products are set to join.
 > Carbon Desk: know your number, and have the proof, before your buyer has to assume it.
 
 ## YouTube

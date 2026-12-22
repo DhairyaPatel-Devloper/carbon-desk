@@ -368,7 +368,7 @@ export const RequestDetail = ({ boot, id, initial, firstLinks, firstWarnings, on
       ) : null}
       {result.defaultOnly ? (
         <SectionMessage appearance="information" title="EU default value only">
-          <Text>For this kind of good the EU also counts electricity, which this version does not calculate. The figure above is what the buyer pays with the EU default value.</Text>
+          <Text>This version calculates actual numbers only for goods made from bought iron, steel or aluminium. The figure above is what the buyer pays with the EU default value.</Text>
         </SectionMessage>
       ) : null}
       {!ready && result.missing && result.missing.length ? (

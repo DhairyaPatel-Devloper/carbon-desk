@@ -12,9 +12,9 @@
 
 Since 1 January 2026 the EU charges importers for the carbon in steel and aluminium goods. If a
 factory cannot prove its real number, the EU assumes a high default value plus a mark-up, the
-buyer pays more, and small orders go elsewhere. Rajkot, where this project comes from, is one
-of the clusters of small metal factories named in research on the rule. From 2028 the rule
-covers 417 more steel and aluminium products.
+buyer pays more, and small orders go elsewhere. This hits factories in every country that sells
+these goods to the EU, from Türkiye and China to India, Viet Nam, Brazil and South Africa. From
+2028 the rule is set to cover 417 more steel and aluminium products.
 
 The hard part is not the formula. Most of a bolt's carbon number belongs to the mill that made
 the steel. So a small exporter has to chase suppliers for a figure and a proof, on time, and
@@ -37,8 +37,9 @@ which is what Jira is for.
 - A Rovo agent and an MCP server answer "what is missing?", "what does the EU assume for this
   code?" and "what if this supplier gave us 0.3?" from the same calculated figures.
 
-Example with the EU's values: 100 tonnes of bolts from India cost the buyer EUR 40,848 with the
-default value. With the factory's own fuel data it would be EUR 29,781. With one supplier's
+The same 100 tonnes of bolts, with no proof, carry a carbon bill of about EUR 38,000 from Türkiye,
+EUR 41,000 from India, EUR 47,000 from China and EUR 64,000 from Indonesia (EU default values,
+2026). For the Indian case the buyer pays EUR 40,848 with the default value. With the factory's own fuel data it would be EUR 29,781. With one supplier's
 scrap-based figure accepted with a verifier's report it would be EUR 14,067, once the factory's
 own data is verified. (The factory and supplier figures are illustrative; the EU values are
 official.) Carbon Desk shows that gap before the exporter pays a verifier, and files the
@@ -58,8 +59,8 @@ supplier evidence the verifier will ask for.
   the real backend calls and clicked through.
 - A pipeline deploys through GitHub Actions and runs a smoke check inside Forge on a real Jira
   site: storage, Jira calls, the public form from outside with a file upload.
-- Before submission a security review and a quality review were run against the code. Every
-  finding was fixed and has a regression test (`docs/REVIEW.md`).
+- Before submission a security review and a quality review were run against the code. The
+  findings were fixed or listed as known, with regression tests for the attacks (`docs/REVIEW.md`).
 - No outside service and no AI model call of its own.
 
 ## Challenges
@@ -96,7 +97,7 @@ what proof, and what it costs if they do not answer.
 - Aluminium and steel routes with electricity (indirect emissions), then cement and fertiliser.
 - Supplier answers reused across requests and years.
 - The Commission's operator template filled in as a spreadsheet, not only the summary sheet.
-- A pilot with exporters in Rajkot.
+- A pilot with exporters in more than one country.
 
 ## How it meets the technology requirement
 

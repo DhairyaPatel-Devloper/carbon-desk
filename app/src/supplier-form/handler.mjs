@@ -2,7 +2,7 @@
 // It has no Jira login: the long random token in the link is the only key, and it opens one task only.
 
 import { randomBytes } from 'node:crypto';
-import { listCountries, routeOptions } from '../engine/catalogue.mjs';
+import { routeOptions, selectableCountries } from '../engine/catalogue.mjs';
 import { ROUTE_LABELS } from '../engine/constants.mjs';
 import { resolveToken, submitSupplierAnswer } from '../services/requests.mjs';
 import { answerYears } from '../services/supplier-answer.mjs';
@@ -84,7 +84,7 @@ export async function handleSupplierForm(req, ctx) {
         hadFile,
         dueDate: request.dueDate,
         routes,
-        countries: listCountries(),
+        countries: selectableCountries(),
         values,
         error,
         returned: task.returned?.reason || null,

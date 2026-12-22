@@ -8,6 +8,10 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { actualRoute, benchmark, defaultRoute, defaultValue } from '../../src/engine/index.mjs';
+import { resolveCountry } from '../../src/agent/countries.mjs';
+import { ANOTHER_COUNTRY } from '../../src/engine/catalogue.mjs';
+import { toNumber } from '../../src/engine/result.mjs';
+import { saveSupplier } from '../../src/services/suppliers.mjs';
 import { buildReport } from '../../src/services/report.mjs';
 import { saveProduct } from '../../src/services/products.mjs';
 import { createRequest, getRequest, loadRequest, newSupplierLink, reopenSupplierTask, retryTaskIssue, reviewSupplierAnswer, saveOwnData, submitSupplierAnswer } from '../../src/services/requests.mjs';
@@ -199,7 +203,8 @@ test('B11 and B22: a national code gets the EU codes to pick from; goods this ve
   const saved = await saveProduct(w.ctx, { name: 'Bolts', cn: '7318 15 00', inputs: [{ name: 'Wire rod', source: 'supplier', supplierId: w.mill.id, cn: '7213', tonnesPerTonne: 1.05 }] }, w.settings);
   assert.ok(saved.error.options.length > 3);
   const billets = await saveProduct(w.ctx, { name: 'Billets', cn: '7207 11 14', inputs: [{ name: 'Scrap', source: 'scrap', tonnesPerTonne: 1.1 }] }, w.settings);
-  assert.equal(billets.error.code, 'makes_metal');
+  assert.equal(billets.ok, true, billets.error?.message);
+  assert.equal(billets.value.actualSupported, false);
   const hydrogen = await saveProduct(w.ctx, { name: 'Hydrogen', cn: '2804 10 00', inputs: [] }, w.settings);
   assert.equal(hydrogen.ok, true, hydrogen.error?.message);
   assert.equal(hydrogen.value.actualSupported, false);
@@ -262,4 +267,42 @@ test('red team 2: opening an accepted estimate again closes the old link', async
   assert.equal((await reopenSupplierTask(w.ctx, w.id, supplier.id)).ok, true);
   assert.equal((await submitSupplierAnswer(w.ctx, w.token, ANSWER)).error.code, 'link_invalid');
   assert.equal((await newSupplierLink(w.ctx, w.id, supplier.id)).ok, true);
+});
+
+test('quality 2: number formats that could be misread are refused', () => {
+  assert.equal(toNumber('1.000,5'), null);
+  assert.equal(toNumber('1.234,56'), null);
+  assert.equal(toNumber('1,234.5'), 1234.5);
+  assert.equal(toNumber('0,85'), 0.85);
+});
+
+test('quality 2: a decimal comma in kilograms per litre is kept', async () => {
+  const w = await started();
+  const saved = await saveOwnData(w.ctx, w.id, w.task('fuel').id, { fuels: [{ fuel: 'diesel', quantity: 1000, unit: 'L', kgPerUnit: '0,85' }] });
+  assert.equal(saved.ok, true, saved.error?.message);
+  assert.equal(saved.value.tasks.find((x) => x.kind === 'fuel').data.fuels[0].kgPerUnit, 0.85);
+});
+
+test('quality 2: a cement product saves with the empty material row the screen sends', async () => {
+  const w = await exporter();
+  const saved = await saveProduct(w.ctx, { name: 'Cement', cn: '2523 29 00', inputs: [{ name: '', source: 'supplier', supplierId: '', cn: '', tonnesPerTonne: '' }] }, await getSettings(w.ctx.store));
+  assert.equal(saved.ok, true, saved.error?.message);
+  assert.equal(saved.value.actualSupported, false);
+});
+
+test('quality 2: a new request uses the supplier country on file now', async () => {
+  const w = await exporter();
+  await saveSupplier(w.ctx, { ...w.mill, country: 'China', name: 'Mill renamed' });
+  const created = await createRequest(w.ctx, { ...ORDER, productId: w.product.id });
+  const input = created.value.request.product.inputs.find((x) => x.supplierId === w.mill.id);
+  assert.equal(input.country, 'China');
+  assert.equal(input.supplierName, 'Mill renamed');
+});
+
+test('quality 2: country names as people type them, and a country the tables do not list', () => {
+  assert.equal(resolveCountry('turkey').name, 'Türkiye');
+  assert.equal(resolveCountry('Vietnam').name, 'Viet Nam');
+  assert.equal(resolveCountry('china').name, 'China');
+  assert.equal(resolveCountry('Germany').notCharged, true);
+  assert.equal(defaultValue(ANOTHER_COUNTRY, '7213', 'precursor').value.source, 'other_countries');
 });

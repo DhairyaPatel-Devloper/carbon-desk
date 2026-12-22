@@ -1,7 +1,7 @@
 // Checks what a supplier sends through the public form. Used by the form handler and the tests.
 // Nothing here trusts the browser: every field is checked again on the server.
 
-import { benchmark, isKnownCountry, routeOptions } from '../engine/catalogue.mjs';
+import { benchmark, isSelectableCountry, routeOptions } from '../engine/catalogue.mjs';
 import { FIRST_YEAR, ROUTE_LABELS } from '../engine/constants.mjs';
 import { fail, ok } from '../engine/result.mjs';
 import * as v from './validate.mjs';
@@ -66,7 +66,7 @@ export function checkSupplierAnswer(form, { cn, year, thisYear }) {
   });
   if (!numbers.ok) return numbers;
   if (!Number.isInteger(numbers.value.period)) return fail('bad_year', 'Enter the year as a whole number, for example 2026.', { field: 'period' });
-  if (!isKnownCountry(numbers.value.country)) return fail('unknown_country', 'Choose the country from the list.', { field: 'country' });
+  if (!isSelectableCountry(numbers.value.country)) return fail('unknown_country', 'Choose the country from the list.', { field: 'country' });
 
   const routes = routeOptions(cn, year);
   let route = null;

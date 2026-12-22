@@ -14,6 +14,7 @@ import { b, doc, facts, h, note, p, ul } from '../jira/adf.mjs';
 import { TOKEN_PATTERN, hashToken, newId, newToken, sameHash } from './ids.mjs';
 import { withLock } from './lock.mjs';
 import { getProduct } from './products.mjs';
+import { getSupplier } from './suppliers.mjs';
 import { computeResult, inputKind, summarise } from './results.mjs';
 import { getSettings } from './settings.mjs';
 import { checkProof, checkSupplierAnswer } from './supplier-answer.mjs';
@@ -193,6 +194,15 @@ export async function createRequest(ctx, input) {
     return fail('too_many', `This version holds up to ${MAX_REQUESTS} requests. Remove finished ones first.`, {});
   }
 
+  // A supplier's name or country may have changed since the product was saved; the country
+  // decides which EU default applies, so the current record wins.
+  const inputs = await Promise.all(
+    product.inputs.map(async (x) => {
+      const supplier = x.source === 'supplier' ? await getSupplier(ctx.store, x.supplierId) : null;
+      return supplier ? { ...x, supplierName: supplier.name, country: supplier.country } : x;
+    })
+  );
+
   const typeList = await ctx.jira.issueTypes(settings.projectId);
   if (!typeList.ok) return typeList;
   const types = pickTypes(typeList.value);
@@ -201,7 +211,7 @@ export async function createRequest(ctx, input) {
   const request = {
     id: newId('req'),
     ...value,
-    product,
+    product: { ...product, inputs },
     // Country and price are fixed when the request is made, so a later change in Settings does not
     // silently rewrite a number that was already sent to a buyer.
     country: settings.country,
@@ -371,10 +381,13 @@ export async function saveOwnData(ctx, requestId, taskId, input) {
     const total = totalFuelEmissions(lines);
     if (!total.ok) return total;
     data = {
-      fuels: total.value.lines.map((x, i) => ({ fuel: x.fuel, quantity: x.quantity ?? Number(lines[i].quantity), unit: x.unit, kgPerUnit: lines[i].kgPerUnit ? Number(lines[i].kgPerUnit) : undefined })),
+      fuels: total.value.lines.map((x, i) => ({ fuel: x.fuel, quantity: x.quantity ?? Number(lines[i].quantity), unit: x.unit, kgPerUnit: total.value.lines[i].userConversion?.kgPerUnit })),
       tCO2: r6(total.value.tCO2),
       verified: input?.verified === true,
     };
+    if (data.verified && request.year > ctx.now().getUTCFullYear()) {
+      return fail('year_not_started', `${request.year} has not started, so there are no figures for it to verify. Untick "verified".`, { field: 'verifierName' });
+    }
     if (data.verified) {
       // "Verified" is a statement by a named person about a named report, kept on the Jira task.
       const named = v.all({

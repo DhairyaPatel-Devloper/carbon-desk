@@ -15,7 +15,7 @@ export const requestRows = (requests, onOpen) =>
       { key: 'due', content: <Text>{`${dateText(request.dueDate)} (${dueText(request.dueDate)})`}</Text> },
       { key: 'progress', content: <Progress progress={progress} /> },
       { key: 'default', content: <Text>{eur(summary.defaultCostEur)}</Text> },
-      { key: 'now', content: <Text>{summary.ready ? `${eur(summary.nowCostEur)}${summary.verified ? '' : ' (estimate)'}` : 'data missing'}</Text> },
+      { key: 'now', content: <Text>{summary.ready ? `${eur(summary.nowCostEur)}${summary.verified ? '' : ' (estimate)'}` : request.product.actualSupported === false ? 'EU default only' : 'data missing'}</Text> },
       { key: 'saved', content: <Text weight="medium">{summary.ready ? eur(summary.savingNowEur) : ''}</Text> },
       { key: 'open', content: <Button spacing="compact" onClick={() => onOpen(request.id)}>Open</Button> },
     ],
