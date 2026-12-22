@@ -41,17 +41,18 @@ export function publicTask(task) {
   return { ...rest, hasLink: Boolean(tokenHash) };
 }
 
-async function loadTasks(store, request) {
-  const rows = await store.list(`task:${request.id}:`);
+function inOrder(request, rows) {
   const byId = new Map(rows.map((r) => [r.value.id, r.value]));
   return request.taskIds.map((id) => byId.get(id)).filter(Boolean);
 }
 
+const loadTasks = async (store, request) => inOrder(request, await store.list(`task:${request.id}:`));
+
 export async function loadRequest(store, id) {
   if (!validId(id, 'req')) return null;
-  const request = await store.get(requestKey(id));
+  const [request, rows] = await Promise.all([store.get(requestKey(id)), store.list(`task:${id}:`)]);
   if (!request) return null;
-  return { request, tasks: await loadTasks(store, request) };
+  return { request, tasks: inOrder(request, rows) };
 }
 
 function progress(tasks) {
@@ -71,8 +72,8 @@ function view(settings, request, tasks, { full }) {
   return { ...base, tasks: tasks.map((x) => ({ ...publicTask(x), counts: x.kind === 'supplier' ? inputKind(x) : null })), result };
 }
 
-export async function listRequests(ctx) {
-  const settings = await getSettings(ctx.store);
+export async function listRequests(ctx, known = null) {
+  const settings = known || (await getSettings(ctx.store));
   if (!settings) return ok([]);
   const rows = await ctx.store.list('request:');
   const out = [];
@@ -84,8 +85,7 @@ export async function listRequests(ctx) {
 }
 
 export async function getRequest(ctx, id) {
-  const settings = await getSettings(ctx.store);
-  const loaded = await loadRequest(ctx.store, id);
+  const [settings, loaded] = await Promise.all([getSettings(ctx.store), loadRequest(ctx.store, id)]);
   if (!settings || !loaded) return fail('unknown_request', 'This request no longer exists.', {});
   return ok(view(settings, loaded.request, loaded.tasks, { full: true }));
 }

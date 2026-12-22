@@ -3,7 +3,7 @@
 
 import { fail, ok } from '../engine/result.mjs';
 import { deleteProduct, saveProduct } from './products.mjs';
-import { createRequest, saveOwnData } from './requests.mjs';
+import { createRequest, getRequest, saveOwnData } from './requests.mjs';
 import { deleteSupplier, saveSupplier } from './suppliers.mjs';
 import * as v from './validate.mjs';
 
@@ -74,13 +74,13 @@ export async function quickStart(ctx, settings, input) {
   if (!hasOutput) return ok(created.value, warnings);
 
   // The request exists now, so a problem with the factory's own figures is a note, not a failure.
-  let latest = created.value;
   const own = { fuel: { fuels: [{ fuel: input.fuel || 'natural_gas', quantity: input.fuelQuantity, unit: input.fuelUnit || 'GJ' }] }, production: { outputT: input.outputT } };
-  for (const kind of ['fuel', 'production']) {
-    const task = created.value.tasks.find((t) => t.kind === kind);
-    const saved = await saveOwnData(ctx, created.value.request.id, task.id, own[kind]);
-    if (saved.ok) latest = { ...saved.value, links: created.value.links };
-    else warnings.push(`${kind === 'fuel' ? 'Fuel' : 'Tonnes made'}: ${saved.error.message}`);
-  }
-  return ok(latest, warnings);
+  // The two figures are separate tasks, so they are saved side by side to keep the wait short.
+  const kinds = ['fuel', 'production'];
+  const saved = await Promise.all(kinds.map((kind) => saveOwnData(ctx, created.value.request.id, created.value.tasks.find((t) => t.kind === kind).id, own[kind])));
+  saved.forEach((r, i) => {
+    if (!r.ok) warnings.push(`${kinds[i] === 'fuel' ? 'Fuel' : 'Tonnes made'}: ${r.error.message}`);
+  });
+  const latest = await getRequest(ctx, created.value.request.id);
+  return ok({ ...(latest.ok ? latest.value : created.value), links: created.value.links }, warnings);
 }
