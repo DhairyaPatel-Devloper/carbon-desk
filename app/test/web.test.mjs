@@ -14,6 +14,7 @@ import { saveSettings } from '../src/services/settings.mjs';
 import { fakeJiraTransport } from './helpers/fake-jira.mjs';
 import { submitSupplierAnswer } from '../src/services/requests.mjs';
 import { context, tokenOf } from './helpers/world.mjs';
+import { buildTools } from '../src/agent/tools.mjs';
 
 const out = `${appDir}.web-test`;
 const code = {};
@@ -420,4 +421,17 @@ test('the sample report names its verifier, and an unknown version is not made u
   const t = await screen('main', known);
   await t.click('How it works');
   assert.match(t.text(), /Carbon Desk version 9\.8\.7/);
+});
+
+test('a mill added in the chat is on the Suppliers tab without loading the page again', async () => {
+  const w = await world({ sample: true });
+  const s = await screen('main', w.api);
+  await s.click('Suppliers');
+  assert.doesNotMatch(s.text(), /Shree Steel/);
+  const added = await buildTools(w.ctx).addSupplier({ name: 'Shree Steel', country: 'India', confirmed: true });
+  assert.equal(added.ok, true);
+  await s.click('Home');
+  await s.click('Suppliers');
+  assert.match(s.text(), /Shree Steel/);
+  assert.deepEqual(s.errors, []);
 });

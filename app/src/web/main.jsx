@@ -100,6 +100,7 @@ const App = () => {
     setOpenRequest(null);
     setPage(name);
     window.scrollTo?.(0, 0);
+    reload(); // the agent, a supplier or a colleague may have changed something since the last load
   };
   const open = (id, extra) => {
     setOpenRequest({ id, initial: extra && extra.request ? extra : null, links: extra?.links || [], warnings: extra?.warnings || [] });
