@@ -14,7 +14,7 @@ submission time.
 | Built with | forge, jira, rovo, atlassian-mcp, custom-ui, react, javascript, node.js, esbuild, github-actions |
 | Video | [YouTube link] |
 | Installation link | [from the developer console] |
-| Try it out | [docs site link] (overview, judge guide, architecture, live preview) |
+| Try it out | https://carbon-desk-8z0.pages.dev (overview, judge guide, architecture, live preview) |
 
 ## About the project
 
@@ -180,5 +180,5 @@ assistant tab and in the judge guide.
 6. Open the **AI assistant** tab and press a question to ask the Rovo agent.
 
 The full five-minute path, with what to expect at each step, is in the judge guide:
-[docs site link]/guide.html (also `docs/JUDGE_GUIDE.md`). No Jira site to hand? The live preview
-at [docs site link]/demo/ runs the same screens on the same sample in a browser.
+https://carbon-desk-8z0.pages.dev/guide (also `docs/JUDGE_GUIDE.md`). No Jira site to hand? The live preview
+at https://carbon-desk-8z0.pages.dev/demo/ runs the same screens on the same sample in a browser.
