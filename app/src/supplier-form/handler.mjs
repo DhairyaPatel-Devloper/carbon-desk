@@ -7,7 +7,6 @@ import { ROUTE_LABELS } from '../engine/constants.mjs';
 import { resolveToken, submitSupplierAnswer } from '../services/requests.mjs';
 import { answerYears } from '../services/supplier-answer.mjs';
 import { formPage, messagePage, thanksPage } from './page.mjs';
-import { pickLang } from './strings.mjs';
 
 export const MAX_BODY_CHARS = 6 * 1024 * 1024; // a 3 MB file as base64 inside a form body, with room to spare
 
@@ -57,7 +56,6 @@ function formValues(task) {
 
 // ctx: { store, jira (acting as the app), now }
 export async function handleSupplierForm(req, ctx) {
-  const lang = pickLang(first(req?.queryParameters?.lang));
   const token = first(req?.queryParameters?.t);
   const method = String(req?.method || 'GET').toUpperCase();
   if (method !== 'GET' && method !== 'POST') {
@@ -65,10 +63,10 @@ export async function handleSupplierForm(req, ctx) {
   }
 
   const resolved = await resolveToken(ctx.store, token, ctx.now());
-  if (!resolved.ok) return html(404, messagePage({ lang, kind: 'invalid' }));
+  if (!resolved.ok) return html(404, messagePage({ kind: 'invalid' }));
   const { settings, request, task, input } = resolved.value;
   const company = settings.companyName;
-  if (task.status === 'accepted') return html(200, messagePage({ lang, kind: 'closed', company }));
+  if (task.status === 'accepted') return html(200, messagePage({ kind: 'closed', company }));
 
   const nonce = randomBytes(16).toString('base64');
   const routes = routeOptions(input.cn, request.year);
@@ -76,7 +74,6 @@ export async function handleSupplierForm(req, ctx) {
     html(
       statusCode,
       formPage({
-        lang,
         token,
         nonce,
         company,
@@ -113,17 +110,15 @@ export async function handleSupplierForm(req, ctx) {
 
   const sent = await submitSupplierAnswer(ctx, token, form, proof);
   if (!sent.ok) {
-    if (sent.error.code === 'link_invalid') return html(404, messagePage({ lang, kind: 'invalid' }));
-    if (sent.error.code === 'closed') return html(200, messagePage({ lang, kind: 'closed', company }));
-    if (sent.error.code === 'too_many_submissions') return html(429, messagePage({ lang, kind: 'busy', company }));
-    return page(400, form, { field: sent.error.field || null, code: sent.error.code, message: sent.error.message }, Boolean(proof));
+    if (sent.error.code === 'link_invalid') return html(404, messagePage({ kind: 'invalid' }));
+    if (sent.error.code === 'closed') return html(200, messagePage({ kind: 'closed', company }));
+    if (sent.error.code === 'too_many_submissions') return html(429, messagePage({ kind: 'busy', company }));
+    return page(400, form, { field: sent.error.field || null, message: sent.error.message }, Boolean(proof));
   }
   const data = sent.value.task.data;
   return html(
     200,
     thanksPage({
-      lang,
-      token,
       company,
       material: input.name,
       data: { ...data, routeLabel: data.route ? ROUTE_LABELS[data.route] : null },

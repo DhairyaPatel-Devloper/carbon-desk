@@ -34,7 +34,7 @@ export const Method = ({ boot }) => {
           <Text>It calculates actual numbers for iron, steel and aluminium goods made from bought metal, such as bolts, wire and tubes (direct emissions only, as the rule requires for these goods). For the making of steel or aluminium itself, and for cement, fertilisers and hydrogen, it shows the default value only.</Text>
           <Text>Biomass, process emissions without fuel, and carbon prices already paid in the country of origin are not calculated.</Text>
           <Text>Benchmarks and the correction factor after 2030 are not published yet; later years are marked as preliminary.</Text>
-          <Text>The screens are in English. The supplier form is in English, Hindi and Gujarati.</Text>
+          <Text>The screens and the supplier form are in English.</Text>
         </Stack>
       </SectionMessage>
       <Heading size="small">Sources</Heading>

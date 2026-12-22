@@ -87,7 +87,7 @@ to done when someone on the team accepts the answer.
 - `src/resolvers.mjs` holds every call the screens make; it does not import Forge, so the tests run the real calls. `src/index.js` only wires it to Forge.
 - `src/services/`: `settings`, `suppliers`, `products`, `requests`, `results`, `report` (PDF and CSV data sheet), `pdf` (small PDF writer), `reminders`, `sample`, `access`, `supplier-answer`, `validate`, `ids`.
 - `src/jira/`: `client.mjs` (the REST calls, written against a small transport), `adf.mjs` (rich text), `forge-transport.js` (as user / as app).
-- `src/supplier-form/`: `handler.mjs`, `page.mjs`, `strings.mjs` (English, Hindi, Gujarati).
+- `src/supplier-form/`: `handler.mjs`, `page.mjs`, `strings.mjs` (the form wording).
 - `src/selftest.js`: development-only check of the real platform, used by `/forge smoke`.
 - Storage keys: `settings`, `supplier:<id>`, `product:<id>`, `request:<id>`, `task:<requestId>:<id>`, `token:<sha256>`, `issue:<jira issue id>`.
 - Screens: `src/frontend/index.jsx` (page) and `panel.jsx` (work item panel), UI Kit only.

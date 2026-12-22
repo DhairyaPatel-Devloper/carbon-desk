@@ -37,11 +37,12 @@ test('a valid link shows the form with the right context and strict headers', as
   assert.equal((await get()).body.includes(nonce), false); // a new nonce every time
 });
 
-test('the form speaks Hindi and Gujarati, and falls back to English for anything else', async () => {
+test('the form is English only, whatever the link asks for', async () => {
   const { get } = await open();
-  assert.match((await get({ lang: ['hi'] })).body, /कार्बन डेटा का अनुरोध/);
-  assert.match((await get({ lang: ['gu'] })).body, /કાર્બન ડેટાની વિનંતી/);
-  assert.match((await get({ lang: ['<script>'] })).body, /Carbon data request/);
+  const res = await get({ lang: ['hi'] });
+  assert.match(res.body, /<html lang="en">/);
+  assert.match(res.body, /Carbon data request/);
+  assert.equal(res.body.includes('lang='.concat('hi')), false);
 });
 
 test('wrong links, other methods and missing tokens give nothing away', async () => {

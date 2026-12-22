@@ -99,7 +99,7 @@ const SupplierTask = ({ boot, task, request, canEdit, link, onLink, onReview, on
   const proofs = (task.proofs || []).filter((x) => !x.stale);
   const registered = request.product.inputs.find((x) => x.id === task.inputId)?.country;
   const message = link
-    ? `Hello, ${boot.settings.companyName} needs the carbon figure for the ${task.inputName} you supply. Our buyer in Europe has to report it under the EU carbon border rule (CBAM). Please open this private link and answer by ${dateText(request.dueDate)}. It takes about 3 minutes and works on a phone. The form is also in Hindi and Gujarati.\n${link.url}`
+    ? `Hello, ${boot.settings.companyName} needs the carbon figure for the ${task.inputName} you supply. Our buyer in Europe has to report it under the EU carbon border rule (CBAM). Please open this private link and answer by ${dateText(request.dueDate)}. It takes about 3 minutes and works on a phone.\n${link.url}`
     : '';
   return (
     <Stack space="space.100">
