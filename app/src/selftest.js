@@ -9,6 +9,8 @@
 // It never touches the app's real data: everything it stores sits under the "selftest:" prefix
 // and is deleted at the end.
 
+import { readProof } from './services/proof-reader.mjs';
+import { samplePdf } from './services/sample.mjs';
 import { getAppContext, webTrigger } from '@forge/api';
 import { makeJira } from './jira/client.mjs';
 import { asAppTransport } from './jira/forge-transport.js';
@@ -84,6 +86,8 @@ export async function runSelfTest(req, { formKey }) {
       check('storage: list returns all 25 keys across pages', listed.length === 25, listed.length);
       check('storage: values round-trip', (await store.get('probe:07'))?.i === 7);
       for (const row of listed) await store.del(row.key);
+      const read = await readProof({ contentType: 'application/pdf', bytes: samplePdf(['Self-test', 'Embedded emissions: 0.31 t CO2e per tonne']) }, { answer: 'number', see: 0.31 });
+      check('a PDF can be read inside Forge', read?.figure === true, JSON.stringify(read));
       check('storage: delete works', (await store.list('probe:')).length === 0);
       const claimedOnce = await forgeStore.claim(`${PREFIX}claim`, { n: 1 }, 60);
       const claimedTwice = await forgeStore.claim(`${PREFIX}claim`, { n: 2 }, 60);
