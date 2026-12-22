@@ -47,7 +47,7 @@ supplier evidence the verifier will ask for.
 
 ## How we built it
 
-- **Forge UI Kit** for the Jira page and the work item panel; **Jira REST API** for work items,
+- **Forge Custom UI** (React, responsive, Jira theme tokens) for the Jira page and the work item panel; **Jira REST API** for work items,
   comments, attachments, status moves and permissions; **Forge storage**; a **web trigger** for
   the supplier form; a **scheduled trigger** for reminders; **Rovo agent, actions and skill**;
   **`rovo:mcp`** for the tools.
@@ -77,8 +77,9 @@ supplier evidence the verifier will ask for.
   field is checked again on the server. The price: the app cannot carry the Runs on Atlassian
   badge, because Forge excludes apps with such a page. It still uses only Atlassian compute and
   storage.
-- **Building without seeing the screen first.** The screens were developed against a test
-  harness that renders UI Kit in Node with the real backend calls.
+- **Making it readable.** The first screens used Jira's standard components and were crowded,
+  worst of all on a phone. We rebuilt them as our own responsive screens: the number first, then
+  what to do next. A local preview and the tests run the same screens on the real backend calls.
 
 ## What we are proud of
 
@@ -101,7 +102,7 @@ what proof, and what it costs if they do not answer.
 
 ## How it meets the technology requirement
 
-Carbon Desk is a Forge app for Jira. It uses UI Kit modules (`jira:globalPage`,
+Carbon Desk is a Forge app for Jira. It uses Custom UI modules (`jira:globalPage`,
 `jira:issuePanel`), the Jira REST API, Forge storage, a web trigger and a scheduled trigger. It
 defines a Rovo agent with five actions and a skill (`rovo:agent`, `action`, `rovo:skill`) and
 exposes the same five tools through the Atlassian MCP server (`rovo:mcp`).

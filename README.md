@@ -86,7 +86,7 @@ the agent.
 
 | Atlassian piece | Used for |
 | --- | --- |
-| Forge UI Kit (`jira:globalPage`, `jira:issuePanel`) | The Carbon Desk page and the panel on work items |
+| Forge Custom UI (`jira:globalPage`, `jira:issuePanel`) | The Carbon Desk page and the panel on work items, responsive down to phone width |
 | Jira REST API | Work items and tasks, comments, attachments, status moves, permissions |
 | Forge key-value storage | Settings, suppliers, products, requests |
 | Forge web trigger | The supplier's private form |

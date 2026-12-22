@@ -1,0 +1,224 @@
+// Runs the real screens (the same code the manifest ships) in a browser stand-in, on the real
+// backend calls with the in-memory store and the fake Jira. Jira's bridge is replaced by a stub
+// that records links and Rovo calls.
+
+import { test, before } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { JSDOM } from 'jsdom';
+import { appDir, buildWeb } from '../scripts/build-web.mjs';
+import { makeJira } from '../src/jira/client.mjs';
+import { buildResolvers } from '../src/resolvers.mjs';
+import { saveSettings } from '../src/services/settings.mjs';
+import { fakeJiraTransport } from './helpers/fake-jira.mjs';
+import { context } from './helpers/world.mjs';
+
+const out = `${appDir}.web-test`;
+const code = {};
+before(async () => {
+  await buildWeb({ outDir: out, minify: false, alias: { '@forge/bridge': fileURLToPath(new URL('../scripts/preview/bridge.js', import.meta.url)) } });
+  for (const name of ['main', 'panel']) code[name] = readFileSync(`${out}/${name}/app.js`, 'utf8');
+});
+
+const wait = (ms = 60) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function screen(name, api, { issueId, rovo = true } = {}) {
+  const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://example.invalid/' });
+  const { window } = dom;
+  const errors = [];
+  window.addEventListener('error', (e) => errors.push(String(e.error || e.message)));
+  window.console.error = (...a) => errors.push(a.map(String).join(' '));
+  window.scrollTo = () => {};
+  window.__previewHooks = { rovo, invoke: (call, payload) => api[call](payload, issueId ? { extension: { issue: { id: issueId } } } : {}) };
+  window.eval(code[name]);
+  await wait(120);
+  const text = () => window.document.body.textContent.replace(/\s+/g, ' ');
+  const buttons = (label) => [...window.document.querySelectorAll('button')].filter((b) => b.textContent.trim() === label || b.textContent.includes(label));
+  const click = async (label, index = 0) => {
+    const b = buttons(label)[index];
+    assert.ok(b, `button "${label}" not found in: ${text().slice(0, 500)}`);
+    b.click();
+    await wait(120);
+  };
+  return { window, errors, text, buttons, click, calls: () => window.__calls || [] };
+}
+
+async function world({ setUp = true, sample = false, permissions } = {}) {
+  const w = context({ permissions });
+  const api = buildResolvers({ store: w.ctx.store, jira: w.ctx.jira, formUrl: w.ctx.formUrl, now: w.ctx.now });
+  if (setUp) await saveSettings(w.ctx, { companyName: 'Harbor Fasteners', country: 'India', projectKey: 'CD', year: 2026 });
+  if (sample) assert.equal((await api.loadSample()).ok, true);
+  return { ...w, api };
+}
+
+test('first run shows the welcome and the set-up form, and no menu', async () => {
+  const w = await world({ setUp: false });
+  const s = await screen('main', w.api);
+  assert.match(s.text(), /Welcome\. Two minutes to set up\./);
+  assert.match(s.text(), /Jira project for the carbon work/);
+  assert.equal(s.window.document.querySelector('.tabs'), null);
+  assert.ok(s.buttons('Save and start').length);
+  assert.deepEqual(s.errors, []);
+});
+
+test('an empty app explains the steps; loading the sample opens the first request', async () => {
+  const w = await world();
+  const s = await screen('main', w.api);
+  assert.match(s.text(), /How Carbon Desk works/);
+  await s.click('Load the sample exporter');
+  assert.match(s.text(), /Nordbolt GmbH/);
+  assert.match(s.text(), /What your buyer pays for the carbon/);
+  assert.deepEqual(s.errors, []);
+});
+
+test('home shows the money, what to do next, the requests and the AI strip', async () => {
+  const w = await world({ sample: true });
+  const s = await screen('main', w.api);
+  const t = s.text();
+  assert.match(t, /Carbon charge on your EU orders/);
+  assert.match(t, /If you send no data ?EUR 55,086/);
+  assert.match(t, /With your data so far ?EUR 44,019/);
+  assert.match(t, /If supplier figures are verified ?EUR 28,306/);
+  assert.match(t, /Do this next/);
+  assert.match(t, /Check a supplier answer for Nordbolt GmbH/);
+  assert.match(t, /Ask the Carbon Desk agent/);
+  assert.equal(/\(sample\)/.test(t), false, 'sample is shown as a tag, not inside every name');
+  assert.ok(s.window.document.querySelectorAll('.req').length === 2);
+  assert.deepEqual(s.errors, []);
+});
+
+test('every screen in the menu draws', async () => {
+  const w = await world({ sample: true });
+  const s = await screen('main', w.api);
+  const expected = { Requests: /Requests from buyers/, Products: /Hex bolts M12/, Suppliers: /Mill B, blast furnace/, 'AI assistant': /Use it from other AI tools \(MCP\)/, 'How it works': /Certificates per tonne = emissions per tonne/, Settings: /Remove the sample data/ };
+  for (const [tab, pattern] of Object.entries(expected)) {
+    await s.click(tab);
+    assert.match(s.text(), pattern, tab);
+    assert.deepEqual(s.errors, [], tab);
+  }
+});
+
+test('a request can be worked from the screen: accept, link, Jira task, data sheet', async () => {
+  const w = await world({ sample: true });
+  const s = await screen('main', w.api);
+  await s.click('Check now');
+  const before_ = s.text();
+  assert.match(before_, /With no data \(EU default\) ?EUR 40,848/);
+  assert.match(before_, /With your data \(estimate\) ?EUR 29,781/);
+  assert.match(before_, /Today your buyer still pays EUR 40,848/);
+  assert.match(before_, /Mill A, scrap-based reported 0\.25 t CO2e per tonne/);
+  assert.equal(/Declarable today/.test(before_), false);
+  await s.click('Accept this figure');
+  assert.match(s.text(), /With your data \(estimate\) ?EUR 14,067/);
+  assert.match(s.text(), /Accepted as verified by your team/);
+
+  await s.click('Ask the supplier');
+  await s.click('Make a new private link');
+  const link = [...s.window.document.querySelectorAll('input[readonly]')].find((i) => /\?t=/.test(i.value));
+  assert.ok(link, 'the private link is shown');
+  assert.match(s.text(), /Message you can send by WhatsApp or email/);
+  await s.click('Open the supplier form');
+  assert.ok(s.calls().some(([kind, value]) => kind === 'open' && value === link.value));
+
+  const issues = w.fake.state.issues.length;
+  await s.click('Create a Jira task for this');
+  assert.equal(w.fake.state.issues.length, issues + 1);
+  const files = w.fake.state.attachments.length;
+  await s.click('Attach the data sheet to the work item');
+  assert.equal(w.fake.state.attachments.length, files + 2);
+  assert.match(s.text(), /CBAM data sheet CD-\d+ 2026-12-21\.pdf/);
+  assert.ok(s.buttons('Attach an updated data sheet').length);
+
+  await s.click('How the number is made');
+  assert.match(s.text(), /Certificates per tonne = /);
+  await s.click('Cost in coming years');
+  assert.equal(s.window.document.querySelectorAll('.year').length, 9);
+  assert.deepEqual(s.errors, []);
+});
+
+test('own figures marked as verified make the number count today', async () => {
+  const w = await world({ sample: true });
+  const s = await screen('main', w.api);
+  await s.click('Check now');
+  await s.click('View'); // the fuel task
+  const box = [...s.window.document.querySelectorAll('.check input')].find((i) => /accredited verifier/.test(i.parentElement.textContent));
+  box.click();
+  await wait();
+  const set = (id, value) => {
+    const input = s.window.document.getElementById(id);
+    Object.getOwnPropertyDescriptor(s.window.HTMLInputElement.prototype, 'value').set.call(input, value);
+    input.dispatchEvent(new s.window.Event('input', { bubbles: true }));
+  };
+  set('verifierName', 'Example Verifier Ltd');
+  set('reportRef', 'VR-2026-01');
+  await wait();
+  await s.click('Save changes');
+  assert.match(s.text(), /Declarable today \(verified\)/);
+  assert.match(s.text(), /saved for the buyer/);
+  assert.deepEqual(s.errors, []);
+});
+
+test('the AI screen opens the Rovo agent with a question and shows the MCP address', async () => {
+  const w = await world({ sample: true });
+  const s = await screen('main', w.api);
+  await s.click('AI assistant');
+  assert.equal(s.window.document.querySelector('input[aria-label="MCP server address"]').value, 'https://mcp.atlassian.com/forge/ef6c4da8-efbc-4fb6-846d-4e6f58eacc4c');
+  await s.click('Explain the carbon number for Nordbolt GmbH.');
+  const asked = JSON.parse(JSON.stringify(s.calls().filter(([kind]) => kind === 'rovo').map(([, value]) => value)));
+  assert.deepEqual(asked, [{ type: 'forge', agentKey: 'carbon-desk-agent', agentName: 'Carbon Desk', prompt: 'Explain the carbon number for Nordbolt GmbH.' }]);
+  const manifest = readFileSync(new URL('../manifest.yml', import.meta.url), 'utf8');
+  assert.match(manifest, /rovo:agent:\n {4}- key: carbon-desk-agent\n {6}name: Carbon Desk\n/);
+  assert.deepEqual(s.errors, []);
+});
+
+test('without Rovo the AI screen says so and nothing is opened', async () => {
+  const w = await world({ sample: true });
+  const s = await screen('main', w.api, { rovo: false });
+  await s.click('AI assistant');
+  assert.match(s.text(), /Rovo is not available on this site/);
+  await s.click('Open the agent');
+  assert.equal(s.calls().filter(([kind]) => kind === 'rovo').length, 0);
+});
+
+test('a viewer sees the numbers but no buttons that change things', async () => {
+  const w = await world({ sample: true });
+  const viewer = buildResolvers({ store: w.ctx.store, jira: makeJira(fakeJiraTransport({ permissions: { ADMINISTER: false, ADMINISTER_PROJECTS: false, CREATE_ISSUES: false } }).request), formUrl: w.ctx.formUrl, now: w.ctx.now });
+  const s = await screen('main', viewer);
+  assert.match(s.text(), /EUR 55,086/);
+  await s.click('Check now');
+  assert.match(s.text(), /Mill A, scrap-based reported 0\.25/);
+  assert.equal(/Accept this figure|Make a new private link|Create a Jira task for this|Attach the data sheet|Remove this request/.test(s.text()), false);
+  await s.click('Requests');
+  assert.equal(s.buttons('New request').length, 0);
+  assert.deepEqual(s.errors, []);
+});
+
+test('the work item panel shows where a task stands, and says so when the item is not a carbon item', async () => {
+  const w = await world({ sample: true });
+  const issue = w.fake.state.issues.find((x) => /Supplier data: Wire rod from Mill A/.test(x.fields.summary));
+  const s = await screen('panel', w.api, { issueId: issue.id });
+  assert.match(s.text(), /Nordbolt GmbH/);
+  assert.match(s.text(), /Waiting for your check/);
+  assert.match(s.text(), /reported 0\.25 t CO2e per tonne, verified according to them/);
+  assert.match(s.text(), /1 proof file attached/);
+  assert.match(s.text(), /EUR 40,848/);
+  assert.deepEqual(s.errors, []);
+  const other = await screen('panel', w.api, { issueId: '99999' });
+  assert.match(other.text(), /not part of a carbon request/);
+});
+
+test('the manifest ships the built screens, and the build has what Jira needs', async () => {
+  const manifest = readFileSync(new URL('../manifest.yml', import.meta.url), 'utf8');
+  assert.match(manifest, /- key: main\n {4}path: web-build\/main\n/);
+  assert.match(manifest, /- key: panel\n {4}path: web-build\/panel\n/);
+  assert.equal(/render: native/.test(manifest), false);
+  for (const name of ['main', 'panel']) {
+    const html = readFileSync(`${appDir}web-build/${name}/index.html`, 'utf8');
+    assert.match(html, /<script src="\.\/app\.js"><\/script>/);
+    assert.match(html, /<link rel="stylesheet" href="\.\/app\.css">/);
+    assert.equal(/<script>|style=|<style/.test(html), false, 'no inline script or style: Jira blocks them');
+    const js = readFileSync(`${appDir}web-build/${name}/app.js`, 'utf8');
+    assert.equal(js.includes('node:crypto') || js.includes('COUNTRY_DEFAULTS'), false, 'no server code in the screens');
+  }
+});

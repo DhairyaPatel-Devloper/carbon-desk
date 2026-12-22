@@ -1,5 +1,9 @@
 node_modules/
 dist/
+# the screens are built from app/src/web by `npm run build`
+app/web-build/
+app/web-build-preview/
+app/.web-test/
 .forge/
 *.log
 .DS_Store

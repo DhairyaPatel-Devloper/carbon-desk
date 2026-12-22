@@ -7,8 +7,8 @@ services, and the official data it needs is bundled with it.
 
 | Part | Forge module | What it does |
 | --- | --- | --- |
-| Main app | `jira:globalPage` (UI Kit) | Requests, products, suppliers, results, settings |
-| Request panel | `jira:issuePanel` (UI Kit) | Status of a carbon request on its Jira work item |
+| Main app | `jira:globalPage` (Custom UI) | Home, requests, products, suppliers, AI assistant, method, settings |
+| Request panel | `jira:issuePanel` (Custom UI) | Status of a carbon request on its Jira work item |
 | Supplier form | `webtrigger` | A public page for one supplier and one request, opened with a private link |
 | Daily reminder | `scheduledTrigger` | Comments on open tasks 7, 3, 1 and 0 days before the due date and every third day after it (for a month), and on supplier answers that wait for a check |
 | Agent | `rovo:agent` + `action` | Answers questions by calling the engine and the stored data |
@@ -28,7 +28,8 @@ app/
     store/              storage layer over Forge storage, with a fake for tests
     jira/               the few Jira REST calls the app makes
     supplier-form/      token handling and the HTML of the public form
-    frontend/           UI Kit screens
+    web/                the screens (React, one stylesheet), built into web-build/ by `npm run build`
+    frontend/           api.js and format.js shared by the screens; the earlier UI Kit screens, kept for reference
   test/                 unit tests (node:test)
 tools/                  import scripts and the CI helper
 docs/
@@ -90,5 +91,11 @@ to done when someone on the team accepts the answer.
 - `src/supplier-form/`: `handler.mjs`, `page.mjs`, `strings.mjs` (the form wording).
 - `src/selftest.js`: development-only check of the real platform, used by `/forge smoke`.
 - Storage keys: `settings`, `supplier:<id>`, `product:<id>`, `request:<id>`, `task:<requestId>:<id>`, `token:<sha256>`, `issue:<jira issue id>`.
-- Screens: `src/frontend/index.jsx` (page) and `panel.jsx` (work item panel), UI Kit only.
+- Screens: `src/web/main.jsx` (page) and `src/web/panel.jsx` (work item panel). They are our own
+  responsive screens (Custom UI) so they stay readable on a phone; colours come from Jira's theme
+  tokens, so light and dark mode follow the site. `npm run build` bundles them into `web-build/`,
+  which the manifest points at; the deploy pipeline runs the build. No inline script or style is
+  used, so no extra content permission is needed. `npm run preview` opens the same screens in a
+  normal browser on sample data. The AI assistant screen opens the Rovo agent through the
+  bridge's `rovo.open` and shows the MCP address.
 - Tests render the screens in Node with the real calls on an in-memory store and a fake Jira (`test/helpers/ui.mjs`).

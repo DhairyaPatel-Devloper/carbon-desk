@@ -15,41 +15,42 @@ You need a Jira Cloud site where you are a site administrator, and one Jira proj
 
 ## 2. Load the sample exporter (30 seconds)
 
-Press **Load the sample exporter** on the Overview tab.
+Press **Load the sample exporter** on the Home screen.
 
 It creates two suppliers, two products and two buyer requests through the same code a real user
-goes through, and creates their work items in your project. Everything is labelled "(sample)".
-The first request opens by itself.
+goes through, and creates their work items in your project. Everything carries a "Sample" tag
+(and "(sample)" in Jira). The first request opens by itself. Later, **Home** shows the totals
+and a **Do this next** list that leads to the same place.
 
 ## 3. See the number, then make it fall (1 minute)
 
-You are looking at **Nordbolt GmbH (sample): 100 t Hex bolts M12**.
+You are looking at **Nordbolt GmbH**, 100 t Hex bolts M12.
 
 | What you see | Value |
 | --- | --- |
 | With no data (EU default) | EUR 40,848 |
 | With your data (estimate) | EUR 29,781 |
-| Below the EU default | EUR 11,067 |
+| If supplier figures are verified | EUR 14,067 |
 
 The yellow box says why it is an estimate: the factory's own fuel figures are not verified, so
 the buyer still pays on the default today.
 
-Scroll to **Data tasks**. The task "Supplier data: Wire rod from Mill A" is **Waiting for your
-check**: the supplier sent 0.25 t CO2e per tonne and a report. (Click the Jira key next to it to
-see the supplier's answer as a comment and the proof file as an attachment. The file says
+Under **Data tasks**, "Wire rod from Mill A, scrap-based" is **Waiting for your check** and is
+already open: the supplier sent 0.25 t CO2e per tonne and a report. (Click the Jira task link in
+it to see the supplier's answer as a comment and the proof file as an attachment. The file says
 plainly that it is a sample.)
 
 Press **Accept this figure**. The estimate falls to **EUR 14,067**, which is EUR 26,781 below
-the EU default. The table "How the number is made" shows every part of the sum.
+the EU default. Open **How the number is made** at the bottom to see every part of the sum.
 
-To see a number that counts today: in the task "Fuel burned in 2026", tick **An accredited
-verifier has checked these figures**, name a verifier and a report, and save. The label changes
+To see a number that counts today: press **View** on "Fuel burned in your factory", tick **An
+accredited verifier has checked these figures**, name a verifier and a report, and save. The label changes
 to **Declarable today (verified)**, and the Jira task records who made that statement.
 
 ## 4. Be the supplier (1 minute)
 
-On the task for **Mill B**, press **Open the supplier form** (if no link is shown, press **Make a new
-private link** first).
+On "Wire rod from Mill B, blast furnace" press **Ask the supplier**, then **Make a new private
+link**, then **Open the supplier form**.
 
 - The form needs no Jira account and works on a phone.
 - Answer "Yes, I have the figure", enter `0.3`, choose the scrap route, any plant name, India,
@@ -71,10 +72,13 @@ private link** first).
   whether it is an estimate.
 - Open a sample work item in Jira and press the **Carbon Desk** button under the title (or in Apps) to
   add the panel. It shows where the item stands.
+- Narrow the browser window, or open Jira on a phone: every screen reflows to one column.
 
 ## 6. Ask the agent (30 seconds)
 
-Open Rovo chat and choose the **Carbon Desk** agent. Try:
+Open the **AI assistant** tab and press one of the questions: Rovo chat opens on the **Carbon
+Desk** agent with the question filled in. (**Ask AI to explain this** on a request does the same
+for that request. Or open Rovo chat yourself and choose the Carbon Desk agent.) Try:
 
 - "Which carbon requests are due soon, and what is missing?"
 - "Explain the carbon number for Nordbolt."
@@ -85,7 +89,8 @@ Open Rovo chat and choose the **Carbon Desk** agent. Try:
 
 Every figure in its answers comes from the app's calculation, not from the model.
 
-**MCP:** the same five tools are exposed through the `rovo:mcp` module. An administrator turns
+**MCP:** the same five tools are exposed through the `rovo:mcp` module; the address and these
+steps are also on the AI assistant tab. An administrator turns
 them on in Atlassian Administration: Apps, Sites, your site, Connected apps, Carbon Desk,
 View app details, Tools. Then connect an MCP client (OAuth sign-in), for example:
 
