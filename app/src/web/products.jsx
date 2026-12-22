@@ -21,6 +21,8 @@ export const Products = ({ boot, reload }) => {
   const [lookup, setLookup] = useState(null);
   const [query, setQuery] = useState('');
   const [found, setFound] = useState(null);
+  const [looking, setLooking] = useState(null); // 'check' | 'search' while the app is asked
+  const [searchError, setSearchError] = useState(null);
   const [confirmId, setConfirmId] = useState(null);
   const [goodNames, setGoodNames] = useState({});
   const canEdit = boot.access.edit;
@@ -37,17 +39,18 @@ export const Products = ({ boot, reload }) => {
     setForm(product ? { ...product, inputs: product.inputs.map((x) => ({ ...x, cn: x.cn || '', supplierId: x.supplierId || '', tonnesPerTonne: String(x.tonnesPerTonne) })) } : { name: '', cn: '', inputs: [newInput()] });
   };
   const nameOptions = async (options) => {
-    const names = {};
-    for (const o of options.slice(0, 12)) {
-      if (o.description || o.routeLabel) continue;
+    const unnamed = options.slice(0, 12).filter((o) => !o.description && !o.routeLabel);
+    const names = await Promise.all(unnamed.map(async (o) => {
       const r = await call('searchGoods', { query: o.cn });
-      names[o.cn] = r.ok ? r.value[0]?.description : '';
-    }
-    setGoodNames(names);
+      return [o.cn, r.ok ? r.value[0]?.description : ''];
+    }));
+    setGoodNames(Object.fromEntries(names));
   };
   const check = async () => {
     setError(null);
+    setLooking('check');
     const r = await call('lookupGood', { cn: form.cn });
+    setLooking(null);
     if (!r.ok) {
       setLookup(null);
       setError(r.error);
@@ -56,24 +59,34 @@ export const Products = ({ boot, reload }) => {
     return setLookup(r.value);
   };
   const search = async () => {
+    setLooking('search');
+    setSearchError(null);
     const r = await call('searchGoods', { query });
-    setFound(r.ok ? r.value : []);
+    setLooking(null);
+    setFound(r.ok ? r.value : null);
+    if (!r.ok) setSearchError(r.error);
   };
   const save = async () => {
     setBusy(true);
     setError(null);
     const r = await call('saveProduct', form);
-    setBusy(false);
-    if (!r.ok) return setError(r.error);
+    if (!r.ok) {
+      setBusy(false);
+      return setError(r.error);
+    }
     setWarnings(r.warnings || []);
-    setForm(null);
-    return reload();
+    await reload();
+    setBusy(false);
+    return setForm(null);
   };
   const remove = async (id) => {
     setError(null);
+    setBusy(true);
     const r = await call('deleteProduct', { id });
-    if (!r.ok) return setError(r.error);
-    return reload();
+    if (r.ok) await reload();
+    else setError(r.error);
+    setBusy(false);
+    setConfirmId(null);
   };
   const use = (cn, line) => {
     setLookup(null);
@@ -119,7 +132,7 @@ export const Products = ({ boot, reload }) => {
             </Field>
           </div>
           <div className="actions">
-            <Button onClick={check}>What does the EU assume?</Button>
+            <Button busy={looking === 'check'} onClick={check}>What does the EU assume?</Button>
           </div>
           {lookup ? (
             <Banner tone="info" title={`CN ${lookup.good.cn}: ${lookup.good.description}`}>
@@ -131,8 +144,9 @@ export const Products = ({ boot, reload }) => {
             <label htmlFor="search">Do not know the code? Search by words</label>
             <div className="copyline">
               <Input id="search" value={query} onChange={setQuery} placeholder="bolts, wire rod, aluminium bars" onKeyDown={(e) => e.key === 'Enter' && search()} />
-              <Button onClick={search}>Search</Button>
+              <Button busy={looking === 'search'} onClick={search}>Search</Button>
             </div>
+            <Problem error={searchError} />
             {found && found.length === 0 ? <p className="hint">Nothing found. Try another word, or ask your customs agent for the code.</p> : null}
             {found && found.length ? (
               <ul className="pick">
@@ -248,10 +262,8 @@ export const Products = ({ boot, reload }) => {
                       <Button
                         small
                         kind="danger"
-                        onClick={() => {
-                          setConfirmId(null);
-                          remove(p.id);
-                        }}
+                        busy={busy}
+                        onClick={() => remove(p.id)}
                       >
                         Yes, remove
                       </Button>

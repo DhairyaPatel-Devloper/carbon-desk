@@ -35,9 +35,13 @@ const Welcome = ({ boot, reload, onOpen, goTo }) => {
     setBusy(true);
     setError(null);
     const r = await call('loadSample', {});
-    setBusy(false);
-    if (!r.ok) return setError(r.error);
+    if (!r.ok) {
+      setBusy(false);
+      return setError(r.error);
+    }
+    // Stay busy until the new data is here, so a second press cannot load it again.
     await reload();
+    setBusy(false);
     if (r.value?.requestId) onOpen(r.value.requestId, { ...r.value, warnings: r.warnings });
     return null;
   };
@@ -98,7 +102,7 @@ const NextSteps = ({ boot, requests, onOpen, goTo }) => {
   }
   for (const r of requests) {
     const open = r.progress.total - r.progress.done - r.progress.waiting;
-    if (open > 0 && daysUntil(r.request.dueDate) <= 14) {
+    if (open > 0) {
       items.push({
         key: `due-${r.request.id}`,
         tone: daysUntil(r.request.dueDate) <= 7 ? 'red' : 'blue',

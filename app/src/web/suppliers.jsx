@@ -20,16 +20,22 @@ export const Suppliers = ({ boot, reload }) => {
     setBusy(true);
     setError(null);
     const r = await call('saveSupplier', form);
+    if (!r.ok) {
+      setBusy(false);
+      return setError(r.error);
+    }
+    await reload();
     setBusy(false);
-    if (!r.ok) return setError(r.error);
-    setForm(null);
-    return reload();
+    return setForm(null);
   };
   const remove = async (id) => {
     setError(null);
+    setBusy(true);
     const r = await call('deleteSupplier', { id });
-    if (!r.ok) return setError(r.error);
-    return reload();
+    if (r.ok) await reload();
+    else setError(r.error);
+    setBusy(false);
+    setConfirmId(null);
   };
 
   if (form) {
@@ -118,10 +124,8 @@ export const Suppliers = ({ boot, reload }) => {
                       <Button
                         small
                         kind="danger"
-                        onClick={() => {
-                          setConfirmId(null);
-                          remove(s.id);
-                        }}
+                        busy={busy}
+                        onClick={() => remove(s.id)}
                       >
                         Yes, remove
                       </Button>

@@ -29,13 +29,14 @@ export const Settings = ({ boot, onSaved, firstRun }) => {
     setBusy(true);
     setError(null);
     const r = await call('saveSettings', { ...form, priceEur: form.priceEur === '' ? null : form.priceEur });
-    setBusy(false);
     if (!r.ok) {
+      setBusy(false);
       setError(r.error);
       return;
     }
+    await onSaved();
+    setBusy(false);
     setSaved(true);
-    onSaved();
   };
 
   if (!boot.access.setup) {
@@ -83,19 +84,32 @@ export const Settings = ({ boot, onSaved, firstRun }) => {
 export const SampleControls = ({ boot, reload }) => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
-  if (!boot.access.admin || !boot.sampleLoaded) return null;
-  const remove = async () => {
+  if (!boot.access.admin) return null;
+  const run = async (name) => {
     setBusy(true);
-    const r = await call('removeSample', {});
+    setError(null);
+    const r = await call(name, {});
+    if (r.ok) await reload();
+    else setError(r.error);
     setBusy(false);
-    if (!r.ok) return setError(r.error);
-    return reload();
   };
+  if (!boot.sampleLoaded) {
+    return (
+      <Card title="Sample data" sub={`Adds two suppliers, two products and two requests to ${boot.settings.projectName}, marked as sample. Your own data stays as it is.`}>
+        <Problem error={error} />
+        <div className="actions">
+          <Button busy={busy} onClick={() => run('loadSample')}>
+            Load the sample exporter
+          </Button>
+        </div>
+      </Card>
+    );
+  }
   return (
     <Card title="Sample data" sub="Removing it deletes the sample suppliers, products and requests from Carbon Desk. The sample work items stay in Jira.">
       <Problem error={error} />
       <div className="actions">
-        <Button busy={busy} onClick={remove}>
+        <Button busy={busy} onClick={() => run('removeSample')}>
           Remove the sample data
         </Button>
       </div>

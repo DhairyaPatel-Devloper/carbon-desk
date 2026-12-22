@@ -38,6 +38,14 @@ export async function quickStart(ctx, settings, input) {
     if (!own.ok) return own;
   }
 
+  // The order comes first on the form, so its gaps are named first and nothing is made for them.
+  const order = v.all({
+    buyerName: v.text(input?.buyerName, { field: 'buyerName', label: 'Buyer', max: 120 }),
+    quantityT: v.number(input?.quantityT, { field: 'quantityT', label: 'Quantity in tonnes', min: 0, max: 1e6, moreThanMin: true }),
+    dueDate: v.isoDate(input?.dueDate, { field: 'dueDate', label: 'Due date' }),
+  });
+  if (!order.ok) return order;
+
   const made = { suppliers: [], product: null };
   const undo = async (error, extra = {}) => {
     if (made.product) await deleteProduct(ctx, made.product);
