@@ -15,11 +15,25 @@ const page = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Carbon Desk: live preview</title>
+<title>Carbon Desk: demo page</title>
 <link rel="stylesheet" href="./app.css">
 </head>
 <body>
+<aside id="demo-notice" aria-label="About this page">
+  <p><strong>This is a demo page, not the real app.</strong> It runs on sample data in your browser. Nothing is saved, sent or written to Jira. The real app runs inside Jira.</p>
+  <a id="demo-real" href="../#jira" target="_top">How to open the real app</a>
+</aside>
 <div id="root"></div>
+<script src="../assets/config.js"></script>
+<script>
+(function () {
+  var install = (window.CARBON_DESK || {}).install;
+  if (!install) return;
+  var link = document.getElementById('demo-real');
+  link.href = install;
+  link.textContent = 'Open the real app in Jira';
+})();
+</script>
 <script src="./app.js"></script>
 </body>
 </html>
@@ -27,6 +41,12 @@ const page = `<!doctype html>
 
 const extra = `
 /* Only on the docs site's preview. */
+#demo-notice { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; justify-content: space-between; padding: 12px 20px;
+  background: #fff3d1; color: #4d2e00; border-bottom: 2px solid #e2a400; font-size: 14px; line-height: 20px; }
+#demo-notice p { margin: 0; flex: 1 1 300px; max-width: 78ch; }
+#demo-notice a { flex: none; padding: 8px 14px; border-radius: 6px; background: #4d2e00; color: #fff; font-weight: 600; text-decoration: none; }
+#demo-notice a:hover { background: #331f00; }
+#demo-notice a:focus-visible { outline: 3px solid #0c66e4; outline-offset: 2px; }
 #preview-note { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 50; max-width: 720px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center;
   padding: 12px 14px; border-radius: 12px; background: #172b4d; color: #fff; font-size: 14px; line-height: 20px; box-shadow: 0 8px 28px rgba(9, 30, 66, .35); }
 #preview-note strong { flex: 1 1 100%; }
