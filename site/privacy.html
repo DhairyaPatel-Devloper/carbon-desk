@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy: Carbon Desk for Jira</title>
+<meta name="description" content="What Carbon Desk stores, where it stays, who can see it and how to delete it.">
+<link rel="canonical" href="https://carbon-desk.bydhairya.cv/privacy">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="Privacy: Carbon Desk for Jira">
+<meta property="og:description" content="What Carbon Desk stores, where it stays, who can see it and how to delete it.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://carbon-desk.bydhairya.cv/privacy">
+<meta property="og:image" content="https://carbon-desk.bydhairya.cv/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Carbon Desk for Jira. A buyer's carbon bill for one order: EUR 40,848 with no proof, EUR 14,067 with one mill's proof.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..700&amp;display=swap">
+<link rel="stylesheet" href="assets/site.css?v=115">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="assets/logo.svg" alt="" width="30" height="30">Carbon Desk</a>
+    <nav class="nav" aria-label="Pages">
+      <a href="./">Overview</a>
+      <a href="guide.html">Guide</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="method.html">Method</a>
+      <a href="demo/">Demo</a>
+    </nav>
+  </div>
+</header>
+<div class="pagehead"><div class="wrap">
+  <h1>Privacy and data handling</h1>
+  <p>What Carbon Desk stores, where it stays, who can see it and how to delete it.</p>
+</div></div>
+
+<main id="main">
+<section>
+  <div class="wrap">
+    <h2>What the app stores</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Data</th>
+<th>Where</th>
+<th>Who can see it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Company settings (name, country, Jira project, year, certificate price)</td>
+<td>Forge key-value storage for this app on this Jira site</td>
+<td>People who can browse the chosen Jira project</td>
+</tr>
+<tr>
+<td>Suppliers (name, country, contact person, phone, email)</td>
+<td>same</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Products and the metal that goes into them</td>
+<td>same</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Requests, fuel and production figures, supplier answers</td>
+<td>same</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Proof files sent by suppliers, and the data sheets for buyers</td>
+<td>Attachments on the Jira work items</td>
+<td>Whoever can see those work items in Jira</td>
+</tr>
+<tr>
+<td>Comments about progress</td>
+<td>Comments on the Jira work items</td>
+<td>same</td>
+</tr>
+</tbody>
+</table></div>
+<p>Nothing is stored outside Atlassian. The app has no server of its own, no database of its own and no analytics.</p>
+  </div>
+</section>
+<section>
+  <div class="wrap">
+    <h2>What leaves Jira</h2>
+<p>Only one thing: the page a supplier sees when they open their private link. It shows the name of the company asking, the material and its customs code, the year, the due date and, if they answered before, their own earlier answer. It never shows other suppliers, prices, buyers or any other request.</p>
+<p>The app calls no outside service and does not call an AI model itself.</p>
+<p>Two Atlassian features can carry the app's figures further, both under the asking person's own Jira permissions:</p>
+<ul>
+<li><strong>The Rovo agent</strong> (Atlassian's own, inside the site) reads the answers of the app's six tools: request lists, numbers, supplier names and what each supplier reported. File names typed by suppliers are not passed on, only how many files there are.</li>
+<li><strong>The MCP server</strong> (<code>rovo:mcp</code>) offers the same six tools to an outside MCP client. It is off until a site administrator turns the tools on (Atlassian Administration, Connected apps). After that, the answers go to whichever client a user connects. Four of the six tools only read. One creates a Jira task and one adds a supplier, each only after a clear yes.</li>
+</ul>
+  </div>
+</section>
+<section>
+  <div class="wrap">
+    <h2>The supplier link</h2>
+<ul>
+<li>The link holds a random 256-bit token. Only its SHA-256 hash is stored, so a copy of the storage does not reveal working links.</li>
+<li>A link opens one task of one request and nothing else. It stops working after 21 days, when a new link is made for the same task, when the answer is accepted, or when the request is removed.</li>
+<li>A wrong, old or replaced link always gets the same "not valid" page, with no hint about what exists.</li>
+<li>Everything a supplier sends is checked again on the server: numbers must be in range, and the country and production route must be from the official lists.</li>
+<li>A file is accepted only if it begins and ends like a PDF, JPEG or PNG and is under 3 MB. This shows it is a complete file of that kind, not what it says: a person has to read it before accepting.</li>
+<li>The text of a PDF is read inside Forge when it arrives, to tell the reviewer whether the typed figure is in it. One line of it (up to 200 characters) is kept with the task. It is a text search, not AI, and it never changes the answer.</li>
+<li>Emails to suppliers are written in the user's own mail program or webmail. The app sends no email.</li>
+<li>The page allows no outside scripts, images or frames (strict Content-Security-Policy), is never cached and sends no referrer.</li>
+<li>Nothing a supplier types changes the declarable number by itself. A figure counts only when the supplier calls it verified, a proof file for that very answer is attached, and someone on the team accepts it. Until then the EU default applies, for the country the exporter registered for that supplier.</li>
+<li>Accepting applies to the answer the person was looking at. If the supplier sends a new one in the meantime, the acceptance is refused and the new answer is shown. A proof file sent with an earlier or returned answer no longer counts.</li>
+<li>A link takes at most 20 answers, counted before any file is stored, so a flood of answers cannot fill Jira. A new link starts the count again.</li>
+<li>The supplier's name, phone or email and note are written into a comment on the Jira task, marked "as typed by the supplier". They are not shown again to whoever opens the link next (a supplier may pass the link on to their mill).</li>
+</ul>
+  </div>
+</section>
+<section>
+  <div class="wrap">
+    <h2>Who can do what</h2>
+<p>The app follows Jira's own permissions in the project chosen in Settings.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>In Jira you can</th>
+<th>In Carbon Desk you can</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Browse the project</td>
+<td>See requests, numbers, suppliers and products</td>
+</tr>
+<tr>
+<td>Create work in the project</td>
+<td>Start requests, enter data, accept or return supplier answers, edit suppliers and products, attach data sheets</td>
+</tr>
+<tr>
+<td>Administer the project or the site</td>
+<td>Change settings, load or remove the sample, remove requests</td>
+</tr>
+<tr>
+<td>Administer the site</td>
+<td>Do the first set-up (choose the project)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Screens act as the signed-in user, so Jira also refuses anything that user may not do there. Two things act as the app, because no user is signed in: storing a supplier's answer (comment, proof file, status) and the daily reminder comment.</p>
+  </div>
+</section>
+<section>
+  <div class="wrap">
+    <h2>Permissions the app asks for</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Scope</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>storage:app</code></td>
+<td>Keep the data listed above</td>
+</tr>
+<tr>
+<td><code>read:jira-work</code></td>
+<td>List projects and work types, read a work item's workflow, check the user's permissions</td>
+</tr>
+<tr>
+<td><code>write:jira-work</code></td>
+<td>Create work items and tasks, add comments, attach files, move a task to in progress or done</td>
+</tr>
+<tr>
+<td><code>read:jira-user</code></td>
+<td>Show the name of the person who entered or accepted a figure</td>
+</tr>
+</tbody>
+</table></div>
+  </div>
+</section>
+<section>
+  <div class="wrap">
+    <h2>Deleting data</h2>
+<ul>
+<li>Removing a request in Carbon Desk deletes it, its tasks and its links from the app's storage. The Jira work items stay as the team's record, with their comments (including what suppliers typed) and proof files, and can be deleted in Jira.</li>
+<li>Uninstalling the app deletes its storage, as Forge does for every app. Jira work items, comments and attachments belong to Jira and stay.</li>
+</ul>
+  </div>
+</section>
+<section>
+  <div class="wrap">
+    <h2>Runs on Atlassian</h2>
+<p>The app uses only Atlassian compute and storage. It still cannot carry the "Runs on Atlassian" badge, because the supplier page is served by a Forge web trigger, and Forge excludes apps with such a page from the badge. This is a deliberate trade-off: suppliers of small exporters do not have Jira accounts.</p>
+  </div>
+</section>
+<section>
+  <div class="wrap">
+    <h2>Not legal advice</h2>
+<p>Carbon Desk helps prepare numbers. It does not replace an accredited verifier or the importer's CBAM declarant, and it files nothing with any authority.</p>
+  </div>
+</section>
+<section>
+  <div class="wrap">
+    <h2>Questions</h2>
+<p>Write to Dhairya Patel at <a href="mailto:dhairyapatel0246@gmail.com">dhairyapatel0246@gmail.com</a>. This page was last changed on 22 December 2026.</p>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap">
+    <div>
+      <p><b>Carbon Desk for Jira.</b> Built for Codegeist 2026 on Atlassian Forge, by Dhairya Patel.</p>
+      <p>Sample data: EU values are official; factory and supplier figures are illustrative. Carbon Desk prepares numbers; it is not legal advice and does not replace an accredited verifier.</p>
+    </div>
+    <nav aria-label="Links">
+      <a href="guide.html">Judge guide</a><a href="architecture.html">Architecture</a><a href="method.html">Method</a><a href="privacy.html">Privacy</a><a href="demo/">Demo</a>
+      <a data-link="video" hidden>Video</a><a data-link="devpost" hidden>Devpost</a><a data-link="repo" hidden>Source</a>
+    </nav>
+  </div>
+</footer>
+<script src="assets/config.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>
