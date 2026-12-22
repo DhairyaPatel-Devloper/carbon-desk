@@ -5,7 +5,7 @@ Carbon Desk helps a manufacturer answer one question from a European buyer:
 
 Built on Atlassian Forge for Codegeist 2026, category **Apps for Specialized Industries** (manufacturing).
 
-**Docs site:** the folder [`site/`](site/) holds an overview, the judge guide, the architecture with
+**Docs site:** https://carbon-desk-8z0.pages.dev . The folder [`site/`](site/) holds an overview, the judge guide, the architecture with
 diagrams, the method and a live preview of the real screens on sample data. [`site/README.md`](site/README.md)
 says how to host it.
 
