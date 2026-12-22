@@ -40,7 +40,7 @@ export function engineInput(settings, request, tasks) {
       year: request.year,
       quantityT: request.quantityT,
       priceEur: (request.priceEur !== undefined ? request.priceEur : settings.priceEur) ?? undefined,
-      process: { fuels: fuel?.data?.fuels || [], outputT: production?.data?.outputT, verified: fuel?.data?.verified === true && production?.data !== undefined },
+      process: { fuels: fuel?.data?.fuels || [], outputT: production?.data?.outputT, verified: fuel?.data?.verified === true && production?.data?.outputT !== undefined && fuel.data.verifiedOutputT === production.data.outputT },
       inputs,
     },
   };

@@ -37,13 +37,16 @@ test('an abandoned lock is cleared by the next writer', async () => {
   assert.equal(await withLock(store, 'x', async () => 'done'), 'done');
 });
 
-test('a store that cannot lock does not stop the work', async () => {
+test('a store that cannot lock writes nothing and says to try again', async () => {
   const store = memoryStore();
-  store.claim = async () => { throw new Error('not supported'); };
+  store.claim = async () => { throw new Error('rate limited'); };
+  let ran = false;
   const errors = console.error;
   console.error = () => {};
   try {
-    assert.equal(await withLock(store, 'x', async () => 'still works'), 'still works');
+    const result = await withLock(store, 'x', async () => { ran = true; });
+    assert.equal(result.error.code, 'busy');
+    assert.equal(ran, false);
   } finally {
     console.error = errors;
   }

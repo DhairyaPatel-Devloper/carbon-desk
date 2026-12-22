@@ -219,3 +219,47 @@ test('B20: names in another script are not printed as question marks in the data
   assert.equal(text.includes('????'), false);
   assert.match(text, /Working paper\. Not the operator's emissions report and not a verification report\./);
 });
+
+test('red team 2: a verification does not survive a change of the tonnes', async () => {
+  const w = await started();
+  const proof = { ...FUEL, verified: true, verifierName: 'Bureau Example', reportRef: 'VR-1' };
+  await saveOwnData(w.ctx, w.id, w.task('production').id, { outputT: 1000 });
+  assert.equal((await saveOwnData(w.ctx, w.id, w.task('fuel').id, proof)).value.result.countsToday, true);
+  const changed = await saveOwnData(w.ctx, w.id, w.task('production').id, { outputT: 1000000 });
+  assert.equal(changed.value.result.countsToday, false);
+  assert.match(changed.warnings.join(' '), /verification was given for 1000 t/);
+  assert.equal((await saveOwnData(w.ctx, w.id, w.task('fuel').id, proof)).value.result.countsToday, true);
+});
+
+test('red team 2: verified before the tonnes are entered covers the first figure only', async () => {
+  const w = await started();
+  await saveOwnData(w.ctx, w.id, w.task('fuel').id, { ...FUEL, verified: true, verifierName: 'Bureau Example', reportRef: 'VR-1' });
+  assert.equal((await saveOwnData(w.ctx, w.id, w.task('production').id, { outputT: 1000 })).value.result.countsToday, true);
+  assert.equal((await saveOwnData(w.ctx, w.id, w.task('production').id, { outputT: 2000 })).value.result.countsToday, false);
+});
+
+test('red team 2: a failed task write keeps the list of tasks', async () => {
+  const w = await exporter();
+  const set = w.ctx.store.set;
+  let failures = 2;
+  w.ctx.store.set = async (key, value) => {
+    if (key.startsWith('task:') && value.kind === 'production' && failures-- > 0) throw new Error('storage down');
+    return set(key, value);
+  };
+  const created = await createRequest(w.ctx, { ...ORDER, productId: w.product.id });
+  assert.equal(created.ok, true);
+  assert.match(created.warnings.join(' '), /could not be saved/);
+  const loaded = await loadRequest(w.ctx.store, created.value.request.id);
+  assert.equal(loaded.request.taskIds.length, 3);
+});
+
+test('red team 2: opening an accepted estimate again closes the old link', async () => {
+  const w = await started();
+  const supplier = w.task('supplier');
+  await submitSupplierAnswer(w.ctx, w.token, { ...ANSWER, verified: 'no' });
+  const data = (await w.now()).tasks.find((x) => x.id === supplier.id).data;
+  await reviewSupplierAnswer(w.ctx, w.id, supplier.id, { decision: 'accept', submittedAt: data.submittedAt });
+  assert.equal((await reopenSupplierTask(w.ctx, w.id, supplier.id)).ok, true);
+  assert.equal((await submitSupplierAnswer(w.ctx, w.token, ANSWER)).error.code, 'link_invalid');
+  assert.equal((await newSupplierLink(w.ctx, w.id, supplier.id)).ok, true);
+});

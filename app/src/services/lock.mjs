@@ -19,9 +19,9 @@ export async function withLock(store, name, run) {
     try {
       mine = await store.claim(key, { owner, until: Date.now() + HOLD_MS }, 120);
     } catch (err) {
-      // If the store cannot give a lock at all, working without one beats not working.
-      console.error('lock unavailable, continuing without it:', err?.message || err);
-      return run();
+      // Without a lock a write could undo someone else's, so nothing is written.
+      console.error('lock unavailable:', err?.message || err);
+      return fail('busy', 'The change could not be saved safely just now. Please try again in a minute.', {});
     }
     if (mine) {
       try {

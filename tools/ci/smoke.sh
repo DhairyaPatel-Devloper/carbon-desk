@@ -7,7 +7,12 @@ cd "$(dirname "$0")/../../app"
 
 KEY="$(openssl rand -hex 24)"
 # Whatever happens below, the key is removed again when this script ends.
-trap 'forge variables unset SELFTEST_KEY -e development --non-interactive >/dev/null 2>&1 || true' EXIT
+# Forge applies a variable change only at the next deploy, so the removal is deployed too.
+remove_key() {
+  forge variables unset SELFTEST_KEY -e development --non-interactive >/dev/null 2>&1 || true
+  forge deploy --non-interactive -e development --approve MAJOR_VERSION_RULE >/dev/null 2>&1 || echo "WARN the removal of the self-test key is not deployed yet"
+}
+trap remove_key EXIT
 echo "== set a fresh self-test key (development only) and deploy"
 printf '%s' "$KEY" | forge variables set --encrypt --read-secret-value SELFTEST_KEY -e development --non-interactive >/dev/null 2>&1 \
   || forge variables set --encrypt SELFTEST_KEY "$KEY" -e development --non-interactive >/dev/null 2>&1 \

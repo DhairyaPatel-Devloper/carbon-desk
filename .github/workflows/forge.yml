@@ -21,10 +21,6 @@ permissions:
   contents: read
   issues: write
 
-concurrency:
-  group: forge
-  cancel-in-progress: false
-
 env:
   LOG_ISSUE: 58
 
@@ -38,9 +34,11 @@ jobs:
        startsWith(github.event.comment.body, '/forge '))
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    # On the job, so a comment that the job skips cannot push a waiting deploy out of the queue.
+    concurrency:
+      group: forge
+      cancel-in-progress: false
     env:
-      FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
-      FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
       GH_TOKEN: ${{ github.token }}
       COMMENT_BODY: ${{ github.event.comment.body }}
     steps:
@@ -61,6 +59,9 @@ jobs:
 
       - name: Stop early when the secrets are missing
         id: secrets
+        env:
+          FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
+          FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
         run: |
           if [ -z "$FORGE_EMAIL" ] || [ -z "$FORGE_API_TOKEN" ]; then
             echo "missing=true" >> "$GITHUB_OUTPUT"
@@ -90,6 +91,9 @@ jobs:
       - name: Run the Forge command
         id: run
         if: steps.secrets.outputs.missing == 'false'
+        env:
+          FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
+          FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
         run: |
           set +e
           tools/ci/forge.sh "${{ steps.cmd.outputs.command }}" "${{ steps.cmd.outputs.environment }}" > result.log 2>&1
@@ -125,5 +129,7 @@ jobs:
           gh issue comment "$LOG_ISSUE" --repo "$GITHUB_REPOSITORY" --body-file comment.md
           [ "$STATUS" = "0" ] || exit 1
         env:
+          FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
+          FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
           CMD_NAME: ${{ steps.cmd.outputs.command }}
           CMD_ENV: ${{ steps.cmd.outputs.environment }}
