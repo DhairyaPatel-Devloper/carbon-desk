@@ -21,20 +21,54 @@ export function samplePdf(lines) {
   return pdf.build();
 }
 
-const mark = async (store, key) => {
-  const value = await store.get(key);
-  if (value) await store.set(key, { ...value, sample: true });
-};
+// The store used while the sample is built. A supplier, product or request is marked as sample in the
+// same write that saves it, so there is no moment when it is saved but not marked. It also remembers
+// every key written, so a load that fails can take back exactly what it created.
+function sampleStore(store) {
+  const written = new Set();
+  const set = (key, value) => {
+    written.add(key);
+    return store.set(key, /^(supplier|product|request):/.test(key) ? { ...value, sample: true } : value);
+  };
+  return { store: { get: (key) => store.get(key), set, del: (key) => store.del(key), list: (prefix) => store.list(prefix), claim: (...args) => store.claim(...args) }, written };
+}
+
+// Waits for every job, also when one fails: nothing may still be writing when the clean-up starts.
+async function allDone(jobs) {
+  const results = await Promise.allSettled(jobs);
+  const failed = results.find((r) => r.status === 'rejected');
+  if (failed) throw failed.reason;
+  return results.map((r) => r.value);
+}
+
+// Takes back a load that failed. It never throws: the person must see why the load failed, not this.
+async function undoLoad(ctx, written) {
+  try {
+    await removeSample(ctx);
+  } catch (err) {
+    console.error('sample clean-up:', err?.message || err);
+  }
+  // Whatever is left was written by this run and has an id made in this run (a link, for example).
+  for (const key of written) {
+    try {
+      await ctx.store.del(key);
+    } catch (err) {
+      console.error('sample clean-up:', err?.message || err);
+    }
+  }
+}
 const plusDays = (now, days) => new Date(now.getTime() + days * 86400000).toISOString().slice(0, 10);
 
 export async function hasSample(store) {
   return (await listSuppliers(store)).some((x) => x.sample) || (await store.list('request:')).some((r) => r.value.sample);
 }
 
-export async function loadSample(ctx) {
-  const settings = await getSettings(ctx.store);
+export async function loadSample(outer) {
+  const settings = await getSettings(outer.store);
   if (!settings) return fail('not_set_up', 'Finish the company settings first.', {});
-  if (await hasSample(ctx.store)) return fail('sample_exists', 'The sample is already loaded. Remove it first to load it again.', {});
+  if (await hasSample(outer.store)) return fail('sample_exists', 'The sample is already loaded. Remove it first to load it again.', {});
+  const { store, written } = sampleStore(outer.store);
+  const ctx = { ...outer, store };
   const warnings = [];
   const must = (r) => {
     if (!r.ok) throw Object.assign(new Error(r.error.message), { result: r });
@@ -45,8 +79,6 @@ export async function loadSample(ctx) {
   try {
     const millA = must(await saveSupplier(ctx, { name: 'Mill A, scrap-based (sample)', contactName: 'Ravi (sample)', country: settings.country }));
     const millB = must(await saveSupplier(ctx, { name: 'Mill B, blast furnace (sample)', contactName: 'Meena (sample)', country: settings.country }));
-    await mark(ctx.store, `supplier:${millA.id}`);
-    await mark(ctx.store, `supplier:${millB.id}`);
 
     const bolts = must(
       await saveProduct(
@@ -65,16 +97,15 @@ export async function loadSample(ctx) {
     const washers = must(
       await saveProduct(ctx, { name: 'Steel washers (sample)', cn: '7318 22 00', inputs: [{ name: 'Hot-rolled coil', source: 'supplier', supplierId: millB.id, cn: '7208', tonnesPerTonne: 1.12 }] }, settings)
     );
-    await mark(ctx.store, `product:${bolts.id}`);
-    await mark(ctx.store, `product:${washers.id}`);
 
     // Request 1: own data is in, one supplier has answered and waits for a check, one has not.
     // Request 2: nothing collected yet. The two are built side by side to keep the wait short.
     const buildFirst = async () => {
       const first = must(await createRequest(ctx, { buyerName: 'Nordbolt GmbH (sample)', buyerRef: 'PO-4411', productId: bolts.id, quantityT: 100, year: settings.year, dueDate: plusDays(ctx.now(), 10), note: 'Sample request. Safe to remove.' }));
-      await mark(ctx.store, `request:${first.request.id}`);
       const task = (kind) => first.tasks.find((x) => x.kind === kind);
       const linkA = first.links.find((l) => l.supplierName === millA.name);
+      // The request was saved, but this mill's task was not fully set up. Say what went wrong there.
+      if (!linkA) must(fail('sample_incomplete', warnings.find((w) => w.includes(millA.name)) || 'The sample could not be set up completely. Please try again.', {}));
       const token = new URL(linkA.url).searchParams.get('t');
       const proof = samplePdf([
         'SAMPLE DOCUMENT - NOT A REAL VERIFICATION REPORT',
@@ -85,7 +116,7 @@ export async function loadSample(ctx) {
         'Production route: carbon steel, scrap / electric arc furnace',
         `Verifier: ${SAMPLE_VERIFIER}`,
       ]);
-      const done = await Promise.all([
+      const done = await allDone([
         saveOwnData(ctx, first.request.id, task('fuel').id, { fuels: [{ fuel: 'residual_fuel_oil', quantity: 30, unit: 't' }, { fuel: 'diesel', quantity: 8, unit: 't' }] }),
         saveOwnData(ctx, first.request.id, task('production').id, { outputT: 1000 }),
         submitSupplierAnswer(
@@ -99,14 +130,13 @@ export async function loadSample(ctx) {
       return first;
     };
     const buildSecond = async () => {
-      const second = must(await createRequest(ctx, { buyerName: 'Baltic Fixings AB (sample)', buyerRef: 'RFQ-208', productId: washers.id, quantityT: 40, year: settings.year, dueDate: plusDays(ctx.now(), 4), note: 'Sample request. Safe to remove.' }));
-      await mark(ctx.store, `request:${second.request.id}`);
-      return second;
+      return must(await createRequest(ctx, { buyerName: 'Baltic Fixings AB (sample)', buyerRef: 'RFQ-208', productId: washers.id, quantityT: 40, year: settings.year, dueDate: plusDays(ctx.now(), 4), note: 'Sample request. Safe to remove.' }));
     };
-    const [first] = await Promise.all([buildFirst(), buildSecond()]);
+    const [first] = await allDone([buildFirst(), buildSecond()]);
 
     return ok({ requestId: first.request.id, links: first.links.filter((l) => l.supplierName !== millA.name) }, [...new Set(warnings)]);
   } catch (err) {
+    await undoLoad(outer, written);
     if (err.result) return err.result;
     throw err;
   }
