@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" role="img" aria-labelledby="t d">
 <title id="t">From an issue to the judges&#x27; install</title>
-<desc id="d">Issue, branch and pull request; CI runs lint and 182 tests; merging deploys the development environment; production is deployed only by an explicit command.</desc>
+<desc id="d">Issue, branch and pull request; CI runs lint and 191 tests; merging deploys the development environment; production is deployed only by an explicit command.</desc>
 <style>
 :root { --bg:#ffffff; --ink:#172b4d; --soft:#505f79; --line:#8792a2; --frame:#c3cad5;
   --app:#e3f6ec; --app-s:#1f9d67; --atl:#e9f2ff; --atl-s:#0c66e4; --per:#f4f5f7; --per-s:#8c95a3;
@@ -39,7 +39,7 @@ svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, 
 <text x="346" y="108" class="s" text-anchor="start">straight to main</text>
 <rect x="620" y="40" width="250" height="96" rx="12" class="box atl"/>
 <text x="636" y="68" class="t" text-anchor="start">CI</text>
-<text x="636" y="89" class="s" text-anchor="start">ESLint and 182 tests,</text>
+<text x="636" y="89" class="s" text-anchor="start">ESLint and 191 tests,</text>
 <text x="636" y="108" class="s" text-anchor="start">screens included</text>
 <rect x="910" y="40" width="250" height="96" rx="12" class="box per"/>
 <text x="926" y="68" class="t" text-anchor="start">Merge to main</text>

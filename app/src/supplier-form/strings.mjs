@@ -19,7 +19,7 @@ export const STRINGS = Object.freeze({
   yes: 'Yes',
   no: 'No',
   proof_label: 'Attach the verification report: the signed statement of the accredited verifier (PDF or photo, up to 3 MB)',
-  proof_help: 'Needed if the figure is verified. A mill test certificate is not a verification report. Without the report, the figure counts as an estimate.',
+  proof_help: 'Needed if the figure is verified. A mill test certificate is not a verification report. Without the report, the figure counts as an estimate. Send the original PDF if you have it: its text can be checked for your figure, a photo cannot.',
   attach_again: 'If you had attached a file, please attach it again.',
   proof_have: 'Already received: {files}',
   proof_ready: 'Ready to send: {file}',

@@ -53,7 +53,7 @@ const Panel = () => {
       {def ? (
         <div className="steps">
           <MoneyStep tone="red" label="With no data (EU default)" value={eur(def.costEur)} share={1} note={`${eur(def.costPerTonneEur, 2)} per tonne`} />
-          {ready ? <MoneyStep tone={result.countsToday ? 'green' : 'amber'} label={result.countsToday ? 'Declarable today (verified)' : 'With your data (estimate)'} value={eur(result.declarable.costEur)} share={def.costEur ? result.declarable.costEur / def.costEur : 0} note={result.countsToday ? `${eur(result.savingNow.totalEur)} saved` : `${eur(result.savingNow.totalEur)} lower once verified`} /> : null}
+          {ready ? <MoneyStep tone="amber" label={result.countsToday ? 'Declarable today (verified)' : 'With your data (estimate)'} value={eur(result.declarable.costEur)} share={def.costEur ? result.declarable.costEur / def.costEur : 0} note={result.countsToday ? `${eur(result.savingNow.totalEur)} saved` : `${eur(result.savingNow.totalEur)} lower once verified`} /> : null}
         </div>
       ) : null}
       {!ready && result.missing && result.missing.length ? (

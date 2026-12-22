@@ -4,7 +4,8 @@
 import React, { useEffect, useState } from 'react';
 import { call } from '../frontend/api.js';
 import { dateText, eur, num, pct, unitName } from '../frontend/format.js';
-import { askAgent, openLink } from './bridge.js';
+import { MAIL_APPS, askAgent, mailUrl, openLink, saveFile } from './bridge.js';
+import { CostChart, SourceChart, ViewSwitch, useView } from './charts.jsx';
 import { Banner, Button, Card, Check, Chip, CopyButton, Disclosure, Field, Icon, Input, IssueLink, Loading, Problem, ProgressBar, Select, Warnings, clean } from './kit.jsx';
 import { MoneyStep } from './home.jsx';
 import { DueChip } from './requests.jsx';
@@ -128,6 +129,73 @@ const Facts = ({ rows }) => (
   </dl>
 );
 
+// What the app could read in the supplier's file. A help for the reviewer, never a decision.
+export const FileCheck = ({ proofs, see }) => {
+  const c = [...proofs].reverse().find((x) => x.check)?.check;
+  if (!c) return null;
+  if (c.kind === 'photo' || c.kind === 'scan') return <p className="filecheck">The file is a photo or a scan, so its text cannot be read here. Open it on the Jira task and compare the figure yourself.</p>;
+  if (c.kind !== 'read') return <p className="filecheck">The text of this file could not be read. Open it on the Jira task and compare the figure yourself.</p>;
+  if (!c.figure) return <Banner tone="warn">{`The figure ${num(see, 4)} was not found in the text of their PDF. Open the file and check it before you accept.`}</Banner>;
+  return (
+    <div className="filecheck">
+      <strong>{`${num(see, 4)} is in their PDF, page ${c.page}`}</strong>
+      <q>{c.line}</q>
+      {c.verifier === false ? <span className="hint">The verifier's name was not found in the file.</span> : null}
+    </div>
+  );
+};
+
+const savedMailApp = () => {
+  try {
+    return window.localStorage.getItem('carbon-desk-mail') || 'gmail';
+  } catch {
+    return 'gmail';
+  }
+};
+
+// Opens a finished email to the supplier. The private link is made first if there is none on screen.
+const EmailSupplier = ({ boot, supplier, name, link, busy, onLink, write }) => {
+  const [to, setTo] = useState(supplier?.email || '');
+  const [via, setVia] = useState(savedMailApp);
+  const [bad, setBad] = useState(null);
+  const send = async () => {
+    const address = to.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) return setBad('Enter the email address of the mill.');
+    setBad(null);
+    const use = link || (await onLink());
+    if (!use) return null;
+    if (supplier && address !== supplier.email) call('saveSupplier', { ...supplier, email: address });
+    openLink(mailUrl(via, { to: address, ...write(use) }));
+    return null;
+  };
+  const choose = (value) => {
+    setVia(value);
+    try {
+      window.localStorage.setItem('carbon-desk-mail', value);
+    } catch {
+      // The choice is then asked again next time.
+    }
+  };
+  return (
+    <div className="stack-s">
+      <div className="form">
+        <Field id={`to${name}`} label={`Email of ${name}`} error={bad}>
+          <Input id={`to${name}`} value={to} onChange={setTo} inputMode="email" placeholder="name@mill.com" />
+        </Field>
+        <Field id={`via${name}`} label="Open it in">
+          <Select id={`via${name}`} options={MAIL_APPS} value={via} onChange={choose} />
+        </Field>
+      </div>
+      <div className="actions">
+        <Button kind="primary" busy={busy} onClick={send}>
+          Email the form to the mill
+        </Button>
+        <span className="hint">{`The email opens ready to send, with their private link, from your own address${boot.settings.companyName ? ` at ${boot.settings.companyName}` : ''}.`}</span>
+      </div>
+    </div>
+  );
+};
+
 const COUNTS = {
   verified: ['Accepted as verified by your team', 'green'],
   estimate: ['Estimate: EU default still applies', 'amber'],
@@ -141,9 +209,10 @@ const SupplierBody = ({ boot, task, request, canEdit, link, onLink, onReview, on
   const proofs = (task.proofs || []).filter((x) => !x.stale);
   const registered = request.product.inputs.find((x) => x.id === task.inputId)?.country;
   const supplier = clean(task.supplierName);
-  const message = link
-    ? `Hello, ${boot.settings.companyName} needs the carbon figure for the ${task.inputName} you supply. Our buyer in Europe has to report it under the EU carbon border rule (CBAM). Please open this private link and answer by ${dateText(request.dueDate)}. It takes about 3 minutes and works on a phone.\n${link.url}`
-    : '';
+  const record = boot.suppliers.find((s) => s.id === request.product.inputs.find((x) => x.id === task.inputId)?.supplierId);
+  const textFor = (l) =>
+    `Hello, ${boot.settings.companyName} needs the carbon figure for the ${task.inputName} you supply. Our buyer in Europe has to report it under the EU carbon border rule (CBAM). Please open this private link and answer by ${dateText(request.dueDate)}. It takes about 3 minutes and works on a phone.\n\n${l.url}`;
+  const message = link ? textFor(link) : '';
   const [countsText, countsTone] = COUNTS[task.counts] || [];
   return (
     <div className="stack-s">
@@ -163,6 +232,7 @@ const SupplierBody = ({ boot, task, request, canEdit, link, onLink, onReview, on
               ['Their note', d.note],
             ]}
           />
+          <FileCheck proofs={proofs} see={d.see} />
           {d.lowForRoute ? <Banner tone="warn">{d.lowForRoute}</Banner> : null}
           {d.period !== request.year ? <Banner tone="warn">{`The figure covers ${d.period}, but this request is for ${request.year}. Check that the metal was made in ${d.period}.`}</Banner> : null}
           {registered && d.country !== registered ? <Banner tone="warn">{`They say the plant is in ${d.country}, but this supplier is registered in ${registered}. Check which is right before you accept.`}</Banner> : null}
@@ -207,6 +277,7 @@ const SupplierBody = ({ boot, task, request, canEdit, link, onLink, onReview, on
       ) : null}
       <Problem error={error} />
 
+      {canEdit && task.status === 'open' ? <EmailSupplier boot={boot} supplier={record} name={supplier} link={link} busy={busy} onLink={onLink} write={(l) => ({ subject: `Carbon figure for ${task.inputName}: ${boot.settings.companyName}`, body: textFor(l) })} /> : null}
       {canEdit && task.status !== 'accepted' ? (
         link ? (
           <div className="linkbox">
@@ -380,8 +451,8 @@ const Years = ({ trajectory, countsToday }) => {
         {trajectory.rows.map((row) => (
           <div className="year" key={row.year}>
             <div className="columns" aria-hidden="true">
-              <i className="col-red" style={{ height: `${(row.defaultCostPerTonneEur / max) * 100}%` }} title={eur(row.defaultCostPerTonneEur)} />
-              <i className="col-green" style={{ height: `${(row.declarableCostPerTonneEur / max) * 100}%` }} title={eur(row.declarableCostPerTonneEur)} />
+              <i className="col-none" style={{ height: `${(row.defaultCostPerTonneEur / max) * 100}%` }} title={eur(row.defaultCostPerTonneEur)} />
+              <i className="col-data" style={{ height: `${(row.declarableCostPerTonneEur / max) * 100}%` }} title={eur(row.declarableCostPerTonneEur)} />
             </div>
             <span className="year-name">{row.year}</span>
             <span className="year-value year-red">{num(row.defaultCostPerTonneEur, 0)}</span>
@@ -405,6 +476,7 @@ export const RequestDetail = ({ boot, id, initial, firstLinks, firstWarnings, on
   const [openTask, setOpenTask] = useState(undefined);
   const [allActions, setAllActions] = useState(false);
   const [noRovo, setNoRovo] = useState(false);
+  const [shape, setShape] = useView();
   const canEdit = boot.access.edit;
 
   useEffect(() => {
@@ -490,10 +562,15 @@ export const RequestDetail = ({ boot, id, initial, firstLinks, firstWarnings, on
     keep(task.id);
     const link = await run(task.id, 'newSupplierLink', { requestId: request.id, taskId: task.id }, task.id);
     if (link) setLinks((all) => ({ ...all, [task.id]: link }));
+    return link;
   };
   const createAction = async (action) => {
     const record = await run(action.id, 'createActionTask', { requestId: request.id, actionId: action.id });
     if (record) setView((v) => ({ ...v, request: { ...v.request, actionTasks: [...(v.request.actionTasks || []).filter((x) => x.actionId !== record.actionId), record] } }));
+  };
+  const download = async () => {
+    const file = await run('download', 'downloadReport', { requestId: request.id });
+    if (file) saveFile(file.name, file.base64);
   };
   const report = async () => {
     const record = await run('report', 'attachReport', { requestId: request.id });
@@ -520,9 +597,16 @@ export const RequestDetail = ({ boot, id, initial, firstLinks, firstWarnings, on
     <div className="stack">
       <div className="bar">
         {back}
-        <Button small icon="refresh" busy={busy === 'refresh'} onClick={reloadRequest}>
-          Refresh
-        </Button>
+        <div className="actions">
+          <Button small icon="refresh" busy={busy === 'refresh'} onClick={reloadRequest}>
+            Refresh
+          </Button>
+          {result.default ? (
+            <Button small kind="primary" busy={busy === 'download'} onClick={download}>
+              Download report (PDF)
+            </Button>
+          ) : null}
+        </div>
       </div>
       <div className="title">
         <h2>{clean(request.buyerName)}</h2>
@@ -540,12 +624,19 @@ export const RequestDetail = ({ boot, id, initial, firstLinks, firstWarnings, on
       {result.error ? <Problem error={result.error} title="The number could not be calculated" /> : null}
 
       {def ? (
-        <Card title="What your buyer pays for the carbon" sub="EU carbon charge on this order">
+        <Card title="What your buyer pays for the carbon" sub="EU carbon charge on this order" right={<ViewSwitch view={shape} onChange={setShape} />}>
+          {shape === 'chart' ? (
+            <div className="charts">
+              <CostChart rows={[{ values: [def.costEur, ready ? result.declarable.costEur : null, ready && result.potential ? result.potential.costEur : null] }]} />
+              {ready ? <SourceChart route={result.declarable} /> : null}
+            </div>
+          ) : (
           <div className="steps">
             <MoneyStep tone="red" label="With no data (EU default)" value={eur(def.costEur)} share={1} note={`${eur(def.costPerTonneEur, 2)} per tonne`} />
-            {ready ? <MoneyStep tone={result.countsToday ? 'green' : 'amber'} label={result.countsToday ? 'Declarable today (verified)' : 'With your data (estimate)'} value={eur(result.declarable.costEur)} share={share(result.declarable.costEur)} note={`${eur(result.declarable.costPerTonneEur, 2)} per tonne`} /> : null}
+            {ready ? <MoneyStep tone="amber" label={result.countsToday ? 'Declarable today (verified)' : 'With your data (estimate)'} value={eur(result.declarable.costEur)} share={share(result.declarable.costEur)} note={`${eur(result.declarable.costPerTonneEur, 2)} per tonne`} /> : null}
             {ready && result.potential ? <MoneyStep tone="green" label="If supplier figures are verified" value={eur(result.potential.costEur)} share={share(result.potential.costEur)} note={`${eur(result.potential.costPerTonneEur, 2)} per tonne`} /> : null}
           </div>
+          )}
           {ready ? (
             <p className="saving">
               <strong>{eur(result.savingNow.totalEur)}</strong>
@@ -576,7 +667,7 @@ export const RequestDetail = ({ boot, id, initial, firstLinks, firstWarnings, on
             </Banner>
           ) : null}
           <div className="actions">
-            <Button icon="spark" onClick={explain}>
+            <Button onClick={explain}>
               Ask AI to explain this
             </Button>
           </div>
@@ -617,7 +708,7 @@ export const RequestDetail = ({ boot, id, initial, firstLinks, firstWarnings, on
 
       {def ? (
         <Card title="Data sheet for your buyer" sub="A PDF and CSV with the number, how it was made and the proof on file">
-          <p className="muted">It is attached to the Jira work item; download it there and send it to the buyer. It says on its first line whether it is an estimate, and that it is not a verification report.</p>
+          <p className="muted">Press Download report at the top to get the PDF now, or attach it here so the team and the proof stay together in Jira. It says on its first line whether it is an estimate, and that it is not a verification report.</p>
           {(request.reports || []).slice(-3).map((r) => (
             <p key={r.at} className="file">
               <Icon name="doc" size={16} />
@@ -626,7 +717,7 @@ export const RequestDetail = ({ boot, id, initial, firstLinks, firstWarnings, on
           ))}
           <div className="actions">
             {canEdit ? (
-              <Button kind="primary" icon="doc" busy={busy === 'report'} onClick={report}>
+              <Button icon="doc" busy={busy === 'report'} onClick={report}>
                 {(request.reports || []).length ? 'Attach an updated data sheet' : 'Attach the data sheet to the work item'}
               </Button>
             ) : null}

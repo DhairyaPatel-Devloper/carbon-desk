@@ -62,6 +62,7 @@ const describe = (to) => {
   const url = String(to || '');
   if (url.startsWith('/browse/')) return ['In Jira this opens the work item', `${url.slice('/browse/'.length)} opens in Jira with its tasks, comments and proof files. The preview has no Jira behind it.`];
   if (url.includes('supplier-form')) return ['In Jira this opens the supplier form', 'A public page for one supplier and one request, opened with a private link. It is served by Forge, so it is not part of this preview.'];
+  if (/^mailto:|mail\.google\.com|outlook\.office\.com/.test(url)) return ['In Jira this opens the email, ready to send', 'It is addressed to the mill and carries its private link. You send it from your own address.'];
   return ['In Jira this opens a link', url];
 };
 

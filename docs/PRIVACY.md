@@ -33,6 +33,8 @@ Two Atlassian features can carry the app's figures further, both under the askin
 - A wrong, old or replaced link always gets the same "not valid" page, with no hint about what exists.
 - Everything a supplier sends is checked again on the server: numbers must be in range, and the country and production route must be from the official lists.
 - A file is accepted only if it begins and ends like a PDF, JPEG or PNG and is under 3 MB. This shows it is a complete file of that kind, not what it says: a person has to read it before accepting.
+- The text of a PDF is read inside Forge when it arrives, to tell the reviewer whether the typed figure is in it. One line of it (up to 200 characters) is kept with the task. It is a text search, not AI, and it never changes the answer.
+- Emails to suppliers are written in the user's own mail program or webmail. The app sends no email.
 - The page allows no outside scripts, images or frames (strict Content-Security-Policy), is never cached and sends no referrer.
 - Nothing a supplier types changes the declarable number by itself. A figure counts only when the supplier calls it verified, a proof file for that very answer is attached, and someone on the team accepts it. Until then the EU default applies, for the country the exporter registered for that supplier.
 - Accepting applies to the answer the person was looking at. If the supplier sends a new one in the meantime, the acceptance is refused and the new answer is shown. A proof file sent with an earlier or returned answer no longer counts.

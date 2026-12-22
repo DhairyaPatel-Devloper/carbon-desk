@@ -185,6 +185,17 @@ export function buildReport({ settings, request, tasks, result, now, preparedBy 
   return { status, verified, pdf: pdf.build(), pdfName: `${stem}.pdf`, csv, csvName: `${stem}.csv` };
 }
 
+// The same sheet, handed straight to the person's browser. Nothing is stored and Jira is not changed.
+export async function downloadReport(ctx, requestId) {
+  const settings = await getSettings(ctx.store);
+  const loaded = await loadRequest(ctx.store, requestId);
+  if (!settings || !loaded) return fail('unknown_request', 'This request no longer exists.', {});
+  const result = computeResult(settings, loaded.request, loaded.tasks);
+  if (!result.default) return fail('no_result', result.error?.message || 'The number could not be calculated.', {});
+  const report = buildReport({ settings, ...loaded, result, now: ctx.now(), preparedBy: ctx.user?.displayName });
+  return ok({ name: report.pdfName, status: report.status, base64: report.pdf.toString('base64') });
+}
+
 // Builds the sheet and attaches it to the request's Jira work item, where the team and the proof are.
 export async function attachReport(ctx, requestId) {
   const settings = await getSettings(ctx.store);

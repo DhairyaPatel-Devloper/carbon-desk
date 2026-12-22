@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { call } from '../frontend/api.js';
 import { daysUntil, dueText, eur } from '../frontend/format.js';
-import { askAgent } from './bridge.js';
+import { CostChart, ViewSwitch, useView } from './charts.jsx';
 import { Button, Card, Icon, Problem, Warnings, clean } from './kit.jsx';
 import { RequestCards } from './requests.jsx';
 
@@ -62,9 +62,12 @@ const Welcome = ({ boot, reload, onOpen, goTo }) => {
         </ol>
         <div className="actions">
           {boot.access.edit ? (
-            <Button kind="primary" onClick={() => goTo(next[0])}>
-              {next[1]}
-            </Button>
+            <>
+              <Button kind="primary" onClick={() => goTo('quick')}>
+                Enter your own order
+              </Button>
+              <Button onClick={() => goTo(next[0])}>{next[1]}</Button>
+            </>
           ) : null}
           {boot.access.admin && !boot.sampleLoaded ? (
             <Button busy={busy} onClick={loadSample}>
@@ -143,48 +146,31 @@ const NextSteps = ({ boot, requests, onOpen, goTo }) => {
   );
 };
 
-export const AskStrip = ({ goTo }) => {
-  const ask = async (prompt) => {
-    if (!(await askAgent(prompt))) goTo('assistant');
-  };
-  return (
-    <section className="ask">
-      <div className="ask-title">
-        <Icon name="spark" size={22} />
-        <span>
-          <strong>Ask the Carbon Desk agent</strong>
-          <span>AI answers built only from your own figures</span>
-        </span>
-      </div>
-      <div className="ask-chips">
-        <button type="button" onClick={() => ask('Which carbon requests are due soon, and what is missing?')}>
-          What is due soon?
-        </button>
-        <button type="button" onClick={() => ask('What would cut the carbon cost most?')}>
-          How do I cut the cost?
-        </button>
-        <button type="button" onClick={() => goTo('assistant')}>
-          More about AI and MCP
-        </button>
-      </div>
-    </section>
-  );
-};
+const chartRows = (requests) =>
+  requests.map(({ request, summary: s }) => ({
+    title: `${clean(request.buyerName)}, ${clean(request.product.name)}`,
+    values: [s.defaultCostEur, s.ready ? s.nowCostEur : null, s.ready && s.savingPotentialEur !== null && s.savingPotentialEur !== undefined ? s.defaultCostEur - s.savingPotentialEur : null],
+  }));
 
 export const Home = ({ boot, reload, onOpen, goTo }) => {
   const requests = boot.requests;
+  const [view, setView] = useView();
   if (!requests.length) return <Welcome boot={boot} reload={reload} onOpen={onOpen} goTo={goTo} />;
   const t = totals(requests);
   const counted = t.counts > 0.5;
   return (
     <div className="stack">
       <Warnings items={[]} />
-      <Card title="Carbon charge on your EU orders" sub={`What your buyers pay the EU for the CO₂ in your goods · ${requests.length} ${requests.length === 1 ? 'request' : 'requests'}`}>
+      <Card title="Carbon charge on your EU orders" sub={`What your buyers pay the EU for the CO₂ in your goods · ${requests.length} ${requests.length === 1 ? 'request' : 'requests'}`} right={<ViewSwitch view={view} onChange={setView} />}>
+        {view === 'chart' ? (
+          <CostChart rows={chartRows(requests)} />
+        ) : (
         <div className="steps">
           <MoneyStep tone="red" label="If you send no data" value={eur(t.withDefault)} share={1} note="EU default values" />
-          <MoneyStep tone={counted ? 'green' : 'amber'} label="With your data so far" value={eur(t.withData)} share={t.withDefault ? t.withData / t.withDefault : 0} note={counted ? `${eur(t.counts)} lower, and it counts today` : `Estimate: ${eur(t.saved)} lower once verified`} />
+          <MoneyStep tone="amber" label="With your data so far" value={eur(t.withData)} share={t.withDefault ? t.withData / t.withDefault : 0} note={counted ? `${eur(t.counts)} lower, and it counts today` : `Estimate: ${eur(t.saved)} lower once verified`} />
           {t.possible > 0.5 ? <MoneyStep tone="green" label="If supplier figures are verified" value={eur(t.withData - t.possible)} share={t.withDefault ? (t.withData - t.possible) / t.withDefault : 0} note={`${eur(t.possible)} lower again`} /> : null}
         </div>
+        )}
         <details className="explain">
           <summary>What is this charge?</summary>
           <p>Since 2026 the EU charges companies that import steel, aluminium and some other goods for the CO₂ released in making them. The rule is called CBAM. With no figure from you, the EU assumes a high default and your buyer pays more. With your own verified figure your buyer usually pays less. You do not pay this yourself, but your buyer compares suppliers by it.</p>
@@ -193,12 +179,18 @@ export const Home = ({ boot, reload, onOpen, goTo }) => {
       <NextSteps boot={boot} requests={requests} onOpen={onOpen} goTo={goTo} />
       <div className="section-head">
         <h2>Buyer requests</h2>
-        <Button small onClick={() => goTo('requests')}>
-          See all
-        </Button>
+        <div className="actions">
+          {boot.access.edit ? (
+            <Button small icon="plus" onClick={() => goTo('quick')}>
+              Your own order
+            </Button>
+          ) : null}
+          <Button small onClick={() => goTo('requests')}>
+            See all
+          </Button>
+        </div>
       </div>
       <RequestCards requests={requests} onOpen={onOpen} />
-      <AskStrip goTo={goTo} />
     </div>
   );
 };

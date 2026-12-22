@@ -73,3 +73,32 @@ export async function copyText(text) {
     return done;
   }
 }
+
+// Opens a finished email in the person's own mail. The app sends nothing itself.
+export const MAIL_APPS = [
+  { value: 'gmail', label: 'Gmail' },
+  { value: 'outlook', label: 'Outlook (web)' },
+  { value: 'mail', label: 'My mail program' },
+];
+
+export function mailUrl(via, { to, subject, body }) {
+  const q = (pairs) => pairs.map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
+  if (via === 'outlook') return `https://outlook.office.com/mail/deeplink/compose?${q([['to', to], ['subject', subject], ['body', body]])}`;
+  if (via === 'mail') return `mailto:${encodeURIComponent(to).replace('%40', '@')}?${q([['subject', subject], ['body', body]])}`;
+  return `https://mail.google.com/mail/?${q([['view', 'cm'], ['fs', '1'], ['to', to], ['su', subject], ['body', body]])}`;
+}
+
+// Hands a file to the browser's own download.
+export function saveFile(name, base64, type = 'application/pdf') {
+  const text = atob(base64);
+  const bytes = new Uint8Array(text.length);
+  for (let i = 0; i < text.length; i += 1) bytes[i] = text.charCodeAt(i);
+  const url = URL.createObjectURL(new Blob([bytes], { type }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}

@@ -67,6 +67,7 @@ test('an empty app explains the steps; loading the sample opens the first reques
   const s = await screen('main', w.api);
   assert.match(s.text(), /How Carbon Desk works/);
   await s.click('Load the sample exporter');
+  await wait(900); // the sample's PDF report is read as well
   assert.match(s.text(), /Nordbolt GmbH/);
   assert.match(s.text(), /What your buyer pays for the carbon/);
   assert.deepEqual(s.errors, []);
@@ -82,7 +83,7 @@ test('home shows the money, what to do next, the requests and the AI strip', asy
   assert.match(t, /If supplier figures are verified ?EUR 28,306/);
   assert.match(t, /Do this next/);
   assert.match(t, /Check a supplier answer for Nordbolt GmbH/);
-  assert.match(t, /Ask the Carbon Desk agent/);
+  assert.ok(s.window.document.querySelector('.askbar input'), 'the question line is on the page');
   assert.equal(/\(sample\)/.test(t), false, 'sample is shown as a tag, not inside every name');
   assert.ok(s.window.document.querySelectorAll('.req').length === 2);
   assert.deepEqual(s.errors, []);
@@ -232,4 +233,79 @@ test('the docs site preview: its stand-in for node:crypto agrees with Node', asy
   }
   assert.match(randomBytes(32).toString('base64url'), /^[A-Za-z0-9_-]{43}$/);
   assert.match(randomBytes(6).toString('hex'), /^[0-9a-f]{12}$/);
+});
+
+const type = async (s, id, value) => {
+  const input = s.window.document.getElementById(id);
+  assert.ok(input, `field ${id}`);
+  Object.getOwnPropertyDescriptor(s.window.HTMLInputElement.prototype, 'value').set.call(input, value);
+  input.dispatchEvent(new s.window.Event('input', { bubbles: true }));
+  await wait(20);
+};
+
+test('quick start: a person makes their own order from one form and sees their own number', async () => {
+  const w = await world();
+  const s = await screen('main', w.api);
+  await s.click('Enter your own order');
+  await s.click('Create the order and Jira tasks');
+  assert.match(s.text(), /Supplier name/, 'an empty form says what is missing');
+  assert.equal((await w.api.bootstrap()).value.suppliers.length, 0, 'nothing is left behind');
+  await s.click('Fill in an example');
+  await s.click('Create the order and Jira tasks');
+  await wait(300);
+  assert.match(s.text(), /Lindqvist Components AB/);
+  assert.match(s.text(), /With your data \(estimate\)/);
+  assert.equal(w.fake.state.issues.length, 4, 'the request and three tasks are in Jira');
+  assert.deepEqual(s.errors, []);
+});
+
+test('emailing the mill opens a finished message with the private link and keeps the address', async () => {
+  const w = await world({ sample: true });
+  const s = await screen('main', w.api);
+  await s.click('Check now');
+  await s.click('Ask the supplier');
+  await s.click('Email the form to the mill');
+  assert.match(s.text(), /Enter the email address of the mill/);
+  const field = [...s.window.document.querySelectorAll('input')].find((i) => i.placeholder === 'name@mill.com');
+  await type(s, field.id, 'meena@mill-b.example');
+  await s.click('Email the form to the mill');
+  await wait(200);
+  const opened = s.calls().filter(([kind]) => kind === 'open').map(([, value]) => new URL(value));
+  assert.equal(opened.length, 1);
+  assert.equal(opened[0].hostname, 'mail.google.com');
+  assert.equal(opened[0].searchParams.get('to'), 'meena@mill-b.example');
+  assert.match(opened[0].searchParams.get('body'), /https:\/\/forms\.example\.invalid\/x1\/abc\?t=/);
+  assert.ok((await w.api.bootstrap()).value.suppliers.some((x) => x.email === 'meena@mill-b.example'));
+  assert.deepEqual(s.errors, []);
+});
+
+test('the chart shows the same figures, and the report downloads in one press', async () => {
+  const w = await world({ sample: true });
+  const s = await screen('main', w.api);
+  const saved = [];
+  s.window.URL.createObjectURL = (blob) => (saved.push(blob), 'blob:x');
+  s.window.URL.revokeObjectURL = () => {};
+  s.window.HTMLAnchorElement.prototype.click = function click() { saved.push(this.download); };
+  await s.click('Chart');
+  assert.match(s.text(), /No data ?EUR 40,848/);
+  await s.click('Check now');
+  assert.match(s.text(), /No data ?EUR 40,848 ?Your data ?EUR 29,781 ?If verified ?EUR 14,067/);
+  assert.match(s.text(), /Where the carbon comes from/);
+  assert.match(s.text(), /0\.25 is in their PDF, page 1/);
+  await s.click('Download report (PDF)');
+  await wait(200);
+  assert.equal(saved[0].type, 'application/pdf');
+  assert.match(saved[1], /^CBAM data sheet CD-\d+ .*\.pdf$/);
+  await s.click('Numbers');
+  assert.deepEqual(s.errors, []);
+});
+
+test('the question line opens the agent with what is on the screen', async () => {
+  const w = await world({ sample: true });
+  const s = await screen('main', w.api);
+  await s.click('Check now');
+  s.window.document.querySelector('.askbar').dispatchEvent(new s.window.Event('submit', { bubbles: true, cancelable: true }));
+  await wait();
+  const [, asked] = s.calls().find(([kind]) => kind === 'rovo');
+  assert.match(asked.prompt, /What is missing for Nordbolt GmbH.*CD-101/);
 });

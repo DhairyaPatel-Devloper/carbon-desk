@@ -74,7 +74,7 @@ the agent.
   with the workbooks and found no difference.
 - **The engine reproduces the Commission's worked example** (Guidance No. 5d, a screws and nuts
   factory) within 0.002 in its tests (`app/test/engine/golden.test.mjs`).
-- **182 automated tests**, including the screens: the real Jira pages are rendered in the
+- **191 automated tests**, including the screens: the real Jira pages are rendered in the
   tests with the real backend calls and clicked through (`app/test/web.test.mjs`).
 - **Checked on the real platform.** `/forge smoke` runs inside Forge on a Jira site: storage,
   Jira calls, the public supplier form from outside with a file upload, acceptance, clean-up.

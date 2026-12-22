@@ -32,29 +32,40 @@
 <div class="hero">
   <div class="wrap">
     <div>
-      <p class="eyebrow">Codegeist 2026 · Apps for Specialized Industries</p>
       <h1>Know your carbon number before your EU buyer has to assume it.</h1>
-      <p class="lead">Carbon Desk is a Jira app for factories that sell steel and aluminium goods to Europe. It turns a buyer's carbon request into tracked work, collects figures and proof from suppliers, and shows what every missing answer costs.</p>
+      <p class="lead">Since 2026, a European buyer pays for the carbon in the steel you sell them. Carbon Desk is a Jira app that collects the real figure and its proof from your mills, and gives you the report to send back.</p>
       <div class="cta">
-        <a class="btn primary" href="demo/">Try the live preview</a>
-        <a class="btn ghost" href="guide.html">Judge guide: 5 minutes</a>
+        <a class="btn primary" data-link="install" hidden>Install it in Jira</a>
+        <a class="btn primary" data-without="install" href="#jira">See it in Jira</a>
+        <a class="btn ghost" href="demo/">Try it in the browser</a>
         <a class="btn ghost" data-link="video" hidden>Watch the video</a>
-        <a class="btn ghost" data-link="install" hidden>Install in Jira</a>
       </div>
     </div>
     <div class="ledger" aria-label="The same order, three ways">
-      <h2>One order, three figures</h2>
       <p class="order">100 t of hex bolts for an EU buyer, 2026</p>
-      <div class="row r1"><span>With no data (EU default)</span><b>EUR 40,848</b><small>What the buyer pays when the factory proves nothing.</small></div>
-      <div class="row r2"><span>With your data (estimate)</span><b>EUR 29,781</b><small>The factory's own fuel and production figures.</small></div>
-      <div class="row r3"><span>If supplier figures are verified</span><b>EUR 14,067</b><small>One mill's scrap-based figure, with a verifier's report.</small></div>
-      <p class="foot">Sample exporter in the app. EU values are official; factory and supplier figures are illustrative.</p>
+      <div class="row r1"><span>With no data</span><b>EUR 40,848</b><small>The EU assumes a high default value.</small></div>
+      <div class="row r2"><span>With your data</span><b>EUR 29,781</b><small>Your own fuel and production figures. An estimate until verified.</small></div>
+      <div class="row r3"><span>If a mill's figure is verified</span><b>EUR 14,067</b><small>One mill's scrap-based figure, with a verifier's report.</small></div>
+      <p class="foot">The app's sample order. EU values are official; factory and mill figures are illustrative.</p>
     </div>
   </div>
 </div>
 
 <main id="main">
-<section>
+<section id="jira">
+  <div class="wrap">
+    <h2>See it in Jira in five minutes</h2>
+    <ol class="steps">
+      <li><h3>Install</h3><p data-needs="install"><a data-link="install" hidden>Open the installation link</a> and choose a Jira site where you are an administrator.</p><p data-without="install">Open the installation link on the Devpost page and choose a Jira site where you are an administrator.</p></li>
+      <li><h3>Open Apps, then Carbon Desk</h3><p>Fill in one short form: a company name, a country, a Jira project.</p></li>
+      <li><h3>Choose how to start</h3><p><kbd>Load the sample exporter</kbd> gives you a finished example. <kbd>Enter your own order</kbd> makes one from your own buyer, product and mills, in one form.</p></li>
+      <li><h3>Ask, check, download</h3><p>Ask the AI a question from any page, accept a mill's figure and watch the number fall, then press <kbd>Download report (PDF)</kbd>.</p></li>
+    </ol>
+    <p><a class="btn plain" href="guide.html">Full judge guide, with the numbers to expect</a></p>
+  </div>
+</section>
+
+<section class="tint">
   <div class="wrap">
     <h2>The problem</h2>
     <p class="sub">Since 1 January 2026 the EU charges importers for the carbon inside steel, aluminium and other goods. The rule is called CBAM, the Carbon Border Adjustment Mechanism.</p>
@@ -89,6 +100,8 @@
       <div class="card"><h3>One request, one work item</h3><p>A buyer's request becomes a Jira work item. Every missing figure becomes a task with an owner and a due date, and a daily reminder comments on the tasks as the date comes close.</p></div>
       <div class="card"><h3>Suppliers answer on a phone</h3><p>Each supplier gets a private link to a short form. No Jira account. Their figure and proof file land on their Jira task, where a person accepts or returns them.</p></div>
       <div class="card"><h3>A number you can check</h3><p>Three figures, each labelled as an estimate or as declarable today. Every part of the sum is shown, with its source in the Commission's rules.</p></div>
+      <div class="card"><h3>Emailed in one press</h3><p>The email to the mill opens ready to send, with its private link, from your own address.</p></div>
+      <div class="card"><h3>The report is read too</h3><p>When a mill sends a PDF, the app looks for the figure they typed and shows you the line. A photo has to be read by a person.</p></div>
       <div class="card"><h3>What to do next, in euro</h3><p>Actions are ranked by euro per tonne and turn into Jira tasks with one press. The buyer gets a PDF and CSV data sheet that says plainly what is still an estimate.</p></div>
     </div>
   </div>
@@ -135,7 +148,7 @@
       <div class="card"><span class="k">10,910</span><p>default values imported from the Commission's workbook, for 121 countries and the table for all others</p></div>
       <div class="card"><span class="k">570</span><p>benchmark codes for the free allocation, from the same source</p></div>
       <div class="card"><span class="k">0.002</span><p>the margin within which the tests match the Commission's worked example for a screws and nuts factory</p></div>
-      <div class="card"><span class="k">182</span><p>automated tests, including the screens, which are clicked through on the real backend calls</p></div>
+      <div class="card"><span class="k">191</span><p>automated tests, including the screens, which are clicked through on the real backend calls</p></div>
     </div>
     <p style="margin-top:18px"><a href="method.html">Read the method and the sources</a></p>
   </div>
