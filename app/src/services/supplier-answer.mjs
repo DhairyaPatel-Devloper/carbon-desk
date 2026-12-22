@@ -46,7 +46,6 @@ export function checkSupplierAnswer(form, { cn, year, thisYear }) {
     contact: v.text(form?.contact, { field: 'contact', label: 'Phone or email', max: 100 }),
     note: v.text(form?.note, { field: 'note', label: 'Note', max: 1000, required: false, multiline: true }),
   });
-  if (!common.ok) return common;
 
   if (answer.value === 'no_number') {
     const mill = v.all({
@@ -54,6 +53,7 @@ export function checkSupplierAnswer(form, { cn, year, thisYear }) {
       millContact: v.text(form?.millContact, { field: 'millContact', label: 'Mill contact', max: 120, required: false }),
     });
     if (!mill.ok) return mill;
+    if (!common.ok) return common;
     return ok({ answer: 'no_number', ...common.value, ...mill.value });
   }
 
@@ -81,6 +81,8 @@ export function checkSupplierAnswer(form, { cn, year, thisYear }) {
     if (!named.ok) return named;
     verifierName = named.value;
   }
+  // Asked last on the form, so named last: the first gap a supplier hears about is the first one they see.
+  if (!common.ok) return common;
   // A figure far below the benchmark of the chosen route usually means the wrong route was picked.
   let lowForRoute = null;
   const bm = route ? benchmark(cn, 'B', { year, route }) : null;

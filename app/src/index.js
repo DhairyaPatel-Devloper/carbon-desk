@@ -1,7 +1,7 @@
 // Forge entry points. This file only wires Forge to the services; the logic lives in src/services
 // and src/engine, which do not import Forge and are covered by the tests.
 
-import { webTrigger } from '@forge/api';
+import { getAppContext, webTrigger } from '@forge/api';
 import Resolver from '@forge/resolver';
 import { buildTools } from './agent/tools.mjs';
 import { makeJira } from './jira/client.mjs';
@@ -15,11 +15,20 @@ import { handleSupplierForm } from './supplier-form/handler.mjs';
 const FORM_KEY = 'supplier-form';
 const formUrl = () => webTrigger.getUrl(FORM_KEY);
 
+// The version Atlassian gave this deployment, so the number on screen is true in every environment.
+const deployedVersion = () => {
+  try {
+    return getAppContext().appVersion || null;
+  } catch {
+    return null;
+  }
+};
+
 // The screens: each call runs as the signed-in user, so Jira's own permissions apply.
 const resolver = new Resolver();
 const names = Object.keys(buildResolvers({ store: forgeStore, jira: null, formUrl }));
 for (const name of names) {
-  resolver.define(name, (req) => buildResolvers({ store: forgeStore, jira: makeJira(asUserTransport()), formUrl })[name](req.payload, req.context));
+  resolver.define(name, (req) => buildResolvers({ store: forgeStore, jira: makeJira(asUserTransport()), formUrl, version: deployedVersion() })[name](req.payload, req.context));
 }
 
 export const handler = resolver.getDefinitions();

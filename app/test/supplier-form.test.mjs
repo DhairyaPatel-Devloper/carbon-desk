@@ -1,3 +1,4 @@
+import { checkSupplierAnswer } from '../src/services/supplier-answer.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequest, getRequest } from '../src/services/requests.mjs';
@@ -93,4 +94,11 @@ test('an oversized body is refused before it is parsed', async () => {
 
 test('escaping covers the characters that matter in HTML', () => {
   assert.equal(esc(`<a href="x" onclick='y'>&`), '&lt;a href=&quot;x&quot; onclick=&#39;y&#39;&gt;&amp;');
+});
+
+test('the first gap named is the first one on the form: the figure before the name', () => {
+  const at = { cn: '7213', year: 2026, thisYear: 2026 };
+  assert.equal(checkSupplierAnswer({ answer: 'number' }, at).error.field, 'see');
+  assert.equal(checkSupplierAnswer({ answer: 'number', see: '0.3', period: '2026', installation: 'A', country: 'India', route: 'E', verified: 'no' }, at).error.field, 'contactName');
+  assert.equal(checkSupplierAnswer({ answer: 'no_number' }, at).error.field, 'contactName');
 });

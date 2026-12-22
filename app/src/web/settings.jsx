@@ -6,10 +6,12 @@ import { Banner, Button, Card, Field, Input, Problem, Select } from './kit.jsx';
 
 export const Settings = ({ boot, onSaved, firstRun }) => {
   const s = boot.settings || {};
+  // By id, because a project can get a new key. One that is gone is left empty, to be chosen again.
+  const current = boot.projects.find((p) => p.id === s.projectId) || (firstRun && boot.projects.length === 1 ? boot.projects[0] : null);
   const [form, setForm] = useState({
     companyName: s.companyName || '',
     country: s.country || '',
-    projectKey: s.projectKey || '',
+    projectKey: current?.key || '',
     year: s.year || boot.options.years[0],
     priceEur: s.priceEur === null || s.priceEur === undefined ? '' : String(s.priceEur),
   });
@@ -39,6 +41,12 @@ export const Settings = ({ boot, onSaved, firstRun }) => {
     setSaved(true);
   };
 
+  const lookAgain = async () => {
+    setBusy(true);
+    await onSaved();
+    setBusy(false);
+  };
+
   if (!boot.access.setup) {
     return (
       <Banner tone="info" title={firstRun ? 'Carbon Desk is not set up yet' : 'Settings'}>
@@ -55,6 +63,14 @@ export const Settings = ({ boot, onSaved, firstRun }) => {
           Your settings are saved.
         </Banner>
       ) : null}
+      {projects.length ? null : (
+        <Banner tone="warn" title={boot.projectsProblem ? 'Your Jira projects could not be listed' : 'No Jira project to put the work in'}>
+          <p>{boot.projectsProblem || 'Carbon Desk needs a Jira project in which you can create work. Create one in Jira first (any template will do), then come back here.'}</p>
+          <Button small busy={busy} onClick={lookAgain}>
+            Look for projects again
+          </Button>
+        </Banner>
+      )}
       <div className="form">
         <Field id="companyName" label="Company name" hint="As on your export invoice, in English letters." error={bad('companyName')}>
           <Input id="companyName" value={form.companyName} onChange={set('companyName')} placeholder="For example Harbor Fasteners" />

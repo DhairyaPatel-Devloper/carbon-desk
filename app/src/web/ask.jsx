@@ -8,11 +8,12 @@ import { clean } from './kit.jsx';
 export function suggestionFor(page, request, boot) {
   if (request) return `What is missing for ${clean(request.buyerName)}, and what should I do next?`;
   const example = boot.products[0]?.cn || '7318 15 88';
+  const next = clean(boot.requests[0]?.request.buyerName);
   return {
     requests: 'Which requests are due soon, and what is missing?',
     products: `What does the EU assume for CN ${example} with no data?`,
     suppliers: 'Which suppliers have not answered yet?',
-    how: 'Explain how the number is calculated for my latest request.',
+    how: next ? `Explain how the carbon number for ${next} is calculated.` : 'What is a carbon number, and why does my buyer ask for it?',
     settings: 'What does Carbon Desk need from me to get started?',
   }[page] || 'What would cut my carbon cost most?';
 }

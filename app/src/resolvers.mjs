@@ -13,7 +13,6 @@ import { createActionTask, createRequest, forIssue, getRequest, listRequests, ne
 import { loadSample, removeSample } from './services/sample.mjs';
 import { getSettings, saveSettings, settingsOptions } from './services/settings.mjs';
 import { deleteSupplier, listSuppliers, saveSupplier } from './services/suppliers.mjs';
-import { APP_VERSION } from './version.mjs';
 
 const DENIED = {
   view: 'You need access to the Jira project that holds the carbon work to see this.',
@@ -21,7 +20,7 @@ const DENIED = {
   admin: 'Only an administrator of the Jira project (or of the site) can do this.',
 };
 
-// deps: { store, jira, formUrl, now? }  ->  { name: async (payload, forgeContext) => result }
+// deps: { store, jira, formUrl, now?, version? }  ->  { name: async (payload, forgeContext) => result }
 export function buildResolvers(deps) {
   const table = {};
   const base = (user) => ({ store: deps.store, jira: deps.jira, user, now: deps.now || (() => new Date()), formUrl: deps.formUrl });
@@ -46,7 +45,7 @@ export function buildResolvers(deps) {
 
   define('bootstrap', null, async ({ ctx, settings, access }) => {
     const out = {
-      version: APP_VERSION,
+      version: deps.version || null, // the deployed version, from Forge; unknown in a preview
       settings: access.view || access.setup ? settings : null,
       access,
       options: { ...settingsOptions(), fuels: FUELS.map((f) => ({ key: f.key, name: f.name })), units: FUEL_UNITS, inputSources: INPUT_SOURCES, presets: PRESETS },
@@ -66,6 +65,7 @@ export function buildResolvers(deps) {
       shown ? listRequests(ctx, settings) : null,
     ]);
     if (projects?.ok) out.projects = projects.value;
+    else if (projects) out.projectsProblem = projects.error.message;
     out.suppliers = suppliers;
     out.products = products;
     out.requests = requests?.ok ? requests.value : [];

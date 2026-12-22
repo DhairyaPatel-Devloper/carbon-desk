@@ -89,6 +89,8 @@ export async function runSelfTest(req, { formKey }) {
       const read = await readProof({ contentType: 'application/pdf', bytes: samplePdf(['Self-test', 'Embedded emissions: 0.31 t CO2e per tonne']) }, { answer: 'number', see: 0.31 });
       check('a PDF can be read inside Forge', read?.figure === true, JSON.stringify(read));
       check('storage: delete works', (await store.list('probe:')).length === 0);
+      const version = getAppContext().appVersion;
+      check('the deployed version can be read', /^\d+\.\d+/.test(String(version)), version);
       const claimedOnce = await forgeStore.claim(`${PREFIX}claim`, { n: 1 }, 60);
       const claimedTwice = await forgeStore.claim(`${PREFIX}claim`, { n: 2 }, 60);
       check('storage: a write-once key is created once and refused the second time', claimedOnce === true && claimedTwice === false, `${claimedOnce} ${claimedTwice}`);

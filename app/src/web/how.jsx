@@ -14,6 +14,9 @@ const STORED = [
 export const How = ({ boot }) => (
   <div className="stack">
     <PageHead title="How the number is calculated" sub="The EU method, in plain words" />
+    <Card title="What a carbon number is">
+      <p>It is the CO₂ released to make one tonne of your product: from the fuel in your own factory, and from making the metal you buy. A lower number means a lower charge for your buyer.</p>
+    </Card>
     <Card title="The rule in one line">
       <p>Under the EU carbon border rule (CBAM), an importer buys one certificate for each tonne of CO2e in the goods, less a free allowance that is being phased out until 2034.</p>
       <p className="formula">Certificates per tonne = emissions per tonne, minus (CBAM factor × correction factor × benchmark). Cost = certificates × certificate price.</p>
@@ -64,6 +67,6 @@ export const How = ({ boot }) => (
         ))}
       </ul>
     </Card>
-    <p className="hint">{`Carbon Desk version ${boot.version}`}</p>
+    {boot.version ? <p className="hint">{`Carbon Desk version ${boot.version}`}</p> : null}
   </div>
 );

@@ -77,6 +77,7 @@ const App = () => {
         {boot.access.setup ? (
           <Banner tone="info" title="Welcome. Two minutes to set up.">
             <p>Since 2026 the EU charges importers for the carbon in steel, aluminium and other goods. If you cannot give your buyer a verified number, the EU assumes a high default and your buyer pays more.</p>
+            <p>What your buyer needs is the product's carbon number: the CO₂ released to make one tonne of it, including the metal you buy.</p>
             <p>Carbon Desk turns a buyer's request into Jira tasks, collects figures and proof from your suppliers through a private link, and calculates your number with the EU method. It is an estimate until a verifier has checked it.</p>
           </Banner>
         ) : null}

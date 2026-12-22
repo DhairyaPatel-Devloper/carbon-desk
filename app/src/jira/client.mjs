@@ -22,6 +22,9 @@ function problem(res, what) {
   return fail('jira_error', `Jira returned an error (${what})${detail ? `: ${detail}` : '.'}`, { status: res.status, detail, fields: data.errors ? Object.keys(data.errors) : [] });
 }
 
+// Statuses that share a category with the wanted one but mean something else.
+const SIDE_STEP = /cancel|declin|reject|duplicate|won.?t|abandon|withdraw|pending|waiting|hold|block|escalat/i;
+
 export function makeJira(request) {
   const call = async (method, path, options, what) => {
     let res;
@@ -125,11 +128,14 @@ export function makeJira(request) {
       return ok({ id: first ? String(first.id) : null, filename: first?.filename || safeName });
     },
 
-    // Moves a work item to the first status in the wanted category ('done' or 'indeterminate').
+    // Moves a work item to a status in the wanted category ('new', 'indeterminate' or 'done').
+    // Service projects list several: "Cancel" is also a done status and "Pending" is also in progress,
+    // so a plain one is taken first. { moved: false } means the workflow offers no such step from here.
     async moveTo(issueKey, category) {
       const list = await call('GET', `/rest/api/3/issue/${enc(issueKey)}/transitions`, null, 'reading the workflow');
       if (!list.ok) return list;
-      const target = (list.value.transitions || []).find((x) => x.to?.statusCategory?.key === category);
+      const steps = (list.value.transitions || []).filter((x) => x.to?.statusCategory?.key === category);
+      const target = steps.find((x) => !SIDE_STEP.test(`${x.name || ''} ${x.to?.name || ''}`)) || steps[0];
       if (!target) return ok({ moved: false });
       const r = await call('POST', `/rest/api/3/issue/${enc(issueKey)}/transitions`, { json: { transition: { id: target.id } } }, 'moving the work item');
       return r.ok ? ok({ moved: true, status: target.to?.name || null }) : r;
