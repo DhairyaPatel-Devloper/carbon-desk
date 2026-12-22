@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" role="img" aria-labelledby="t d">
+<title id="t">From an issue to the judges&#x27; install</title>
+<desc id="d">Issue, branch and pull request; CI runs lint and 182 tests; merging deploys the development environment; production is deployed only by an explicit command.</desc>
+<style>
+:root { --bg:#ffffff; --ink:#172b4d; --soft:#505f79; --line:#8792a2; --frame:#c3cad5;
+  --app:#e3f6ec; --app-s:#1f9d67; --atl:#e9f2ff; --atl-s:#0c66e4; --per:#f4f5f7; --per-s:#8c95a3;
+  --ext:#fff4d1; --ext-s:#c99700; --sto:#f1edff; --sto-s:#6e5dc6; --ok:#1f845a; --warn:#a56a00; --bad:#c9372c; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0f1d2c; --ink:#e9eff6; --soft:#a9b7c7; --line:#7c8ea3; --frame:#3a4d63;
+  --app:#12352a; --app-s:#3dd68c; --atl:#10294d; --atl-s:#6fb1ff; --per:#1a2838; --per-s:#7f92a8;
+  --ext:#3a2e0c; --ext-s:#ffb020; --sto:#2a2350; --sto-s:#a99cf5; --ok:#3dd68c; --warn:#ffb020; --bad:#ff7a6b; } }
+svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+.bg { fill: var(--bg); }
+.t { fill: var(--ink); font-size: 17px; font-weight: 650; }
+.s { fill: var(--soft); font-size: 13.5px; }
+.m { fill: var(--soft); font-size: 12.5px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.h { fill: var(--ink); font-size: 22px; font-weight: 700; }
+.fl { fill: var(--soft); font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.al { fill: var(--ink); font-size: 13px; paint-order: stroke; stroke: var(--bg); stroke-width: 6px; stroke-linejoin: round; }
+.big { fill: var(--ink); font-size: 26px; font-weight: 700; }
+.box { stroke-width: 1.6; }
+.app { fill: var(--app); stroke: var(--app-s); } .atl { fill: var(--atl); stroke: var(--atl-s); }
+.per { fill: var(--per); stroke: var(--per-s); } .ext { fill: var(--ext); stroke: var(--ext-s); } .sto { fill: var(--sto); stroke: var(--sto-s); }
+.frame { fill: none; stroke: var(--frame); stroke-width: 1.6; stroke-dasharray: 7 6; }
+.arr { fill: none; stroke: var(--line); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.dash { stroke-dasharray: 6 6; }
+.head { fill: var(--line); }
+.life { stroke: var(--frame); stroke-width: 1.6; stroke-dasharray: 3 6; }
+.num { fill: var(--atl-s); } .numt { fill: var(--bg); font-size: 14px; font-weight: 700; }
+.ok { fill: var(--ok); } .warn { fill: var(--warn); } .bad { fill: var(--bad); }
+</style>
+<rect width="1200" height="420" rx="16" class="bg"/>
+<rect x="40" y="40" width="250" height="96" rx="12" class="box per"/>
+<text x="56" y="68" class="t" text-anchor="start">Issue</text>
+<text x="56" y="89" class="s" text-anchor="start">every change starts</text>
+<text x="56" y="108" class="s" text-anchor="start">as a GitHub issue</text>
+<rect x="330" y="40" width="250" height="96" rx="12" class="box per"/>
+<text x="346" y="68" class="t" text-anchor="start">Branch and PR</text>
+<text x="346" y="89" class="s" text-anchor="start">never a commit</text>
+<text x="346" y="108" class="s" text-anchor="start">straight to main</text>
+<rect x="620" y="40" width="250" height="96" rx="12" class="box atl"/>
+<text x="636" y="68" class="t" text-anchor="start">CI</text>
+<text x="636" y="89" class="s" text-anchor="start">ESLint and 182 tests,</text>
+<text x="636" y="108" class="s" text-anchor="start">screens included</text>
+<rect x="910" y="40" width="250" height="96" rx="12" class="box per"/>
+<text x="926" y="68" class="t" text-anchor="start">Merge to main</text>
+<text x="926" y="89" class="s" text-anchor="start">squash merge when</text>
+<text x="926" y="108" class="s" text-anchor="start">the checks are green</text>
+<path d="M290 88 L328 88" class="arr"/>
+<path d="M328 88 L317.0 83.0 L317.0 93.0 Z" class="head"/>
+<path d="M580 88 L618 88" class="arr"/>
+<path d="M618 88 L607.0 83.0 L607.0 93.0 Z" class="head"/>
+<path d="M870 88 L908 88" class="arr"/>
+<path d="M908 88 L897.0 83.0 L897.0 93.0 Z" class="head"/>
+<rect x="910" y="230" width="250" height="96" rx="12" class="box app"/>
+<text x="926" y="258" class="t" text-anchor="start">Deploy development</text>
+<text x="926" y="279" class="s" text-anchor="start">build the screens, forge lint,</text>
+<text x="926" y="298" class="s" text-anchor="start">forge deploy, upgrade the install</text>
+<rect x="620" y="230" width="250" height="96" rx="12" class="box app"/>
+<text x="636" y="258" class="t" text-anchor="start">Smoke check</text>
+<text x="636" y="279" class="s" text-anchor="start">a self-test inside Forge on a</text>
+<text x="636" y="298" class="s" text-anchor="start">real Jira site, form upload included</text>
+<rect x="330" y="230" width="250" height="96" rx="12" class="box ext"/>
+<text x="346" y="258" class="t" text-anchor="start">Deploy production</text>
+<text x="346" y="279" class="s" text-anchor="start">only by an explicit command;</text>
+<text x="346" y="298" class="s" text-anchor="start">never automatic</text>
+<rect x="40" y="230" width="250" height="96" rx="12" class="box atl"/>
+<text x="56" y="258" class="t" text-anchor="start">Sharing link</text>
+<text x="56" y="279" class="s" text-anchor="start">the installation link the</text>
+<text x="56" y="298" class="s" text-anchor="start">judges use</text>
+<path d="M1035 136 L1035 228" class="arr"/>
+<path d="M1035 228 L1040.0 217.0 L1030.0 217.0 Z" class="head"/>
+<text x="1021" y="188" class="al" text-anchor="end">GitHub Actions</text>
+<path d="M910 278 L872 278" class="arr"/>
+<path d="M872 278 L883.0 283.0 L883.0 273.0 Z" class="head"/>
+<path d="M620 278 L582 278" class="arr"/>
+<path d="M582 278 L593.0 283.0 L593.0 273.0 Z" class="head"/>
+<path d="M330 278 L292 278" class="arr"/>
+<path d="M292 278 L303.0 283.0 L303.0 273.0 Z" class="head"/>
+<text x="40" y="380" class="s" text-anchor="start">The Atlassian token lives only in GitHub&#x27;s secret store. Each pipeline run posts its result to a log issue with secrets scrubbed.</text>
+</svg>

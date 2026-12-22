@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 860" width="1200" height="860" role="img" aria-labelledby="t d">
+<title id="t">How a supplier answers without a Jira account</title>
+<desc id="d">A sequence between the supplier, a team member, Carbon Desk and Jira: a private link is made, the supplier opens the form and sends a figure and proof, the server checks it and files it on the Jira task, and a person accepts it.</desc>
+<style>
+:root { --bg:#ffffff; --ink:#172b4d; --soft:#505f79; --line:#8792a2; --frame:#c3cad5;
+  --app:#e3f6ec; --app-s:#1f9d67; --atl:#e9f2ff; --atl-s:#0c66e4; --per:#f4f5f7; --per-s:#8c95a3;
+  --ext:#fff4d1; --ext-s:#c99700; --sto:#f1edff; --sto-s:#6e5dc6; --ok:#1f845a; --warn:#a56a00; --bad:#c9372c; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0f1d2c; --ink:#e9eff6; --soft:#a9b7c7; --line:#7c8ea3; --frame:#3a4d63;
+  --app:#12352a; --app-s:#3dd68c; --atl:#10294d; --atl-s:#6fb1ff; --per:#1a2838; --per-s:#7f92a8;
+  --ext:#3a2e0c; --ext-s:#ffb020; --sto:#2a2350; --sto-s:#a99cf5; --ok:#3dd68c; --warn:#ffb020; --bad:#ff7a6b; } }
+svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+.bg { fill: var(--bg); }
+.t { fill: var(--ink); font-size: 17px; font-weight: 650; }
+.s { fill: var(--soft); font-size: 13.5px; }
+.m { fill: var(--soft); font-size: 12.5px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.h { fill: var(--ink); font-size: 22px; font-weight: 700; }
+.fl { fill: var(--soft); font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.al { fill: var(--ink); font-size: 13px; paint-order: stroke; stroke: var(--bg); stroke-width: 6px; stroke-linejoin: round; }
+.big { fill: var(--ink); font-size: 26px; font-weight: 700; }
+.box { stroke-width: 1.6; }
+.app { fill: var(--app); stroke: var(--app-s); } .atl { fill: var(--atl); stroke: var(--atl-s); }
+.per { fill: var(--per); stroke: var(--per-s); } .ext { fill: var(--ext); stroke: var(--ext-s); } .sto { fill: var(--sto); stroke: var(--sto-s); }
+.frame { fill: none; stroke: var(--frame); stroke-width: 1.6; stroke-dasharray: 7 6; }
+.arr { fill: none; stroke: var(--line); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.dash { stroke-dasharray: 6 6; }
+.head { fill: var(--line); }
+.life { stroke: var(--frame); stroke-width: 1.6; stroke-dasharray: 3 6; }
+.num { fill: var(--atl-s); } .numt { fill: var(--bg); font-size: 14px; font-weight: 700; }
+.ok { fill: var(--ok); } .warn { fill: var(--warn); } .bad { fill: var(--bad); }
+</style>
+<rect width="1200" height="860" rx="16" class="bg"/>
+<rect x="40" y="24" width="220" height="62" rx="12" class="box per"/>
+<text x="150" y="50" class="t" text-anchor="middle">Supplier</text>
+<text x="150" y="70" class="s" text-anchor="middle">phone, no account</text>
+<line x1="150" y1="86" x2="150" y2="836" class="life"/>
+<rect x="340" y="24" width="220" height="62" rx="12" class="box per"/>
+<text x="450" y="50" class="t" text-anchor="middle">Team member</text>
+<text x="450" y="70" class="s" text-anchor="middle">in Carbon Desk</text>
+<line x1="450" y1="86" x2="450" y2="836" class="life"/>
+<rect x="640" y="24" width="220" height="62" rx="12" class="box app"/>
+<text x="750" y="50" class="t" text-anchor="middle">Carbon Desk</text>
+<text x="750" y="70" class="s" text-anchor="middle">Forge functions</text>
+<line x1="750" y1="86" x2="750" y2="836" class="life"/>
+<rect x="940" y="24" width="220" height="62" rx="12" class="box atl"/>
+<text x="1050" y="50" class="t" text-anchor="middle">Jira</text>
+<text x="1050" y="70" class="s" text-anchor="middle">the supplier&#x27;s task</text>
+<line x1="1050" y1="86" x2="1050" y2="836" class="life"/>
+<path d="M450 130 L750 130" class="arr"/>
+<path d="M750 130 L739.0 125.0 L739.0 135.0 Z" class="head"/>
+<circle cx="472" cy="110" r="13" class="num"/>
+<text x="472" y="115" class="numt" text-anchor="middle">1</text>
+<text x="494" y="115" class="al" text-anchor="start">Ask the supplier: make a private link</text>
+<rect x="550" y="174" width="400" height="60" rx="10" class="box sto"/>
+<circle cx="572" cy="196" r="13" class="num"/>
+<text x="572" y="201" class="numt" text-anchor="middle">2</text>
+<text x="594" y="196" class="s" text-anchor="start">A random 256-bit token. Only its SHA-256 hash</text>
+<text x="594" y="215" class="s" text-anchor="start">is stored. The link expires after 21 days.</text>
+<path d="M450 288 L150 288" class="arr dash"/>
+<path d="M150 288 L161.0 293.0 L161.0 283.0 Z" class="head"/>
+<circle cx="172" cy="268" r="13" class="num"/>
+<text x="172" y="273" class="numt" text-anchor="middle">3</text>
+<text x="194" y="273" class="al" text-anchor="start">Sends the link by email or chat (outside the app)</text>
+<path d="M150 362 L750 362" class="arr"/>
+<path d="M750 362 L739.0 357.0 L739.0 367.0 Z" class="head"/>
+<circle cx="172" cy="342" r="13" class="num"/>
+<text x="172" y="347" class="numt" text-anchor="middle">4</text>
+<text x="194" y="347" class="al" text-anchor="start">Opens the link. Token hash and expiry are checked</text>
+<path d="M750 436 L150 436" class="arr"/>
+<path d="M150 436 L161.0 441.0 L161.0 431.0 Z" class="head"/>
+<circle cx="172" cy="416" r="13" class="num"/>
+<text x="172" y="421" class="numt" text-anchor="middle">5</text>
+<text x="194" y="421" class="al" text-anchor="start">The form: strict content policy, nothing about other suppliers</text>
+<path d="M150 510 L750 510" class="arr"/>
+<path d="M750 510 L739.0 505.0 L739.0 515.0 Z" class="head"/>
+<circle cx="172" cy="490" r="13" class="num"/>
+<text x="172" y="495" class="numt" text-anchor="middle">6</text>
+<text x="194" y="495" class="al" text-anchor="start">Figure, production route, verified or not, proof file</text>
+<rect x="550" y="554" width="400" height="60" rx="10" class="box sto"/>
+<circle cx="572" cy="576" r="13" class="num"/>
+<text x="572" y="581" class="numt" text-anchor="middle">7</text>
+<text x="594" y="576" class="s" text-anchor="start">Checked again on the server: ranges, official</text>
+<text x="594" y="595" class="s" text-anchor="start">country and route lists, file type and size.</text>
+<path d="M750 668 L1050 668" class="arr"/>
+<path d="M1050 668 L1039.0 663.0 L1039.0 673.0 Z" class="head"/>
+<circle cx="772" cy="648" r="13" class="num"/>
+<text x="772" y="653" class="numt" text-anchor="middle">8</text>
+<text x="794" y="653" class="al" text-anchor="start">Comment and proof file, as the app</text>
+<path d="M450 742 L750 742" class="arr"/>
+<path d="M750 742 L739.0 737.0 L739.0 747.0 Z" class="head"/>
+<circle cx="472" cy="722" r="13" class="num"/>
+<text x="472" y="727" class="numt" text-anchor="middle">9</text>
+<text x="494" y="727" class="al" text-anchor="start">Accept this figure (or return it)</text>
+<path d="M750 816 L1050 816" class="arr"/>
+<path d="M1050 816 L1039.0 811.0 L1039.0 821.0 Z" class="head"/>
+<circle cx="772" cy="796" r="13" class="num"/>
+<text x="772" y="801" class="numt" text-anchor="middle">10</text>
+<text x="794" y="801" class="al" text-anchor="start">Task done. The number is recalculated</text>
+</svg>

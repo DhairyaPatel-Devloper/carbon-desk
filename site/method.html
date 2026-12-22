@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Method and sources: Carbon Desk for Jira</title>
+<meta name="description" content="The formulas, the factors by year, a worked example and every official publication behind Carbon Desk's numbers.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="Method and sources: Carbon Desk for Jira">
+<meta property="og:description" content="The formulas, the factors by year, a worked example and every official publication behind Carbon Desk's numbers.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=Inter:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="assets/logo.svg" alt="" width="30" height="30">Carbon Desk</a>
+    <nav class="nav" aria-label="Pages">
+      <a href="./">Overview</a>
+      <a href="guide.html">Judge guide</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="method.html">Method</a>
+      <a href="demo/">Live preview</a>
+    </nav>
+  </div>
+</header>
+<div class="pagehead"><div class="wrap">
+  <p class="eyebrow">How the number is made</p>
+  <h1>Method and sources</h1>
+  <p>Every formula comes from the European Commission's rules and guidance. The engine is tested against the Commission's own worked examples.</p>
+</div></div>
+
+<main id="main">
+<section>
+  <div class="wrap">
+    <h2>The sum</h2>
+    <pre><code>certificates per tonne = max(0, SEE - SEFA)
+cost per tonne         = certificates per tonne x certificate price</code></pre>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td>SEE</td><td>Specific embedded emissions, in tonnes CO2e per tonne of good</td></tr>
+        <tr><td>SEFA</td><td>Specific embedded free allocation, in tonnes CO2e per tonne of good. It mirrors the free allowances an EU producer of the same good still receives</td></tr>
+        <tr><td>m<sub>i</sub></td><td>Tonnes of input <i>i</i> used per tonne of product</td></tr>
+      </tbody>
+    </table></div>
+    <p>Source: Regulation (EU) 2023/956, Articles 6 and 31; Guidance No. 4, section 2.1. A carbon price paid in the country of origin can be deducted under Article 9; Carbon Desk does not apply that deduction.</p>
+
+    <h3>Default route: no verified data from the producer</h3>
+    <pre><code>SEE  = default value x (1 + mark-up)
+SEFA = CBAM factor x CSCF x benchmark (Column B)</code></pre>
+    <ul>
+      <li>The default value comes from Annex I to Implementing Regulation (EU) 2025/2621 as corrected by (EU) 2026/1740, by country and CN code. A country with no row of its own for a code uses the "other countries and territories" table.</li>
+      <li>The mark-up is 10% in 2026, 20% in 2027 and 30% from 2028 (1% for fertilisers).</li>
+      <li>The benchmark is Column B of Implementing Regulation (EU) 2025/2620, for the production route named in the default value table.</li>
+    </ul>
+
+    <h3>Actual route: goods made from bought steel or aluminium</h3>
+    <pre><code>SEE  = own direct emissions / tonnes produced  +  sum over inputs (m_i x SEE_i)
+SEFA = CBAM factor x CSCF x benchmark (Column A)  +  sum over inputs (m_i x SEFA_i)</code></pre>
+    <ul>
+      <li>Own direct emissions from fuels are <code>quantity x net calorific value x emission factor</code>, with the standard factors of the Methodology Act.</li>
+      <li>An input uses its producer's <b>verified</b> figure. Without a verification report it uses the default value with mark-up, looked up for the country the exporter registered for that supplier, never for a country typed into the form.</li>
+      <li>A figure that is very low for the production route named is flagged for the reviewer, because a wrong route would overstate the free allocation.</li>
+      <li>Scrap counts as zero. Inputs made in the EU or an exempt country count as zero.</li>
+      <li>Only direct emissions count for iron, steel and aluminium goods, which is why the actual route is limited to those sectors.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="tint">
+  <div class="wrap">
+    <h2>Three scenarios</h2>
+    <figure class="diagram">
+      <div class="scroll"><a href="assets/diagrams/three-figures.svg"><img src="assets/diagrams/three-figures.svg" alt="Three bars for the sample order: EUR 40,848 with no data, EUR 29,781 with the factory's own data, EUR 14,067 if supplier figures are verified." width="1200" height="600"></a></div>
+      <figcaption><span>Three figures for one order</span><span class="swipe">Swipe sideways, or tap to open</span></figcaption>
+    </figure>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Scenario</th><th>What goes into it</th><th>What the screens call it</th></tr></thead>
+      <tbody>
+        <tr><td>No data</td><td>Nothing. The default route.</td><td>"With no data (EU default)"</td></tr>
+        <tr><td>With your data</td><td>The factory's own fuel and production figures; supplier figures that are verified and accepted; the EU default for every other input.</td><td>"With your data (estimate)" while the factory's own figures are not verified; "Declarable today (verified)" once they are</td></tr>
+        <tr><td>If supplier figures are verified</td><td>As above, plus the suppliers' unverified figures as if they had been verified.</td><td>"If supplier figures are verified". Never presented as declarable</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note"><p><b>When a number counts.</b> Actual values can replace default values only after an accredited verifier has checked them. Until then the difference to the EU default is shown as "below the EU default", never as "saved". The factory's "verified" status is a recorded statement: who said it, which verifier, which report. Carbon Desk does not check verification reports.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Worked example, which is also a test</h2>
+    <p class="sub">Threaded bolts, CN 7318 15 88, made in India, 2026, certificate price EUR 82.32.</p>
+    <div class="grid g2">
+      <div>
+        <h3 style="margin-top:0">No data</h3>
+        <pre><code>SEE  = 5.72 x 1.10         = 6.292
+SEFA = 0.975 x 1 x 1.364   = 1.3299
+certificates per tonne     = 4.9621
+cost per tonne             = EUR 408.48</code></pre>
+        <p>Column B, route C: blast furnace steel. For 100 tonnes: EUR 40,848.</p>
+      </div>
+      <div>
+        <h3 style="margin-top:0">With data</h3>
+        <pre><code>SEE  = 0.12 + 1.05 x 0.25                     = 0.3825
+SEFA = 0.975 x 0.038 + 1.05 x (0.975 x 0.066) = 0.1046
+certificates per tonne                        = 0.2779
+cost per tonne                                = EUR 22.88</code></pre>
+        <p>Own emissions 0.12 t CO2 per tonne; 1.05 t of wire rod per tonne of bolts; the wire rod supplier reports 0.25 t CO2 per tonne from a scrap-based electric furnace.</p>
+      </div>
+    </div>
+    <p>The own-emission and supplier figures in this example are illustrative inputs. The default value, benchmarks, factors and price are the official ones.</p>
+
+    <h3>Factors by year</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Year</th><th class="num">CBAM factor</th><th class="num">CSCF</th><th class="num">Mark-up on defaults</th></tr></thead>
+      <tbody>
+        <tr><td>2026</td><td class="num">97.5%</td><td class="num">100%</td><td class="num">10%</td></tr>
+        <tr><td>2027</td><td class="num">95.0%</td><td class="num">100%</td><td class="num">20%</td></tr>
+        <tr><td>2028</td><td class="num">90.0%</td><td class="num">100%</td><td class="num">30%</td></tr>
+        <tr><td>2029</td><td class="num">77.5%</td><td class="num">100%</td><td class="num">30%</td></tr>
+        <tr><td>2030</td><td class="num">51.5%</td><td class="num">100%</td><td class="num">30%</td></tr>
+        <tr><td>2031</td><td class="num">39.0%</td><td class="num">100% (preliminary)</td><td class="num">30%</td></tr>
+        <tr><td>2032</td><td class="num">26.5%</td><td class="num">100% (preliminary)</td><td class="num">30%</td></tr>
+        <tr><td>2033</td><td class="num">14.0%</td><td class="num">100% (preliminary)</td><td class="num">30%</td></tr>
+        <tr><td>2034</td><td class="num">0%</td><td class="num">100% (preliminary)</td><td class="num">30%</td></tr>
+      </tbody>
+    </table></div>
+    <p>CBAM factor: Guidance No. 4, Table 2-1. CSCF: Implementing Decision (EU) 2026/1862 fixes 100% for 2026 to 2030; later years are not published and are listed as preliminary.</p>
+    <h3>Certificate price</h3>
+    <p>Published by the Commission each quarter for 2026 imports: EUR 75.36 (Q1), EUR 75.28 (Q2), EUR 82.32 (Q3). The Q4 price is due on 4 January 2027. The app uses the latest published price unless the user enters another one, and says which it used.</p>
+  </div>
+</section>
+
+<section class="tint">
+  <div class="wrap">
+    <h2>Sources</h2>
+    <p class="sub">Every number in Carbon Desk comes from one of these official publications, or is entered by the user and labelled as theirs.</p>
+    <h3>Data files</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>What</th><th>Publisher and date</th><th>Legal basis</th></tr></thead>
+      <tbody>
+        <tr><td>Default values, definitive period (corrected version)</td><td>European Commission, DG TAXUD, 10 Aug 2026</td><td>Implementing Regulation (EU) 2026/1740 correcting (EU) 2025/2621, Annexes I and IV</td></tr>
+        <tr><td>CBAM benchmarks, definitive period</td><td>European Commission, DG TAXUD, 13 Feb 2026</td><td>Implementing Regulation (EU) 2025/2620, Annex, point 5</td></tr>
+      </tbody>
+    </table></div>
+    <p>The SHA-256 hash of each source file is in the header of the generated data module. The Commission states that the Excel files are informative and that the regulations hold the legally binding values.</p>
+    <h3>Rules and guidance</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Document</th><th>Date</th><th>Used for</th></tr></thead>
+      <tbody>
+        <tr><td>Regulation (EU) 2023/956 (the CBAM Regulation)</td><td>10 May 2023, as amended</td><td>Scope, Annex II, Articles 6, 9 and 31</td></tr>
+        <tr><td>Implementing Regulation (EU) 2025/2547 (Methodology Act)</td><td>10 Dec 2025</td><td>How embedded emissions are calculated; standard fuel factors</td></tr>
+        <tr><td>Implementing Regulation (EU) 2025/2620 (Free Allocation Adjustment Act)</td><td>16 Dec 2025</td><td>Free allocation formulas and benchmarks</td></tr>
+        <tr><td>Implementing Decision (EU) 2026/1862</td><td>23 Jul 2026</td><td>Cross-sectoral correction factor: 100% for 2026 to 2030</td></tr>
+        <tr><td>Guidance No. 2: Quick guide for non-EU operators</td><td>14 Aug 2026</td><td>Which data an operator must collect; treatment of precursors</td></tr>
+        <tr><td>Guidance No. 3: Methods for the calculation of embedded emissions</td><td>14 Aug 2026</td><td>Default values for precursors and the mark-up; fuel factors</td></tr>
+        <tr><td>Guidance No. 4: Free allocation adjustment</td><td>14 Aug 2026</td><td>The equations, the CBAM factor, route markers, benchmark selection</td></tr>
+        <tr><td>Guidance No. 5d: Iron and steel</td><td>14 Aug 2026</td><td>Worked examples used as golden tests</td></tr>
+        <tr><td>CBAM operator emissions report template V1.0 and user manual</td><td>18 Dec 2026</td><td>Field list for the buyer's data sheet</td></tr>
+      </tbody>
+    </table></div>
+    <p>All guidance documents and the template are published on the Commission's "CBAM legislation and guidance" page (taxation-customs.ec.europa.eu).</p>
+    <h3>What is not from an official source</h3>
+    <ul>
+      <li>Figures a user or supplier enters: fuel quantities, tonnes produced, supplier values. These are shown as the user's values.</li>
+      <li>The sample exporter in the app. It is fictional and labelled as a sample; the calculation it runs through is the real one with the official values.</li>
+    </ul>
+    <h3>Limits</h3>
+    <ul>
+      <li>Results are estimates until an accredited verifier has checked the underlying data.</li>
+      <li>Indirect (electricity) emissions, the Article 9 carbon price deduction, biomass fuels and process emissions from materials are not calculated in this version.</li>
+      <li>Not legal advice. Carbon Desk does not replace an accredited verifier or the importer's CBAM declarant, and it files nothing with any authority.</li>
+    </ul>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap">
+    <div>
+      <p><b>Carbon Desk for Jira.</b> Built for Codegeist 2026 on Atlassian Forge, by Dhairya Patel and Harsh.</p>
+      <p>Sample data: EU values are official; factory and supplier figures are illustrative. Carbon Desk prepares numbers; it is not legal advice and does not replace an accredited verifier.</p>
+    </div>
+    <nav aria-label="Links">
+      <a href="guide.html">Judge guide</a><a href="architecture.html">Architecture</a><a href="method.html">Method</a><a href="demo/">Live preview</a>
+      <a data-link="video" hidden>Video</a><a data-link="devpost" hidden>Devpost</a><a data-link="repo" hidden>Source</a>
+    </nav>
+  </div>
+</footer>
+<script src="assets/config.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

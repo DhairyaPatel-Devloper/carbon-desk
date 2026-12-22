@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carbon Desk for Jira: know your carbon number for EU buyers</title>
+<meta name="description" content="Carbon Desk is a Jira app for factories that sell steel and aluminium goods to Europe. It turns a buyer's CBAM request into tracked work, collects proof from suppliers and shows what each missing answer costs.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="Carbon Desk for Jira: know your carbon number for EU buyers">
+<meta property="og:description" content="Carbon Desk is a Jira app for factories that sell steel and aluminium goods to Europe. It turns a buyer's CBAM request into tracked work, collects proof from suppliers and shows what each missing answer costs.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=Inter:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="assets/logo.svg" alt="" width="30" height="30">Carbon Desk</a>
+    <nav class="nav" aria-label="Pages">
+      <a href="./">Overview</a>
+      <a href="guide.html">Judge guide</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="method.html">Method</a>
+      <a href="demo/">Live preview</a>
+    </nav>
+  </div>
+</header>
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Codegeist 2026 · Apps for Specialized Industries</p>
+      <h1>Know your carbon number before your EU buyer has to assume it.</h1>
+      <p class="lead">Carbon Desk is a Jira app for factories that sell steel and aluminium goods to Europe. It turns a buyer's carbon request into tracked work, collects figures and proof from suppliers, and shows what every missing answer costs.</p>
+      <div class="cta">
+        <a class="btn primary" href="demo/">Try the live preview</a>
+        <a class="btn ghost" href="guide.html">Judge guide: 5 minutes</a>
+        <a class="btn ghost" data-link="video" hidden>Watch the video</a>
+        <a class="btn ghost" data-link="install" hidden>Install in Jira</a>
+      </div>
+    </div>
+    <div class="ledger" aria-label="The same order, three ways">
+      <h2>One order, three figures</h2>
+      <p class="order">100 t of hex bolts for an EU buyer, 2026</p>
+      <div class="row r1"><span>With no data (EU default)</span><b>EUR 40,848</b><small>What the buyer pays when the factory proves nothing.</small></div>
+      <div class="row r2"><span>With your data (estimate)</span><b>EUR 29,781</b><small>The factory's own fuel and production figures.</small></div>
+      <div class="row r3"><span>If supplier figures are verified</span><b>EUR 14,067</b><small>One mill's scrap-based figure, with a verifier's report.</small></div>
+      <p class="foot">Sample exporter in the app. EU values are official; factory and supplier figures are illustrative.</p>
+    </div>
+  </div>
+</div>
+
+<main id="main">
+<section>
+  <div class="wrap">
+    <h2>The problem</h2>
+    <p class="sub">Since 1 January 2026 the EU charges importers for the carbon inside steel, aluminium and other goods. The rule is called CBAM, the Carbon Border Adjustment Mechanism.</p>
+    <div class="grid g3">
+      <div class="card"><span class="k amber">+10%</span><h3>No proof, higher bill</h3><p>If the factory cannot prove its real number, the EU assumes a default value and adds a mark-up: 10% in 2026, 20% in 2027, 30% from 2028.</p></div>
+      <div class="card"><span class="k blue">98%</span><h3>It is mostly not your carbon</h3><p>In the sample, 98% of a bolt's number was emitted at the mills that made the steel. The factory has to get those figures from its suppliers.</p></div>
+      <div class="card"><span class="k green">417</span><h3>And the list is growing</h3><p>From 2028 the rule is set to cover 417 more steel and aluminium products, further down the supply chain.</p></div>
+    </div>
+    <h3>The same 100 tonnes of bolts, with no proof</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Made in</th><th class="num">EU default value</th><th class="num">Carbon bill for the buyer</th></tr></thead>
+      <tbody>
+        <tr><td>Türkiye</td><td class="num">5.43 t CO2e per t</td><td class="num">EUR 38,222</td></tr>
+        <tr><td>India</td><td class="num">5.72 t CO2e per t</td><td class="num">EUR 40,848</td></tr>
+        <tr><td>China</td><td class="num">6.375 t CO2e per t</td><td class="num">EUR 46,779</td></tr>
+        <tr><td>Indonesia</td><td class="num">8.23 t CO2e per t</td><td class="num">EUR 63,577</td></tr>
+      </tbody>
+    </table></div>
+    <p class="sub" style="font-size:15px;margin:0">Threaded bolts, CN 7318 15 88, 2026. European Commission default values and benchmarks, 10% mark-up, certificate price EUR 82.32 (Q3 2026). Calculated by Carbon Desk.</p>
+  </div>
+</section>
+
+<section class="tint">
+  <div class="wrap">
+    <h2>What Carbon Desk does</h2>
+    <p class="sub">The formula is the small part. The work is the chase: who owes which figure, by when, with what proof, and what it costs if they do not answer. That is tracked work, so it lives in Jira.</p>
+    <figure class="diagram">
+      <div class="scroll"><a href="assets/diagrams/request-flow.svg"><img src="assets/diagrams/request-flow.svg" alt="Eight steps: the buyer asks, a request is created as one Jira work item, one task per data owner, data is collected, checked and accepted, the number is shown as three figures, ranked actions become Jira tasks, and a data sheet goes to the buyer." width="1200" height="520" loading="lazy"></a></div>
+      <figcaption><span>The life of one buyer request</span><span class="swipe">Swipe sideways, or tap to open</span></figcaption>
+    </figure>
+    <div class="grid g2">
+      <div class="card"><h3>One request, one work item</h3><p>A buyer's request becomes a Jira work item. Every missing figure becomes a task with an owner and a due date, and a daily reminder comments on the tasks as the date comes close.</p></div>
+      <div class="card"><h3>Suppliers answer on a phone</h3><p>Each supplier gets a private link to a short form. No Jira account. Their figure and proof file land on their Jira task, where a person accepts or returns them.</p></div>
+      <div class="card"><h3>A number you can check</h3><p>Three figures, each labelled as an estimate or as declarable today. Every part of the sum is shown, with its source in the Commission's rules.</p></div>
+      <div class="card"><h3>What to do next, in euro</h3><p>Actions are ranked by euro per tonne and turn into Jira tasks with one press. The buyer gets a PDF and CSV data sheet that says plainly what is still an estimate.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="preview">
+  <div class="wrap">
+    <h2>Try it here, before you install</h2>
+    <p class="sub">These are the real screens and the real calculation, running in your browser on the sample exporter. Open the Nordbolt request and press <kbd>Accept this figure</kbd> to watch the estimate fall to EUR 14,067.</p>
+    <div class="preview">
+      <div class="bar"><b>Live preview</b><span>Sample data. Nothing is saved or sent.</span><a href="demo/">Open full page</a></div>
+      <iframe src="demo/" title="Carbon Desk live preview on sample data" loading="lazy"></iframe>
+    </div>
+    <p class="sub" style="font-size:15px;margin:14px 0 0">In Jira the same screens create work items, tasks, comments and attachments, open Rovo chat and serve the supplier form. The preview stands in for Jira and says so when a button would leave the page. <a href="guide.html">The judge guide</a> walks through the real thing.</p>
+  </div>
+</section>
+
+<section class="tint" id="atlassian">
+  <div class="wrap">
+    <h2>Built on Atlassian, end to end</h2>
+    <p class="sub">One Forge app. No server of our own, no outside service, and no AI model call of its own.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Atlassian service</th><th>What Carbon Desk uses it for</th><th>Module</th></tr></thead>
+      <tbody>
+        <tr><td>Jira</td><td>Requests are work items and data owners get tasks. Supplier answers arrive as comments and attachments, tasks move to in progress and done, and Jira's own permissions decide who sees and changes what.</td><td><code>Jira REST API</code></td></tr>
+        <tr><td>Forge Custom UI</td><td>The app page and the work item panel: responsive screens that follow the site's light or dark theme.</td><td><code>jira:globalPage</code> <code>jira:issuePanel</code></td></tr>
+        <tr><td>Rovo</td><td>An agent that answers "what is missing?" and "what if this mill gave us 0.3?" by calling five actions. Every figure comes from the calculation.</td><td><code>rovo:agent</code> <code>action</code> <code>rovo:skill</code></td></tr>
+        <tr><td>Atlassian MCP</td><td>The same five tools, open to other agents through the Atlassian MCP server once a site administrator turns them on.</td><td><code>rovo:mcp</code></td></tr>
+        <tr><td>Forge functions</td><td>The backend for the screens, the form, the reminder and the agent's actions, on Node.js 22.</td><td><code>function</code></td></tr>
+        <tr><td>Forge storage</td><td>Settings, products, suppliers, requests and tasks as key-value records. Only the hash of a supplier link is kept.</td><td><code>storage:app</code></td></tr>
+        <tr><td>Web trigger</td><td>The public supplier form, opened with a private link.</td><td><code>webtrigger</code></td></tr>
+        <tr><td>Scheduled trigger</td><td>The daily reminder on open tasks and on supplier answers that wait for a check.</td><td><code>scheduledTrigger</code></td></tr>
+      </tbody>
+    </table></div>
+    <p><a href="architecture.html">See the architecture and diagrams</a></p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Why the number can be trusted</h2>
+    <p class="sub">Every default value comes from the European Commission's own files, and the tests reproduce the Commission's worked example.</p>
+    <div class="grid g4">
+      <div class="card"><span class="k">10,910</span><p>default values imported from the Commission's workbook, for 121 countries and the table for all others</p></div>
+      <div class="card"><span class="k">570</span><p>benchmark codes for the free allocation, from the same source</p></div>
+      <div class="card"><span class="k">0.002</span><p>the margin within which the tests match the Commission's worked example for a screws and nuts factory</p></div>
+      <div class="card"><span class="k">182</span><p>automated tests, including the screens, which are clicked through on the real backend calls</p></div>
+    </div>
+    <p style="margin-top:18px"><a href="method.html">Read the method and the sources</a></p>
+  </div>
+</section>
+
+<section class="tint">
+  <div class="wrap">
+    <h2>Where to go next</h2>
+    <div class="grid g3">
+      <div class="card"><h3>Judge guide</h3><p>Install, load the sample exporter and follow a five-minute path through every feature, with the numbers you should see.</p><a class="more" href="guide.html">Open the guide</a></div>
+      <div class="card"><h3>Architecture</h3><p>The parts, the flows, the data model, the security of the supplier link, and how the app is tested and deployed.</p><a class="more" href="architecture.html">Open the architecture</a></div>
+      <div class="card"><h3>Method and sources</h3><p>The formulas, the factors by year, a worked example, and every official publication behind the numbers.</p><a class="more" href="method.html">Open the method</a></div>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap">
+    <div>
+      <p><b>Carbon Desk for Jira.</b> Built for Codegeist 2026 on Atlassian Forge, by Dhairya Patel and Harsh.</p>
+      <p>Sample data: EU values are official; factory and supplier figures are illustrative. Carbon Desk prepares numbers; it is not legal advice and does not replace an accredited verifier.</p>
+    </div>
+    <nav aria-label="Links">
+      <a href="guide.html">Judge guide</a><a href="architecture.html">Architecture</a><a href="method.html">Method</a><a href="demo/">Live preview</a>
+      <a data-link="video" hidden>Video</a><a data-link="devpost" hidden>Devpost</a><a data-link="repo" hidden>Source</a>
+    </nav>
+  </div>
+</footer>
+<script src="assets/config.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

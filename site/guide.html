@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Judge guide: Carbon Desk in five minutes</title>
+<meta name="description" content="Install Carbon Desk, load the sample exporter and follow a five-minute path through every feature, with the numbers you should see.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="Judge guide: Carbon Desk in five minutes">
+<meta property="og:description" content="Install Carbon Desk, load the sample exporter and follow a five-minute path through every feature, with the numbers you should see.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=Inter:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="assets/logo.svg" alt="" width="30" height="30">Carbon Desk</a>
+    <nav class="nav" aria-label="Pages">
+      <a href="./">Overview</a>
+      <a href="guide.html">Judge guide</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="method.html">Method</a>
+      <a href="demo/">Live preview</a>
+    </nav>
+  </div>
+</header>
+<div class="pagehead"><div class="wrap">
+  <p class="eyebrow">For judges</p>
+  <h1>Carbon Desk in five minutes</h1>
+  <p>Install the app, load the sample exporter, and follow one path through every feature. Each step says what you should see, with the exact numbers.</p>
+</div></div>
+
+<main id="main">
+<section>
+  <div class="wrap">
+    <div class="note info"><p><b>Short on time?</b> The <a href="demo/">live preview</a> runs the same screens and the same calculation in your browser, on the same sample. It covers steps 2, 3 and part of 5 below. Jira, the supplier form and the Rovo agent need the installed app.</p></div>
+    <h2>Before you start</h2>
+    <ul>
+      <li>A Jira Cloud site where you are a site administrator.</li>
+      <li>One Jira project of any kind, in which you can create work.</li>
+      <li>For step 6: Rovo enabled on the site.</li>
+    </ul>
+    <p data-needs="install"><a class="btn plain" data-link="install" hidden>Install Carbon Desk in Jira</a></p>
+    <p data-without="install">The installation link is on the Devpost submission.</p>
+  </div>
+</section>
+
+<section class="tint">
+  <div class="wrap">
+    <h2>The path</h2>
+    <ol class="steps">
+      <li>
+        <h3>Install and set up</h3>
+        <p class="time">1 minute</p>
+        <p>Open the installation link and install the app in Jira. Then open <kbd>Apps</kbd> &gt; <kbd>Carbon Desk</kbd>, fill in the set-up form and press <kbd>Save and start</kbd>.</p>
+        <div class="tablewrap"><table>
+          <thead><tr><th>Field</th><th>Enter</th></tr></thead>
+          <tbody>
+            <tr><td>Company name</td><td>Anything, for example <code>Harbor Fasteners</code></td></tr>
+            <tr><td>Country where the goods are made</td><td><code>India</code>. The sample figures below assume it; any country can be chosen.</td></tr>
+            <tr><td>Jira project</td><td>Any project you can create work in</td></tr>
+            <tr><td>Reporting year</td><td><code>2026</code></td></tr>
+            <tr><td>Certificate price</td><td>Leave empty. The latest published price, EUR 82.32, is used.</td></tr>
+          </tbody>
+        </table></div>
+      </li>
+      <li>
+        <h3>Load the sample exporter</h3>
+        <p class="time">30 seconds</p>
+        <p>Press <kbd>Load the sample exporter</kbd> on the Home screen.</p>
+        <div class="see"><p><b>You should see:</b> two suppliers, two products and two buyer requests, created through the same code a real user goes through, with their work items in your project. Everything carries a "Sample" tag, and "(sample)" in Jira. The first request opens by itself.</p></div>
+        <p>Later, <kbd>Home</kbd> shows the totals and a <b>Do this next</b> list that leads to the same place.</p>
+      </li>
+      <li>
+        <h3>See the number, then make it fall</h3>
+        <p class="time">1 minute</p>
+        <p>You are looking at <b>Nordbolt GmbH</b>, 100 t of Hex bolts M12.</p>
+        <div class="tablewrap"><table>
+          <thead><tr><th>What you see</th><th class="num">Value</th></tr></thead>
+          <tbody>
+            <tr><td>With no data (EU default)</td><td class="num">EUR 40,848</td></tr>
+            <tr><td>With your data (estimate)</td><td class="num">EUR 29,781</td></tr>
+            <tr><td>If supplier figures are verified</td><td class="num">EUR 14,067</td></tr>
+          </tbody>
+        </table></div>
+        <p>The yellow box says why it is an estimate: the factory's own fuel figures are not verified, so the buyer still pays on the default today.</p>
+        <p>Under <b>Data tasks</b>, "Wire rod from Mill A, scrap-based" is <b>Waiting for your check</b> and is already open: the supplier sent 0.25 t CO2e per tonne and a report. Click the Jira task link in it to see the supplier's answer as a comment and the proof file as an attachment. The file says plainly that it is a sample.</p>
+        <p>Press <kbd>Accept this figure</kbd>.</p>
+        <div class="see"><p><b>You should see:</b> the estimate fall to <b>EUR 14,067</b>, which is EUR 26,781 below the EU default. Open <b>How the number is made</b> at the bottom to see every part of the sum.</p></div>
+        <p>To see a number that counts today: press <kbd>View</kbd> on "Fuel burned in your factory", tick <b>An accredited verifier has checked these figures</b>, name a verifier and a report, and save. The label changes to <b>Declarable today (verified)</b>, and the Jira task records who made that statement.</p>
+      </li>
+      <li>
+        <h3>Be the supplier</h3>
+        <p class="time">1 minute</p>
+        <p>On "Wire rod from Mill B, blast furnace" press <kbd>Ask the supplier</kbd>, then <kbd>Make a new private link</kbd>, then <kbd>Open the supplier form</kbd>.</p>
+        <ul>
+          <li>The form needs no Jira account and works on a phone.</li>
+          <li>Answer "Yes, I have the figure", enter <code>0.3</code>, choose the scrap route, any plant name, India, "No" for verified, your name and a phone number, and send.</li>
+          <li>Back in Carbon Desk, press <kbd>Refresh</kbd> on the request.</li>
+        </ul>
+        <div class="see"><p><b>You should see:</b> Mill B's answer waiting for a check, and what the order would cost <b>if supplier figures are verified</b>. The estimate itself does not move: an unverified figure never replaces the EU default.</p></div>
+        <ul>
+          <li>Try the blast-furnace route with the same low figure: the reviewer is warned that the figure is very low for that route.</li>
+          <li>Open the link again after accepting an answer: it is closed. A changed or made-up link shows only "This link is not valid any more".</li>
+        </ul>
+      </li>
+      <li>
+        <h3>Act and report</h3>
+        <p class="time">1 minute</p>
+        <ul>
+          <li>Under <b>What would cut the cost most</b>, press <kbd>Create a Jira task for this</kbd> on the top action. A task appears under the request in Jira, with the euro amount and the proof needed.</li>
+          <li>Press <kbd>Attach the data sheet to the work item</kbd>, then open the work item in Jira. The PDF uses the field names of the European Commission's template and states on its first line whether it is an estimate.</li>
+          <li>Open a sample work item in Jira and press the <b>Carbon Desk</b> button under the title (or in Apps) to add the panel. It shows where the item stands.</li>
+          <li>Narrow the browser window, or open Jira on a phone: every screen reflows to one column.</li>
+        </ul>
+      </li>
+      <li>
+        <h3>Ask the agent</h3>
+        <p class="time">30 seconds</p>
+        <p>Open the <kbd>AI assistant</kbd> tab and press one of the questions: Rovo chat opens on the <b>Carbon Desk</b> agent with the question filled in. <kbd>Ask AI to explain this</kbd> on a request does the same for that request. Or open Rovo chat yourself and choose the Carbon Desk agent. Try:</p>
+        <ul class="asklist">
+          <li>Which carbon requests are due soon, and what is missing?</li>
+          <li>Explain the carbon number for Nordbolt.</li>
+          <li>What does the EU assume for CN 7318 15 88 with no data?</li>
+          <li>What if Mill B gave us 0.3 from a scrap furnace, with a verification report?</li>
+          <li>Create a Jira task for the top action.</li>
+        </ul>
+        <div class="see"><p><b>You should see:</b> answers built from the app's five tools. Every figure comes from the calculation, not from the model. For the last question the agent asks for a yes before it creates anything.</p></div>
+      </li>
+      <li>
+        <h3>Clean up</h3>
+        <p class="time">10 seconds</p>
+        <p><kbd>Settings</kbd> &gt; <kbd>Remove the sample data</kbd> deletes the sample from the app. The sample work items stay in Jira and can be deleted there.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section id="mcp">
+  <div class="wrap">
+    <h2>Connect an MCP client</h2>
+    <p class="sub">The same five tools are exposed through the <code>rovo:mcp</code> module. The address and these steps are also on the AI assistant tab of the app.</p>
+    <ol>
+      <li>A site administrator turns the tools on in Atlassian Administration: Apps, Sites, your site, Connected apps, Carbon Desk, View app details, Tools.</li>
+      <li>Connect an MCP client with OAuth sign-in. For example:</li>
+    </ol>
+    <div class="copy"><pre><code>claude mcp add --transport http carbon-desk https://mcp.atlassian.com/forge/ef6c4da8-efbc-4fb6-846d-4e6f58eacc4c</code></pre></div>
+    <p>If a tool answers that consent is needed, run it once in Rovo chat first. Four tools only read. The fifth creates a Jira task, and only after a clear yes.</p>
+  </div>
+</section>
+
+<section class="tint">
+  <div class="wrap">
+    <h2>Things worth trying</h2>
+    <div class="tablewrap"><table class="plain">
+      <thead><tr><th>Try</th><th>What should happen</th></tr></thead>
+      <tbody>
+        <tr><td>Products &gt; Add product, CN <code>7318 15</code>, "What does the EU assume?"</td><td>It asks for the exact code and offers the choices as buttons</td></tr>
+        <tr><td>The same with <code>7318 15 00</code> (a national export code)</td><td>It says this is not an EU code and offers the EU codes with the same first six digits</td></tr>
+        <tr><td>A request for 1,000 tonnes typed as <code>1,000</code></td><td>Refused: "could mean two things", write 1000</td></tr>
+        <tr><td>A product whose inputs add up to 0.2 tonnes per tonne</td><td>Refused: the mass balance is wrong</td></tr>
+        <tr><td>Supplier form: emissions <code>99</code>, or a <code>.exe</code> renamed to <code>.pdf</code></td><td>Refused with a plain message</td></tr>
+        <tr><td>Open the app as a user who cannot see the project</td><td>"You do not have access to the carbon work"</td></tr>
+        <tr><td>Open the app as a user who can only browse the project</td><td>Numbers are visible; no buttons that change anything</td></tr>
+      </tbody>
+    </table></div>
+    <h2 style="margin-top:44px">If something goes wrong</h2>
+    <div class="tablewrap"><table class="plain">
+      <thead><tr><th>You see</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>"Jira did not allow this"</td><td>The signed-in user cannot create work in the chosen project.</td></tr>
+        <tr><td>The Rovo agent is not listed</td><td>Rovo must be enabled on the site.</td></tr>
+        <tr><td>An MCP tool says consent is needed</td><td>Run the tool once in Rovo chat first.</td></tr>
+        <tr><td>Anything else</td><td>The sources, method and limits are on the <b>How it works</b> tab of the app and on the <a href="method.html">method page</a>.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap">
+    <div>
+      <p><b>Carbon Desk for Jira.</b> Built for Codegeist 2026 on Atlassian Forge, by Dhairya Patel and Harsh.</p>
+      <p>Sample data: EU values are official; factory and supplier figures are illustrative. Carbon Desk prepares numbers; it is not legal advice and does not replace an accredited verifier.</p>
+    </div>
+    <nav aria-label="Links">
+      <a href="guide.html">Judge guide</a><a href="architecture.html">Architecture</a><a href="method.html">Method</a><a href="demo/">Live preview</a>
+      <a data-link="video" hidden>Video</a><a data-link="devpost" hidden>Devpost</a><a data-link="repo" hidden>Source</a>
+    </nav>
+  </div>
+</footer>
+<script src="assets/config.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

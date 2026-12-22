@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="1200" height="600" role="img" aria-labelledby="t d">
+<title id="t">Three figures for one order</title>
+<desc id="d">For the sample order of 100 tonnes of bolts: EUR 40,848 with no data, EUR 29,781 with the factory&#x27;s own data, EUR 14,067 if supplier figures are verified.</desc>
+<style>
+:root { --bg:#ffffff; --ink:#172b4d; --soft:#505f79; --line:#8792a2; --frame:#c3cad5;
+  --app:#e3f6ec; --app-s:#1f9d67; --atl:#e9f2ff; --atl-s:#0c66e4; --per:#f4f5f7; --per-s:#8c95a3;
+  --ext:#fff4d1; --ext-s:#c99700; --sto:#f1edff; --sto-s:#6e5dc6; --ok:#1f845a; --warn:#a56a00; --bad:#c9372c; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0f1d2c; --ink:#e9eff6; --soft:#a9b7c7; --line:#7c8ea3; --frame:#3a4d63;
+  --app:#12352a; --app-s:#3dd68c; --atl:#10294d; --atl-s:#6fb1ff; --per:#1a2838; --per-s:#7f92a8;
+  --ext:#3a2e0c; --ext-s:#ffb020; --sto:#2a2350; --sto-s:#a99cf5; --ok:#3dd68c; --warn:#ffb020; --bad:#ff7a6b; } }
+svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+.bg { fill: var(--bg); }
+.t { fill: var(--ink); font-size: 17px; font-weight: 650; }
+.s { fill: var(--soft); font-size: 13.5px; }
+.m { fill: var(--soft); font-size: 12.5px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.h { fill: var(--ink); font-size: 22px; font-weight: 700; }
+.fl { fill: var(--soft); font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.al { fill: var(--ink); font-size: 13px; paint-order: stroke; stroke: var(--bg); stroke-width: 6px; stroke-linejoin: round; }
+.big { fill: var(--ink); font-size: 26px; font-weight: 700; }
+.box { stroke-width: 1.6; }
+.app { fill: var(--app); stroke: var(--app-s); } .atl { fill: var(--atl); stroke: var(--atl-s); }
+.per { fill: var(--per); stroke: var(--per-s); } .ext { fill: var(--ext); stroke: var(--ext-s); } .sto { fill: var(--sto); stroke: var(--sto-s); }
+.frame { fill: none; stroke: var(--frame); stroke-width: 1.6; stroke-dasharray: 7 6; }
+.arr { fill: none; stroke: var(--line); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.dash { stroke-dasharray: 6 6; }
+.head { fill: var(--line); }
+.life { stroke: var(--frame); stroke-width: 1.6; stroke-dasharray: 3 6; }
+.num { fill: var(--atl-s); } .numt { fill: var(--bg); font-size: 14px; font-weight: 700; }
+.ok { fill: var(--ok); } .warn { fill: var(--warn); } .bad { fill: var(--bad); }
+</style>
+<rect width="1200" height="600" rx="16" class="bg"/>
+<text x="40" y="50" class="h" text-anchor="start">certificates per tonne  =  embedded emissions (SEE)  −  free allocation (SEFA)</text>
+<text x="40" y="80" class="s" text-anchor="start">cost  =  certificates per tonne  ×  tonnes  ×  certificate price (EUR 82.32, Q3 2026)</text>
+<text x="40" y="134" class="t" text-anchor="start">With no data (EU default)</text>
+<rect x="40" y="146" width="620" height="44" rx="8" class="box ext"/>
+<text x="676" y="177" class="big" text-anchor="start">EUR 40,848</text>
+<text x="40" y="214" class="s" text-anchor="start">Nothing from the factory. The EU default value for the</text>
+<text x="40" y="233" class="s" text-anchor="start">good and the country, plus the 10% mark-up for 2026.</text>
+<text x="900" y="175" class="al" text-anchor="start">What the buyer pays today</text>
+<text x="40" y="276" class="t" text-anchor="start">With your data (estimate)</text>
+<rect x="40" y="288" width="452" height="44" rx="8" class="box atl"/>
+<text x="508" y="319" class="big" text-anchor="start">EUR 29,781</text>
+<text x="40" y="356" class="s" text-anchor="start">The factory&#x27;s own fuel and tonnes. Supplier figures only if</text>
+<text x="40" y="375" class="s" text-anchor="start">verified and accepted. The EU default for every other input.</text>
+<text x="900" y="317" class="al" text-anchor="start">Counts once your own data is verified</text>
+<text x="40" y="418" class="t" text-anchor="start">If supplier figures are verified</text>
+<rect x="40" y="430" width="214" height="44" rx="8" class="box app"/>
+<text x="270" y="461" class="big" text-anchor="start">EUR 14,067</text>
+<text x="40" y="498" class="s" text-anchor="start">As above, plus the suppliers&#x27; figures as if they</text>
+<text x="40" y="517" class="s" text-anchor="start">had been verified. Shown as a what-if only.</text>
+<text x="900" y="459" class="al" text-anchor="start">Never presented as declarable</text>
+<text x="40" y="572" class="s" text-anchor="start">Sample order: 100 t of hex bolts (CN 7318 15 88), made in India, 2026. EU values are official; the factory and supplier figures are illustrative.</text>
+</svg>

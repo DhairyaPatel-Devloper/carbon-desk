@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 770" width="1200" height="770" role="img" aria-labelledby="t d">
+<title id="t">Carbon Desk: the parts</title>
+<desc id="d">People at the top use four doors into one Forge app. The app&#x27;s backend holds the services, the calculation engine and the official EU data, and uses Jira, Forge storage and a scheduled trigger.</desc>
+<style>
+:root { --bg:#ffffff; --ink:#172b4d; --soft:#505f79; --line:#8792a2; --frame:#c3cad5;
+  --app:#e3f6ec; --app-s:#1f9d67; --atl:#e9f2ff; --atl-s:#0c66e4; --per:#f4f5f7; --per-s:#8c95a3;
+  --ext:#fff4d1; --ext-s:#c99700; --sto:#f1edff; --sto-s:#6e5dc6; --ok:#1f845a; --warn:#a56a00; --bad:#c9372c; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0f1d2c; --ink:#e9eff6; --soft:#a9b7c7; --line:#7c8ea3; --frame:#3a4d63;
+  --app:#12352a; --app-s:#3dd68c; --atl:#10294d; --atl-s:#6fb1ff; --per:#1a2838; --per-s:#7f92a8;
+  --ext:#3a2e0c; --ext-s:#ffb020; --sto:#2a2350; --sto-s:#a99cf5; --ok:#3dd68c; --warn:#ffb020; --bad:#ff7a6b; } }
+svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+.bg { fill: var(--bg); }
+.t { fill: var(--ink); font-size: 17px; font-weight: 650; }
+.s { fill: var(--soft); font-size: 13.5px; }
+.m { fill: var(--soft); font-size: 12.5px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.h { fill: var(--ink); font-size: 22px; font-weight: 700; }
+.fl { fill: var(--soft); font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.al { fill: var(--ink); font-size: 13px; paint-order: stroke; stroke: var(--bg); stroke-width: 6px; stroke-linejoin: round; }
+.big { fill: var(--ink); font-size: 26px; font-weight: 700; }
+.box { stroke-width: 1.6; }
+.app { fill: var(--app); stroke: var(--app-s); } .atl { fill: var(--atl); stroke: var(--atl-s); }
+.per { fill: var(--per); stroke: var(--per-s); } .ext { fill: var(--ext); stroke: var(--ext-s); } .sto { fill: var(--sto); stroke: var(--sto-s); }
+.frame { fill: none; stroke: var(--frame); stroke-width: 1.6; stroke-dasharray: 7 6; }
+.arr { fill: none; stroke: var(--line); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.dash { stroke-dasharray: 6 6; }
+.head { fill: var(--line); }
+.life { stroke: var(--frame); stroke-width: 1.6; stroke-dasharray: 3 6; }
+.num { fill: var(--atl-s); } .numt { fill: var(--bg); font-size: 14px; font-weight: 700; }
+.ok { fill: var(--ok); } .warn { fill: var(--warn); } .bad { fill: var(--bad); }
+</style>
+<rect width="1200" height="770" rx="16" class="bg"/>
+<rect x="40" y="30" width="250" height="92" rx="12" class="box per"/>
+<text x="56" y="58" class="t" text-anchor="start">Exporter&#x27;s team</text>
+<text x="56" y="79" class="s" text-anchor="start">in Jira, on a computer</text>
+<text x="56" y="98" class="s" text-anchor="start">or a phone</text>
+<rect x="330" y="30" width="250" height="92" rx="12" class="box per"/>
+<text x="346" y="58" class="t" text-anchor="start">Supplier (a mill)</text>
+<text x="346" y="79" class="s" text-anchor="start">no Jira account,</text>
+<text x="346" y="98" class="s" text-anchor="start">opens a private link</text>
+<rect x="620" y="30" width="250" height="92" rx="12" class="box per"/>
+<text x="636" y="58" class="t" text-anchor="start">EU buyer</text>
+<text x="636" y="79" class="s" text-anchor="start">gets the data sheet</text>
+<text x="636" y="98" class="s" text-anchor="start">with the proof trail</text>
+<rect x="910" y="30" width="250" height="92" rx="12" class="box atl"/>
+<text x="926" y="58" class="t" text-anchor="start">Rovo chat, MCP clients</text>
+<text x="926" y="79" class="s" text-anchor="start">through Rovo and the</text>
+<text x="926" y="98" class="s" text-anchor="start">Atlassian MCP server</text>
+<rect x="20" y="160" width="1160" height="400" rx="18" class="frame"/>
+<text x="185" y="186" class="fl" text-anchor="start">Carbon Desk: one Forge app</text>
+<rect x="40" y="200" width="250" height="112" rx="12" class="box app"/>
+<text x="56" y="228" class="t" text-anchor="start">Screens</text>
+<text x="56" y="249" class="s" text-anchor="start">Custom UI: the app page</text>
+<text x="56" y="268" class="s" text-anchor="start">and the work item panel</text>
+<text x="56" y="287" class="m" text-anchor="start">globalPage, issuePanel</text>
+<rect x="330" y="200" width="250" height="112" rx="12" class="box app"/>
+<text x="346" y="228" class="t" text-anchor="start">Supplier form</text>
+<text x="346" y="249" class="s" text-anchor="start">A public page for one</text>
+<text x="346" y="268" class="s" text-anchor="start">supplier and one request</text>
+<text x="346" y="287" class="m" text-anchor="start">webtrigger</text>
+<rect x="620" y="200" width="250" height="112" rx="12" class="box app"/>
+<text x="636" y="228" class="t" text-anchor="start">Data sheet</text>
+<text x="636" y="249" class="s" text-anchor="start">PDF and CSV, attached</text>
+<text x="636" y="268" class="s" text-anchor="start">to the Jira work item</text>
+<text x="636" y="287" class="m" text-anchor="start">services/report, services/pdf</text>
+<rect x="910" y="200" width="250" height="112" rx="12" class="box app"/>
+<text x="926" y="228" class="t" text-anchor="start">Agent tools</text>
+<text x="926" y="249" class="s" text-anchor="start">Five tools: four read,</text>
+<text x="926" y="268" class="s" text-anchor="start">one creates a task</text>
+<text x="926" y="287" class="m" text-anchor="start">rovo:agent, action, rovo:mcp</text>
+<path d="M165.0 122 L165.0 198" class="arr"/>
+<path d="M165.0 198 L170.0 187.0 L160.0 187.0 Z" class="head"/>
+<path d="M455.0 122 L455.0 198" class="arr"/>
+<path d="M455.0 198 L460.0 187.0 L450.0 187.0 Z" class="head"/>
+<path d="M745.0 200 L745.0 124" class="arr"/>
+<path d="M745.0 124 L740.0 135.0 L750.0 135.0 Z" class="head"/>
+<path d="M1035.0 122 L1035.0 198" class="arr"/>
+<path d="M1035.0 198 L1040.0 187.0 L1030.0 187.0 Z" class="head"/>
+<rect x="40" y="356" width="1120" height="176" rx="12" class="box app"/>
+<text x="56" y="384" class="t" text-anchor="start">Backend: Forge functions (Node.js 22)</text>
+<text x="56" y="404" class="s" text-anchor="start">The same code serves the screens, the form, the reminder, the agent and the tests.</text>
+<rect x="56" y="420" width="330" height="96" rx="12" class="box per"/>
+<text x="72" y="448" class="t" text-anchor="start">Services</text>
+<text x="72" y="469" class="s" text-anchor="start">requests, suppliers, products,</text>
+<text x="72" y="488" class="s" text-anchor="start">results, reports, reminders</text>
+<rect x="410" y="420" width="330" height="96" rx="12" class="box per"/>
+<text x="426" y="448" class="t" text-anchor="start">Calculation engine</text>
+<text x="426" y="469" class="s" text-anchor="start">plain JavaScript, no Forge imports,</text>
+<text x="426" y="488" class="s" text-anchor="start">tested on the Commission&#x27;s examples</text>
+<rect x="764" y="420" width="380" height="96" rx="12" class="box ext"/>
+<text x="780" y="448" class="t" text-anchor="start">Official EU data, bundled</text>
+<text x="780" y="469" class="s" text-anchor="start">10,910 default values, 570 benchmark</text>
+<text x="780" y="488" class="s" text-anchor="start">codes, from the Commission&#x27;s workbooks</text>
+<path d="M386 468 L408 468" class="arr"/>
+<path d="M408 468 L397.0 463.0 L397.0 473.0 Z" class="head"/>
+<path d="M740 468 L762 468" class="arr"/>
+<path d="M762 468 L751.0 463.0 L751.0 473.0 Z" class="head"/>
+<path d="M165.0 312 L165.0 354" class="arr"/>
+<path d="M165.0 354 L170.0 343.0 L160.0 343.0 Z" class="head"/>
+<path d="M455.0 312 L455.0 354" class="arr"/>
+<path d="M455.0 354 L460.0 343.0 L450.0 343.0 Z" class="head"/>
+<path d="M745.0 312 L745.0 354" class="arr"/>
+<path d="M745.0 354 L750.0 343.0 L740.0 343.0 Z" class="head"/>
+<path d="M1035.0 312 L1035.0 354" class="arr"/>
+<path d="M1035.0 354 L1040.0 343.0 L1030.0 343.0 Z" class="head"/>
+<rect x="20" y="600" width="1160" height="150" rx="18" class="frame"/>
+<text x="38" y="626" class="fl" text-anchor="start">Atlassian platform</text>
+<rect x="40" y="640" width="350" height="92" rx="12" class="box atl"/>
+<text x="56" y="668" class="t" text-anchor="start">Jira</text>
+<text x="56" y="689" class="s" text-anchor="start">work items, tasks, comments,</text>
+<text x="56" y="708" class="s" text-anchor="start">attachments, permissions (REST API)</text>
+<rect x="425" y="640" width="350" height="92" rx="12" class="box atl"/>
+<text x="441" y="668" class="t" text-anchor="start">Forge storage</text>
+<text x="441" y="689" class="s" text-anchor="start">key-value records; only the hash</text>
+<text x="441" y="708" class="s" text-anchor="start">of a supplier link is kept</text>
+<rect x="810" y="640" width="350" height="92" rx="12" class="box atl"/>
+<text x="826" y="668" class="t" text-anchor="start">Scheduled trigger</text>
+<text x="826" y="689" class="s" text-anchor="start">runs the reminder once a day;</text>
+<text x="826" y="708" class="s" text-anchor="start">comments on tasks close to due</text>
+<path d="M215 532 L215 638" class="arr"/>
+<path d="M215 638 L220.0 627.0 L210.0 627.0 Z" class="head"/>
+<path d="M215 532 L210.0 543.0 L220.0 543.0 Z" class="head"/>
+<path d="M600 532 L600 638" class="arr"/>
+<path d="M600 638 L605.0 627.0 L595.0 627.0 Z" class="head"/>
+<path d="M600 532 L595.0 543.0 L605.0 543.0 Z" class="head"/>
+<path d="M985 638 L985 534" class="arr"/>
+<path d="M985 534 L980.0 545.0 L990.0 545.0 Z" class="head"/>
+</svg>
