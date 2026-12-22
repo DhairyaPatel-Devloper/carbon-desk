@@ -123,7 +123,7 @@ is plain arithmetic, so the same input always gives the same answer.
   [docs/SOURCES.md](docs/SOURCES.md).
 - **Checked against the Commission's worked example** (Guidance No. 5d, a screws and nuts factory):
   the tests match it within 0.002.
-- **More than 190 automated tests.** They include the screens, clicked through with the real backend calls on
+- **More than 200 automated tests.** They include the screens, clicked through with the real backend calls on
   a stand-in for Jira.
 - **Checked on the real platform.** A smoke check runs inside Forge on a Jira site: storage, Jira
   calls, the public form with a file upload. The last recorded run is in [docs/SMOKE_LOG.md](docs/SMOKE_LOG.md).
@@ -177,7 +177,7 @@ npm run site      # builds the demo into site/demo
 ```
 
 Deploys go through GitHub Actions; see [docs/ENVIRONMENTS.md](docs/ENVIRONMENTS.md). Production is at
-version 2.1.0.
+version 2.2.0.
 
 ## Project structure
 
