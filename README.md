@@ -53,7 +53,7 @@ number**, in tonnes of CO2 per tonne of product. The high assumed amount is the 
 
 ## Screens
 
-These are the app's own screens on its sample data, taken from the browser demo.
+These are the app's own screens, mill's form and report on its sample data, captured outside Jira.
 
 **The order.** Three bills at the top, then who still owes which figure. Mill A has answered and
 its proof is waiting to be checked.
