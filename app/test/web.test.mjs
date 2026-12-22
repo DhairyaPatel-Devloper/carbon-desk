@@ -222,3 +222,14 @@ test('the manifest ships the built screens, and the build has what Jira needs', 
     assert.equal(js.includes('node:crypto') || js.includes('COUNTRY_DEFAULTS'), false, 'no server code in the screens');
   }
 });
+
+test('the docs site preview: its stand-in for node:crypto agrees with Node', async () => {
+  // The hash the preview uses in place of node:crypto must agree with Node's.
+  const { createHash: nodeHash } = await import('node:crypto');
+  const { createHash, randomBytes } = await import('../scripts/site/crypto-shim.mjs');
+  for (const text of ['', 'abc', 'x'.repeat(55), 'x'.repeat(56), 'x'.repeat(64), 'héllo'.repeat(500)]) {
+    assert.equal(createHash('sha256').update(text).digest('hex'), nodeHash('sha256').update(text).digest('hex'));
+  }
+  assert.match(randomBytes(32).toString('base64url'), /^[A-Za-z0-9_-]{43}$/);
+  assert.match(randomBytes(6).toString('hex'), /^[0-9a-f]{12}$/);
+});

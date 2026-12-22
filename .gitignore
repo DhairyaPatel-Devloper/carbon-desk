@@ -23,3 +23,6 @@ tools/.cache/
 # Python caches
 __pycache__/
 *.pyc
+
+# The live preview on the docs site is built by `npm run site` (in app/)
+site/demo/

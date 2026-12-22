@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture: Carbon Desk for Jira</title>
+<meta name="description" content="The parts of Carbon Desk, the life of a request, the supplier form, the Rovo agent and MCP tools, the data model, security, tests and the pipeline, with diagrams.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="Architecture: Carbon Desk for Jira">
+<meta property="og:description" content="The parts of Carbon Desk, the life of a request, the supplier form, the Rovo agent and MCP tools, the data model, security, tests and the pipeline, with diagrams.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=Inter:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="assets/logo.svg" alt="" width="30" height="30">Carbon Desk</a>
+    <nav class="nav" aria-label="Pages">
+      <a href="./">Overview</a>
+      <a href="guide.html">Judge guide</a>
+      <a href="architecture.html">Architecture</a>
+      <a href="method.html">Method</a>
+      <a href="demo/">Live preview</a>
+    </nav>
+  </div>
+</header>
+<div class="pagehead"><div class="wrap">
+  <p class="eyebrow">How it is built</p>
+  <h1>Architecture</h1>
+  <p>Carbon Desk is one Forge app. Everything runs on Atlassian, the app calls no outside service, and the official data it needs is bundled with it.</p>
+</div></div>
+
+<main id="main">
+<section style="padding:26px 0 18px">
+  <div class="wrap">
+    <ul class="toc">
+      <li><a href="#parts">The parts</a></li><li><a href="#request">One request</a></li><li><a href="#supplier">The supplier form</a></li><li><a href="#number">The number</a></li>
+      <li><a href="#agent">Agent and MCP</a></li><li><a href="#data">Data model</a></li><li><a href="#security">Security and privacy</a></li><li><a href="#code">Code and tests</a></li><li><a href="#pipeline">Pipeline</a></li><li><a href="#decisions">Decisions</a></li>
+    </ul>
+  </div>
+</section>
+
+<section id="parts">
+  <div class="wrap">
+    <h2>The parts</h2>
+    <p class="sub">Four doors lead into one backend. The backend holds the services, the calculation engine and the official EU data, and uses Jira, Forge storage and a scheduled trigger.</p>
+    <figure class="diagram">
+      <div class="scroll"><a href="assets/diagrams/overview.svg"><img src="assets/diagrams/overview.svg" alt="The exporter's team uses the screens, a supplier uses the public form, the EU buyer receives the data sheet, and Rovo chat and MCP clients use the agent tools. All four reach one backend of Forge functions that holds the services, the calculation engine and the bundled EU data. The backend uses Jira, Forge storage and a scheduled trigger." width="1200" height="770"></a></div>
+      <figcaption><span>Carbon Desk and the Atlassian platform</span><span class="swipe">Swipe sideways, or tap to open</span></figcaption>
+    </figure>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Part</th><th>Forge module</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td>Main app</td><td><code>jira:globalPage</code> (Custom UI)</td><td>Home, requests, products, suppliers, AI assistant, how it works, settings</td></tr>
+        <tr><td>Request panel</td><td><code>jira:issuePanel</code> (Custom UI)</td><td>Status of a carbon request on its Jira work item</td></tr>
+        <tr><td>Supplier form</td><td><code>webtrigger</code></td><td>A public page for one supplier and one request, opened with a private link</td></tr>
+        <tr><td>Daily reminder</td><td><code>scheduledTrigger</code></td><td>Comments on open tasks 7, 3, 1 and 0 days before the due date and every third day after it (for a month), and on supplier answers that wait for a check</td></tr>
+        <tr><td>Agent</td><td><code>rovo:agent</code>, <code>action</code>, <code>rovo:skill</code></td><td>Answers questions by calling the engine and the stored data</td></tr>
+        <tr><td>Tools for other agents</td><td><code>rovo:mcp</code></td><td>The same five tools as MCP tools: four read, one creates a Jira task after a clear yes</td></tr>
+        <tr><td>Backend</td><td><code>function</code></td><td>Resolver for the screens; handlers for the form, the reminder and the actions</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section id="request" class="tint">
+  <div class="wrap">
+    <h2>The life of one request</h2>
+    <figure class="diagram">
+      <div class="scroll"><a href="assets/diagrams/request-flow.svg"><img src="assets/diagrams/request-flow.svg" alt="Eight steps from the buyer's question to the data sheet." width="1200" height="520" loading="lazy"></a></div>
+      <figcaption><span>From the buyer's question to the data sheet</span><span class="swipe">Swipe sideways, or tap to open</span></figcaption>
+    </figure>
+    <div class="grid g3">
+      <div class="card"><h3>Create a request</h3><p>Screen, resolver, <code>createRequest</code>. The record is stored, the Jira work item is created as the signed-in user, then one task per data owner, side by side, and the link tokens.</p></div>
+      <div class="card"><h3>A supplier answers</h3><p>The web trigger checks the token hash and expiry and serves the form. The answer is validated and stored, the file is attached to the supplier's Jira task with a comment, and the task moves to in progress. It moves to done when someone accepts the answer.</p></div>
+      <div class="card"><h3>The result</h3><p><code>computeResult</code> builds the engine input from stored data, then <code>compare</code>, <code>trajectory</code> and <code>whatIf</code> return the numbers with their sources.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="supplier">
+  <div class="wrap">
+    <h2>The supplier form</h2>
+    <p class="sub">The supplier has no Jira account, so the form is the app's only public door. It is built to give away nothing and to trust nothing.</p>
+    <figure class="diagram">
+      <div class="scroll"><a href="assets/diagrams/supplier-form.svg"><img src="assets/diagrams/supplier-form.svg" alt="Sequence: a team member asks Carbon Desk for a private link; a random token is made and only its hash stored; the link is sent to the supplier outside the app; the supplier opens the form and sends a figure and proof; the server checks it again and files it on the Jira task as the app; a team member accepts it and the number is recalculated." width="1200" height="860" loading="lazy"></a></div>
+      <figcaption><span>How a supplier answers without a Jira account</span><span class="swipe">Swipe sideways, or tap to open</span></figcaption>
+    </figure>
+    <div class="grid g2">
+      <div class="card"><h3>The link</h3><p>A random 256-bit token; only its SHA-256 hash is stored. It opens one task of one request. It stops working after 21 days, when a new link is made, when the answer is accepted, or when the request is removed. A wrong or old link always gets the same "not valid" page.</p></div>
+      <div class="card"><h3>What a supplier sends</h3><p>Everything is checked again on the server: numbers in range, country and production route from the official lists. A file must begin and end like a PDF, JPEG or PNG and be under 3 MB. A link takes at most 20 answers.</p></div>
+      <div class="card"><h3>The page</h3><p>No outside scripts, images or frames (strict Content-Security-Policy), never cached, no referrer. It shows the asking company, the material and its customs code, the year and the due date, and nothing about other suppliers.</p></div>
+      <div class="card"><h3>What counts</h3><p>Nothing a supplier types changes the declarable number by itself. A figure counts only when the supplier calls it verified, a proof file for that very answer is attached, and someone on the team accepts it.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="number" class="tint">
+  <div class="wrap">
+    <h2>The number</h2>
+    <p class="sub">The engine is plain JavaScript with no Forge imports. It returns three figures for every request and says which of them can be declared.</p>
+    <figure class="diagram">
+      <div class="scroll"><a href="assets/diagrams/three-figures.svg"><img src="assets/diagrams/three-figures.svg" alt="Three bars for the sample order: EUR 40,848 with no data, EUR 29,781 with the factory's own data, EUR 14,067 if supplier figures are verified." width="1200" height="600" loading="lazy"></a></div>
+      <figcaption><span>Three figures for one order</span><span class="swipe">Swipe sideways, or tap to open</span></figcaption>
+    </figure>
+    <p>The formulas, the factors by year and a worked example are on the <a href="method.html">method page</a>.</p>
+  </div>
+</section>
+
+<section id="agent">
+  <div class="wrap">
+    <h2>The Rovo agent and the MCP tools</h2>
+    <p class="sub">One set of five tools serves both. They call the same services and the same engine as the screens, under the asking person's own Jira permissions.</p>
+    <figure class="diagram">
+      <div class="scroll"><a href="assets/diagrams/agent-mcp.svg"><img src="assets/diagrams/agent-mcp.svg" alt="A person in Rovo chat reaches the Carbon Desk agent; an outside MCP client reaches the Atlassian MCP server. Both call the same five tools: list-carbon-requests, explain-carbon-request, eu-default-lookup, what-if-supplier-figure and create-carbon-task. The tools call the same services and engine as the screens." width="1200" height="600" loading="lazy"></a></div>
+      <figcaption><span>Two ways in, one set of tools</span><span class="swipe">Swipe sideways, or tap to open</span></figcaption>
+    </figure>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Tool</th><th>What it returns</th><th>Writes?</th></tr></thead>
+      <tbody>
+        <tr><td><code>list-carbon-requests</code></td><td>Open requests with due dates, data progress, cost with the EU default and with own data</td><td>No</td></tr>
+        <tr><td><code>explain-carbon-request</code></td><td>One request: both costs and whether the number counts today, missing data, supplier answers, actions ranked by euro per tonne</td><td>No</td></tr>
+        <tr><td><code>eu-default-lookup</code></td><td>What the EU assumes for a good with no data: default value, mark-up, benchmark, certificates and cost per tonne</td><td>No</td></tr>
+        <tr><td><code>what-if-supplier-figure</code></td><td>What a request would cost if one supplier gave a verified figure. A calculation only</td><td>No</td></tr>
+        <tr><td><code>create-carbon-task</code></td><td>Creates a Jira task under a request for one of its ranked actions</td><td>Yes, only after a clear yes</td></tr>
+      </tbody>
+    </table></div>
+    <p>The agent's instructions tell it to use the tools for every figure and never to make one up. The app itself calls no AI model. The MCP tools are off until a site administrator turns them on.</p>
+  </div>
+</section>
+
+<section id="data" class="tint">
+  <div class="wrap">
+    <h2>Data model</h2>
+    <p class="sub">Forge key-value storage, one record per thing. Proof files and data sheets are not stored by the app; they are attachments on the Jira work items.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Key</th><th>Value</th></tr></thead>
+      <tbody>
+        <tr><td><code>settings</code></td><td>Factory name and country, reporting year, certificate price, Jira project</td></tr>
+        <tr><td><code>product:&lt;id&gt;</code></td><td>Name, CN code, inputs: material, where it comes from, supplier, input CN code, tonnes per tonne</td></tr>
+        <tr><td><code>supplier:&lt;id&gt;</code></td><td>Name, contact, country</td></tr>
+        <tr><td><code>request:&lt;id&gt;</code></td><td>Buyer, a copy of the product as it was, quantity, year, due date, country and price as they were, Jira key, ids of its tasks, action tasks, data sheets</td></tr>
+        <tr><td><code>task:&lt;requestId&gt;:&lt;id&gt;</code></td><td>One data task: kind, Jira key, status, the data entered or the supplier's answer, proof files, link hash</td></tr>
+        <tr><td><code>token:&lt;hash&gt;</code></td><td>Request id, task id, expiry. The link token itself is never stored, only its SHA-256</td></tr>
+        <tr><td><code>issue:&lt;id&gt;</code>, <code>issuekey:&lt;KEY&gt;</code></td><td>Which request and task a Jira work item belongs to</td></tr>
+        <tr><td><code>reminded:&lt;requestId&gt;:&lt;taskId&gt;</code></td><td>The last reminder stage sent, kept apart so a reminder never rewrites a task</td></tr>
+        <tr><td><code>lock:&lt;name&gt;</code></td><td>A short lock around read, change, write, so a supplier's upload, a colleague's acceptance and the daily reminder cannot undo each other</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section id="security">
+  <div class="wrap">
+    <h2>Security and privacy</h2>
+    <div class="grid g2">
+      <div class="card"><h3>Jira's permissions decide</h3><p>Screens act as the signed-in user, so Jira refuses anything that user may not do. Browsing the project shows the numbers; creating work allows changes; settings need an administrator.</p></div>
+      <div class="card"><h3>Nothing leaves Atlassian</h3><p>No server of our own, no database of our own, no analytics, no outside API, no AI model call. The only thing that leaves Jira is the page a supplier sees on their own private link.</p></div>
+      <div class="card"><h3>Two things act as the app</h3><p>Storing a supplier's answer (comment, proof file, status) and the daily reminder comment, because no user is signed in at that moment.</p></div>
+      <div class="card"><h3>Reviewed before submission</h3><p>A security review and a quality review were run against the code, twice. The findings were fixed or listed as known, with regression tests for the attacks.</p></div>
+    </div>
+    <h3>Permissions the app asks for</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Scope</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td><code>storage:app</code></td><td>Keep the records listed above</td></tr>
+        <tr><td><code>read:jira-work</code></td><td>List projects and work types, read a work item's workflow, check the user's permissions</td></tr>
+        <tr><td><code>write:jira-work</code></td><td>Create work items and tasks, add comments, attach files, move a task to in progress or done</td></tr>
+        <tr><td><code>read:jira-user</code></td><td>Show the name of the person who entered or accepted a figure</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section id="code" class="tint">
+  <div class="wrap">
+    <h2>Code and tests</h2>
+    <pre><code>app/
+  manifest.yml
+  src/
+    index.js          entry points for Forge (resolver, web trigger, scheduled trigger, actions)
+    resolvers.mjs     every call the screens make; no Forge imports, so tests run the real calls
+    engine/           the calculation: plain JavaScript, fully unit tested
+    data/             official EU values, generated by tools/
+    services/         settings, products, suppliers, requests, results, report, reminders, sample
+    store/            storage layer over Forge storage, with an in-memory twin for tests
+    jira/             the few Jira REST calls the app makes
+    supplier-form/    token handling and the HTML of the public form
+    agent/            the five tools behind the Rovo actions and MCP
+    web/              the screens (React, one stylesheet), built into web-build/
+  test/               182 tests (node:test)
+tools/                import scripts for the Commission's workbooks, the CI helper
+site/                 this site</code></pre>
+    <div class="note ok"><p><b>The rule that keeps it testable:</b> outside the screens, only the Forge entry points (<code>index.js</code> and the development-only <code>selftest.js</code>), <code>store/forge-store.js</code> and <code>jira/forge-transport.js</code> import Forge packages. Services take a store and a Jira client as arguments, so the same code runs in Forge, in the tests, in the local preview and in the live preview on this site.</p></div>
+    <div class="grid g2">
+      <div class="card"><h3>Engine</h3><p>Unit tests with hand-worked numbers and the Commission's worked examples, matched within 0.002.</p></div>
+      <div class="card"><h3>Services and form</h3><p>Unit tests on an in-memory store and a stand-in Jira at the transport level, so the real client code is tested.</p></div>
+      <div class="card"><h3>Screens</h3><p>Rendered in the tests with the real backend calls and clicked through: load the sample, accept a figure, create a task.</p></div>
+      <div class="card"><h3>The deployed app</h3><p>A smoke check runs inside Forge on a real Jira site: storage, Jira calls as the app, and the public form from outside with a file upload.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="pipeline">
+  <div class="wrap">
+    <h2>Pipeline</h2>
+    <p class="sub">Nobody needs a laptop with the Forge CLI. The Atlassian token never leaves GitHub's secret store.</p>
+    <figure class="diagram">
+      <div class="scroll"><a href="assets/diagrams/pipeline.svg"><img src="assets/diagrams/pipeline.svg" alt="Issue, branch and pull request, CI with lint and 182 tests, merge to main, deploy to development through GitHub Actions, smoke check, production deploy by explicit command, and the sharing link for judges." width="1200" height="420" loading="lazy"></a></div>
+      <figcaption><span>From an issue to the judges' install</span><span class="swipe">Swipe sideways, or tap to open</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="decisions" class="tint">
+  <div class="wrap">
+    <h2>Decisions and their price</h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Decision</th><th>Why</th><th>What it cost</th></tr></thead>
+      <tbody>
+        <tr><td>A public form for suppliers</td><td>A mill will not make a Jira account to answer one question</td><td>The app cannot carry the Runs on Atlassian badge, because Forge excludes apps with such a page. It still uses only Atlassian compute and storage.</td></tr>
+        <tr><td>Our own screens (Custom UI)</td><td>The first screens used Jira's standard components and were crowded, worst of all on a phone</td><td>A build step, and theme handling of our own</td></tr>
+        <tr><td>An engine with no Forge code</td><td>The method had to be checked against the Commission's examples before any screen existed</td><td>A thin wiring layer between Forge and the services</td></tr>
+        <tr><td>Official data bundled with the app</td><td>No outside call at run time; every value has a source and a file hash</td><td>A new release when the Commission publishes new values</td></tr>
+        <tr><td>No AI model call in the app</td><td>A carbon number must be calculated, not generated. The agent explains figures; it never makes them</td><td>The agent needs Rovo on the site</td></tr>
+        <tr><td>An estimate is never called a saving</td><td>A number counts only when the factory's own data is verified. Until then the gap is shown as "below the EU default"</td><td>Less dramatic screens, and more honest ones</td></tr>
+      </tbody>
+    </table></div>
+    <h3>Limits</h3>
+    <ul>
+      <li>Results are estimates until an accredited verifier has checked the underlying data. Carbon Desk does not check verification reports.</li>
+      <li>Indirect (electricity) emissions, the Article 9 carbon price deduction, biomass fuels and process emissions from materials are not calculated in this version.</li>
+      <li>Carbon Desk prepares numbers. It does not replace an accredited verifier or the importer's CBAM declarant, and it files nothing with any authority.</li>
+    </ul>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap">
+    <div>
+      <p><b>Carbon Desk for Jira.</b> Built for Codegeist 2026 on Atlassian Forge, by Dhairya Patel and Harsh.</p>
+      <p>Sample data: EU values are official; factory and supplier figures are illustrative. Carbon Desk prepares numbers; it is not legal advice and does not replace an accredited verifier.</p>
+    </div>
+    <nav aria-label="Links">
+      <a href="guide.html">Judge guide</a><a href="architecture.html">Architecture</a><a href="method.html">Method</a><a href="demo/">Live preview</a>
+      <a data-link="video" hidden>Video</a><a data-link="devpost" hidden>Devpost</a><a data-link="repo" hidden>Source</a>
+    </nav>
+  </div>
+</footer>
+<script src="assets/config.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>
