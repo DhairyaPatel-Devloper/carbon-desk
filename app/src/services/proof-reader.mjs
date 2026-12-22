@@ -27,18 +27,17 @@ export function findFigure(pages, value) {
   return null;
 }
 
+// The reader's core is imported directly: the package's front door also looks for a file that
+// is not installed, and Forge's packager stops on that.
 async function pagesOf(bytes) {
-  const { extractText, getDocumentProxy } = await import('unpdf');
-  const pdf = await getDocumentProxy(new Uint8Array(bytes), { verbosity: 0 });
-  if (pdf.numPages > MAX_PAGES) {
-    const pages = [];
-    for (let i = 1; i <= MAX_PAGES; i += 1) {
-      const content = await (await pdf.getPage(i)).getTextContent();
-      pages.push(content.items.map((x) => x.str || '').join(' '));
-    }
-    return pages;
+  const { getDocument } = await import(/* webpackMode: "eager" */ 'unpdf/pdfjs');
+  const pdf = await getDocument({ data: new Uint8Array(bytes), verbosity: 0, isEvalSupported: false, useSystemFonts: true }).promise;
+  const pages = [];
+  for (let i = 1; i <= Math.min(pdf.numPages, MAX_PAGES); i += 1) {
+    const content = await (await pdf.getPage(i)).getTextContent();
+    pages.push(content.items.map((x) => `${x.str || ''}${x.hasEOL ? '\n' : ''}`).join(''));
   }
-  return (await extractText(pdf, { mergePages: false })).text;
+  return pages;
 }
 
 // proof: { contentType, bytes }. Never throws and never takes long: an unreadable file is just "unreadable".
