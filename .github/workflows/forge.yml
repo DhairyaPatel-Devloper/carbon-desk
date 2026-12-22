@@ -81,7 +81,7 @@ jobs:
         if: steps.secrets.outputs.missing == 'false'
         run: |
           npm install --global @forge/cli@16 >/dev/null 2>&1
-          cd app && npm ci
+          cd app && npm ci && npm run build
 
       - name: Tests
         if: steps.secrets.outputs.missing == 'false' && steps.cmd.outputs.command == 'deploy'

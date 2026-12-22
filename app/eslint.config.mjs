@@ -3,7 +3,7 @@ import react from 'eslint-plugin-react';
 import globals from 'globals';
 
 export default [
-  { ignores: ['node_modules/**', 'dist/**', 'src/data/**'] },
+  { ignores: ['node_modules/**', 'dist/**', 'src/data/**', 'web-build/**', 'web-build-preview/**', '.web-test/**'] },
   js.configs.recommended,
   {
     files: ['**/*.js', '**/*.mjs', '**/*.jsx'],
@@ -24,4 +24,6 @@ export default [
       'no-console': 'off',
     },
   },
+  // The screens run in the browser, inside Jira's frame.
+  { files: ['src/web/**', 'scripts/preview/bridge.js'], languageOptions: { globals: { ...globals.browser } } },
 ];

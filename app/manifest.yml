@@ -4,7 +4,6 @@ modules:
       resource: main
       resolver:
         function: resolver
-      render: native
       title: Carbon Desk
       icon: resource:assets;icon.svg
   jira:issuePanel:
@@ -12,7 +11,6 @@ modules:
       resource: panel
       resolver:
         function: resolver
-      render: native
       title: Carbon Desk
       icon: resource:assets;icon.svg
   rovo:agent:
@@ -221,10 +219,11 @@ modules:
     - key: agent-task-fn
       handler: index.agentCreateTask
 resources:
+  # Built from src/web by `npm run build` (the deploy pipeline runs it).
   - key: main
-    path: src/frontend/index.jsx
+    path: web-build/main
   - key: panel
-    path: src/frontend/panel.jsx
+    path: web-build/panel
   - key: assets
     path: static
 app:
