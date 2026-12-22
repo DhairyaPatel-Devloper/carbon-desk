@@ -10,7 +10,7 @@ import { INPUT_SOURCES, deleteProduct, listProducts, saveProduct } from './servi
 import { PRESETS, quickStart } from './services/quick-start.mjs';
 import { attachReport, downloadReport } from './services/report.mjs';
 import { createActionTask, createRequest, forIssue, getRequest, listRequests, newSupplierLink, removeRequest, reopenSupplierTask, retryTaskIssue, reviewSupplierAnswer, saveOwnData } from './services/requests.mjs';
-import { hasSample, loadSample, removeSample } from './services/sample.mjs';
+import { loadSample, removeSample } from './services/sample.mjs';
 import { getSettings, saveSettings, settingsOptions } from './services/settings.mjs';
 import { deleteSupplier, listSuppliers, saveSupplier } from './services/suppliers.mjs';
 import { APP_VERSION } from './version.mjs';
@@ -27,18 +27,15 @@ export function buildResolvers(deps) {
   const base = (user) => ({ store: deps.store, jira: deps.jira, user, now: deps.now || (() => new Date()), formUrl: deps.formUrl });
 
   // Every screen call goes through here: check access, run, never throw.
-  function define(name, level, run) {
+  // named: also look up who is asking (changes always do). It is asked beside the access check, not after it.
+  function define(name, level, run, { named = level === 'edit' || level === 'admin' } = {}) {
     table[name] = async (payload = {}, forgeContext = {}) => {
       try {
         const settings = await getSettings(deps.store);
-        const access = await accessFor(deps.jira, settings);
+        const [access, me] = await Promise.all([accessFor(deps.jira, settings), named ? deps.jira.myself() : null]);
         if (!access.ok) return access;
         if (level && !access.value[level]) return fail('forbidden', DENIED[level], {});
-        let user = { accountId: forgeContext?.accountId || null, displayName: null };
-        if (level === 'edit' || level === 'admin') {
-          const me = await deps.jira.myself();
-          if (me.ok) user = me.value;
-        }
+        const user = me?.ok ? me.value : { accountId: forgeContext?.accountId || null, displayName: null };
         return await run({ payload: payload && typeof payload === 'object' ? payload : {}, ctx: base(user), settings, access: access.value, forgeContext });
       } catch (err) {
         console.error(`resolver ${name} failed:`, err?.message || err);
@@ -60,17 +57,19 @@ export function buildResolvers(deps) {
       requests: [],
       sampleLoaded: false,
     };
-    if (access.setup) {
-      const projects = await ctx.jira.projects();
-      if (projects.ok) out.projects = projects.value;
-    }
-    if (settings && access.view) {
-      out.suppliers = await listSuppliers(ctx.store);
-      out.products = await listProducts(ctx.store);
-      const requests = await listRequests(ctx);
-      out.requests = requests.ok ? requests.value : [];
-      out.sampleLoaded = await hasSample(ctx.store);
-    }
+    // Nothing here depends on the rest, so it is all read at once: this is the wait before the first screen.
+    const shown = settings && access.view;
+    const [projects, suppliers, products, requests] = await Promise.all([
+      access.setup ? ctx.jira.projects() : null,
+      shown ? listSuppliers(ctx.store) : [],
+      shown ? listProducts(ctx.store) : [],
+      shown ? listRequests(ctx, settings) : null,
+    ]);
+    if (projects?.ok) out.projects = projects.value;
+    out.suppliers = suppliers;
+    out.products = products;
+    out.requests = requests?.ok ? requests.value : [];
+    out.sampleLoaded = suppliers.some((x) => x.sample) || out.requests.some((x) => x.request.sample);
     return ok(out);
   });
 
@@ -118,10 +117,7 @@ export function buildResolvers(deps) {
   define('newSupplierLink', 'edit', ({ payload, ctx }) => newSupplierLink(ctx, payload.requestId, payload.taskId));
   define('createActionTask', 'edit', ({ payload, ctx }) => createActionTask(ctx, payload.requestId, payload.actionId));
   define('attachReport', 'edit', ({ payload, ctx }) => attachReport(ctx, payload.requestId));
-  define('downloadReport', 'view', async ({ payload, ctx }) => {
-    const me = await ctx.jira.myself();
-    return downloadReport({ ...ctx, user: me.ok ? me.value : ctx.user }, payload.requestId);
-  });
+  define('downloadReport', 'view', ({ payload, ctx }) => downloadReport(ctx, payload.requestId), { named: true });
   define('loadSample', 'admin', ({ ctx }) => loadSample(ctx));
   define('removeSample', 'admin', ({ ctx }) => removeSample(ctx));
   define('removeRequest', 'admin', ({ payload, ctx }) => removeRequest(ctx, payload.id));
