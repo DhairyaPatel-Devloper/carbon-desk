@@ -20,8 +20,10 @@ const page = `<!doctype html>
 </head>
 <body>
 <aside id="demo-notice" aria-label="About this page">
-  <p><strong>This is a demo page, not the real app.</strong> It runs on sample data in your browser. Nothing is saved, sent or written to Jira. The real app runs inside Jira.</p>
-  <a id="demo-real" href="../#jira" target="_top">How to open the real app</a>
+  <div>
+    <p><strong>This is a demo page, not the real app.</strong> <span>Sample data only. Nothing is saved or sent to Jira.</span></p>
+    <a id="demo-real" href="../#jira" target="_top">Get the real app in Jira</a>
+  </div>
 </aside>
 <div id="root"></div>
 <script src="../assets/config.js"></script>
@@ -41,12 +43,18 @@ const page = `<!doctype html>
 
 const extra = `
 /* Only on the docs site's preview. */
-#demo-notice { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; justify-content: space-between; padding: 12px 20px;
-  background: #fff3d1; color: #4d2e00; border-bottom: 2px solid #e2a400; font-size: 14px; line-height: 20px; }
-#demo-notice p { margin: 0; flex: 1 1 300px; max-width: 78ch; }
-#demo-notice a { flex: none; padding: 8px 14px; border-radius: 6px; background: #4d2e00; color: #fff; font-weight: 600; text-decoration: none; }
-#demo-notice a:hover { background: #331f00; }
-#demo-notice a:focus-visible { outline: 3px solid #0c66e4; outline-offset: 2px; }
+#demo-notice { background: #ffd84a; color: #1b2a34; font-size: 15px; line-height: 21px; }
+#demo-notice div { max-width: 1120px; margin: 0 auto; padding: 10px 24px; display: flex; align-items: center; justify-content: space-between; gap: 10px 24px; }
+#demo-notice p { margin: 0; }
+#demo-notice strong { font-weight: 650; }
+#demo-notice a { flex: none; padding: 7px 14px; border-radius: 3px; background: #1b2a34; color: #fff; font-weight: 600; text-decoration: none; }
+#demo-notice a:hover { background: #000; }
+#demo-notice a:focus-visible { outline: 3px solid #0b57c9; outline-offset: 2px; }
+@media (max-width: 640px) {
+  #demo-notice div { flex-direction: column; align-items: stretch; padding: 12px; }
+  #demo-notice span { display: block; }
+  #demo-notice a { text-align: center; padding: 10px 14px; }
+}
 #preview-note { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 50; max-width: 720px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center;
   padding: 12px 14px; border-radius: 12px; background: #172b4d; color: #fff; font-size: 14px; line-height: 20px; box-shadow: 0 8px 28px rgba(9, 30, 66, .35); }
 #preview-note strong { flex: 1 1 100%; }

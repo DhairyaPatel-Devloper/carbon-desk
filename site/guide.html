@@ -13,8 +13,8 @@
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=Inter:wght@400;600&amp;display=swap">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..700&amp;display=swap">
+<link rel="stylesheet" href="assets/site.css?v=113">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
@@ -23,15 +23,14 @@
     <a class="brand" href="./"><img src="assets/logo.svg" alt="" width="30" height="30">Carbon Desk</a>
     <nav class="nav" aria-label="Pages">
       <a href="./">Overview</a>
-      <a href="guide.html">Judge guide</a>
+      <a href="guide.html">Guide</a>
       <a href="architecture.html">Architecture</a>
       <a href="method.html">Method</a>
-      <a href="demo/">Live preview</a>
+      <a href="demo/">Demo</a>
     </nav>
   </div>
 </header>
 <div class="pagehead"><div class="wrap">
-  <p class="eyebrow">For judges</p>
   <h1>Carbon Desk in five minutes</h1>
   <p>Install the app, load the sample exporter, and follow one path through every feature. Each step says what you should see, with the exact numbers.</p>
 </div></div>
@@ -39,19 +38,19 @@
 <main id="main">
 <section>
   <div class="wrap">
-    <div class="note info"><p><b>Short on time?</b> The <a href="demo/">live preview</a> is a demo page, not the real app. It runs the same screens and the same calculation in your browser, on the same sample. It covers steps 2, 3 and part of 5 below. Jira, the supplier form and the Rovo agent need the installed app.</p></div>
     <h2>Before you start</h2>
     <ul>
       <li>A Jira Cloud site where you are a site administrator. No site? <a href="https://www.atlassian.com/try/cloud/signup?bundle=jira-software&amp;edition=free">Create a free one</a>.</li>
       <li>One Jira project of any kind, in which you can create work.</li>
       <li>For step 6: Rovo enabled on the site.</li>
     </ul>
-    <p data-needs="install"><a class="btn plain" data-link="install" hidden>Install Carbon Desk in Jira</a></p>
+    <div class="note"><p><b>Short on time?</b> The <a href="demo/">demo</a> is a demo page, not the real app. It runs the same screens and the same calculation in your browser, on the same sample. It covers steps 2, 3 and part of 5 below. Jira, the supplier form and the Rovo agent need the installed app.</p></div>
+    <p data-needs="install"><a class="btn primary" data-link="install" hidden>Install Carbon Desk in Jira</a></p>
     <p data-without="install">The installation button appears here as soon as sharing is switched on.</p>
   </div>
 </section>
 
-<section class="tint">
+<section>
   <div class="wrap">
     <h2>The path</h2>
     <ol class="steps">
@@ -130,8 +129,9 @@
           <li>What does the EU assume for CN 7318 15 88 with no data?</li>
           <li>What if Mill B gave us 0.3 from a scrap furnace, with a verification report?</li>
           <li>Create a Jira task for the top action.</li>
+          <li>Add a mill: Shree Steel, India.</li>
         </ul>
-        <div class="see"><p><b>You should see:</b> answers built from the app's six tools. Every figure comes from the calculation, not from the model. For the last question the agent asks for a yes before it creates anything.</p></div>
+        <div class="see"><p><b>You should see:</b> answers built from the app's six tools. Every figure comes from the calculation, not from the model. For the last two the agent asks for a yes before it creates anything.</p></div>
       </li>
       <li>
         <h3>Use your own data</h3>
@@ -163,11 +163,11 @@
       <li>Connect an MCP client with OAuth sign-in. For example:</li>
     </ol>
     <div class="copy"><pre><code>claude mcp add --transport http carbon-desk https://mcp.atlassian.com/forge/ef6c4da8-efbc-4fb6-846d-4e6f58eacc4c</code></pre></div>
-    <p>If a tool answers that consent is needed, run it once in Rovo chat first. Four tools only read. The fifth creates a Jira task, and only after a clear yes.</p>
+    <p>If a tool answers that consent is needed, run it once in Rovo chat first. Four tools only read. One creates a Jira task and one adds a mill, each only after a clear yes.</p>
   </div>
 </section>
 
-<section class="tint">
+<section>
   <div class="wrap">
     <h2>Things worth trying</h2>
     <div class="tablewrap"><table class="plain">
@@ -182,7 +182,12 @@
         <tr><td>Open the app as a user who can only browse the project</td><td>Numbers are visible; no buttons that change anything</td></tr>
       </tbody>
     </table></div>
-    <h2 style="margin-top:44px">If something goes wrong</h2>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>If something goes wrong</h2>
     <div class="tablewrap"><table class="plain">
       <thead><tr><th>You see</th><th>Why</th></tr></thead>
       <tbody>
@@ -202,7 +207,7 @@
       <p>Sample data: EU values are official; factory and supplier figures are illustrative. Carbon Desk prepares numbers; it is not legal advice and does not replace an accredited verifier.</p>
     </div>
     <nav aria-label="Links">
-      <a href="guide.html">Judge guide</a><a href="architecture.html">Architecture</a><a href="method.html">Method</a><a href="demo/">Live preview</a>
+      <a href="guide.html">Judge guide</a><a href="architecture.html">Architecture</a><a href="method.html">Method</a><a href="demo/">Demo</a>
       <a data-link="video" hidden>Video</a><a data-link="devpost" hidden>Devpost</a><a data-link="repo" hidden>Source</a>
     </nav>
   </div>
