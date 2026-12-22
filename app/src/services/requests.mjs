@@ -262,10 +262,13 @@ export async function createRequest(ctx, input) {
   // That keeps a request with several suppliers well inside the time one call may take.
   const warnings = [];
   if (value.dueDate < ctx.now().toISOString().slice(0, 10)) warnings.push('The due date is in the past. Check it with the buyer.');
+  const planned = taskSpecs(request).map((spec) => ({ spec, id: newId('tsk') }));
+  request.taskIds = planned.map((x) => x.id);
+  await ctx.store.set(requestKey(request.id), request);
   const built = await Promise.all(
-    taskSpecs(request).map(async (spec) => {
+    planned.map(async ({ spec, id }) => {
       const task = {
-        id: newId('tsk'),
+        id,
         requestId: request.id,
         kind: spec.kind,
         title: spec.title,
@@ -296,15 +299,23 @@ export async function createRequest(ctx, input) {
       } catch (err) {
         warning = `The task "${spec.title}" was only partly set up: ${String(err?.message || err).slice(0, 120)}`;
       }
-      await ctx.store.set(taskKey(request.id, task.id), task);
+      try {
+        await ctx.store.set(taskKey(request.id, task.id), task);
+      } catch {
+        // One more try: a task that is listed but not stored would be missing from the request.
+        try {
+          await ctx.store.set(taskKey(request.id, task.id), task);
+        } catch (err) {
+          warning = `The task "${spec.title}" could not be saved: ${String(err?.message || err).slice(0, 120)}. Delete this request and start it again.`;
+          link = null;
+        }
+      }
       return { task, link, warning };
     })
   );
   const tasks = built.map((x) => x.task);
   const links = built.map((x) => x.link).filter(Boolean);
   for (const x of built) if (x.warning) warnings.push(x.warning);
-  request.taskIds = tasks.map((x) => x.id);
-  await ctx.store.set(requestKey(request.id), request);
 
   return ok({ ...view(settings, request, tasks, { full: true }), links }, warnings);
 }
@@ -373,6 +384,9 @@ export async function saveOwnData(ctx, requestId, taskId, input) {
       if (!named.ok) return named;
       data.verifierName = named.value.verifierName;
       data.reportRef = named.value.reportRef;
+      // The statement also covers the tonnes the fuel is divided by.
+      const made = found.tasks.find((x) => x.kind === 'production')?.data?.outputT;
+      if (made !== undefined) data.verifiedOutputT = made;
     }
     line = lines.length
       ? `Fuel entered: ${data.fuels.map((x) => `${x.quantity} ${x.unit} ${FUEL_BY_KEY[x.fuel].name.toLowerCase()}`).join(', ')}. That is ${data.tCO2} t CO2 with the official factors.`
@@ -395,6 +409,18 @@ export async function saveOwnData(ctx, requestId, taskId, input) {
   const task = saved.value;
 
   const warnings = [];
+  const fuelTask = found.tasks.find((x) => x.kind === 'fuel');
+  if (task.kind === 'production' && fuelTask?.data?.verified) {
+    const covered = await updateTask(ctx, request.id, fuelTask.id, (fuel) => {
+      // Entered for the first time after the statement: the statement is taken to cover it.
+      if (fuel.data?.verified && fuel.data.verifiedOutputT === undefined) fuel.data.verifiedOutputT = data.outputT;
+    });
+    if (covered.ok && covered.value.data?.verified && covered.value.data.verifiedOutputT !== data.outputT) {
+      const notice = `The verification was given for ${covered.value.data.verifiedOutputT} t. The tonnes have changed, so the number is an estimate again. Save the fuel figures again once a verifier has checked the new tonnes.`;
+      warnings.push(notice);
+      line += ` ${notice}`;
+    }
+  }
   if (task.issueKey) {
     await Promise.all([
       bestEffort(warnings, 'Jira comment', ctx.jira.comment(task.issueKey, doc(p(line), p(`Entered in Carbon Desk by ${ctx.user?.displayName || 'a team member'}.`)))),
@@ -611,9 +637,11 @@ export async function reopenSupplierTask(ctx, requestId, taskId) {
   const found = await loadTask(ctx.store, requestId, taskId);
   if (!found || found.task.kind !== 'supplier') return fail('unknown_task', 'This task no longer exists.', {});
   const who = ctx.user?.displayName || 'a team member';
-  const updated = await updateTask(ctx, found.request.id, taskId, (task) => {
+  const updated = await updateTask(ctx, found.request.id, taskId, async (task) => {
     if (task.status !== 'accepted') return fail('not_accepted', 'This task is already open.', {});
     if (inputKind(task) === 'verified') return fail('already_verified', 'This figure is already accepted as verified. Return it only by starting a new request.', {});
+    if (task.tokenHash) await ctx.store.del(tokenKey(task.tokenHash));
+    task.tokenHash = null;
     task.status = 'open';
     task.reopenedAt = ctx.now().toISOString();
     task.reopenedBy = who;
@@ -633,6 +661,12 @@ export async function reopenSupplierTask(ctx, requestId, taskId) {
 
 // Creates the Jira work item of a task that has none (Jira refused it when the request was made).
 export async function retryTaskIssue(ctx, requestId, taskId) {
+  if (!validId(requestId, 'req') || !validId(taskId, 'tsk')) return fail('unknown_task', 'This task no longer exists.', {});
+  // One at a time per task, so two clicks cannot make two work items.
+  return withLock(ctx.store, `retry:${requestId}:${taskId}`, () => createMissingIssue(ctx, requestId, taskId));
+}
+
+async function createMissingIssue(ctx, requestId, taskId) {
   const settings = await getSettings(ctx.store);
   const found = await loadTask(ctx.store, requestId, taskId);
   if (!settings || !found) return fail('unknown_task', 'This task no longer exists.', {});

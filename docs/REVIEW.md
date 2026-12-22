@@ -61,6 +61,21 @@ of Guidance No. 5d (within 0.002); the numbers quoted in the README.
 | B9, B10, B12, B20, B24 to B29 | Minor | Dead link after 20 answers; English errors on the Hindi and Gujarati forms; UTC days; question marks for other scripts in the PDF; chart assumptions not shown; settings changes rewriting old requests; wording. | Fixed: link count resets with a new link; errors and dates in the reader's language; the user's own calendar day on screen; a plain note for names in other scripts; assumptions under the chart; country and price fixed per request; one vocabulary everywhere. |
 | B19 | Blocker | The documents promised things that were not there (test count, this page, steps in the judge guide). | Corrected, and re-checked against the code. |
 
-Known and not changed: the daily reminder and link expiry use the UTC day on the server; the
-language switch on the supplier form reloads the page; the supplier's own free allocation
+Note: the supplier form is English only since issue #77, so the language points above no longer apply.
+
+Known and not changed: the daily reminder and link expiry use the UTC day on the server; the supplier's own free allocation
 figure is not collected (the Column B benchmark of the named route is used and shown).
+
+## Second security review (22 December 2026)
+
+No critical or high finding. Fixed, each with the change in the same pull request:
+
+| Severity | Finding | Fix |
+| --- | --- | --- |
+| Medium | "Verified" stayed after the production tonnes changed. | The statement now covers the tonnes too; a change makes the number an estimate again, and the Jira task says so. |
+| Low | A failed write could leave a request without its list of tasks. | The list is saved first and a task write is retried. |
+| Low | Opening an accepted estimate again left the old supplier link working. | The old link is removed. |
+| Low | Parallel clicks could create the same missing work item twice. | One at a time per task. |
+| Low | Writes went ahead unprotected when the lock could not be taken. | Nothing is written; the user is asked to try again. |
+| Low | The removed self-test key stayed active until the next deploy. | The smoke script deploys the removal. |
+| Low | Deploy secrets were visible to every pipeline step. | Only the steps that need them get them. |

@@ -52,7 +52,7 @@ const FuelTask = ({ boot, task, canEdit, onSave, busy, error }) => {
         <Button onClick={() => { setNoFuel(false); setLines((all) => [...all, blankFuel()]); }}>Add a fuel</Button>
       </Row>
       {lines.length === 0 ? <Checkbox label="No fuel is burned in this factory" isChecked={noFuel} onChange={(e) => setNoFuel(e.target.checked)} /> : null}
-      <Checkbox label="An accredited verifier has checked these figures (I have the verification report)" isChecked={verified} onChange={(e) => setVerified(e.target.checked)} />
+      <Checkbox label="An accredited verifier has checked these figures and the tonnes produced (I have the report)" isChecked={verified} onChange={(e) => setVerified(e.target.checked)} />
       {verified ? (
         <Row>
           <Field id="verifierName" label="Name of the accredited verifier" error={error?.field === 'verifierName' ? error.message : null}>
