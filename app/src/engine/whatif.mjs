@@ -48,7 +48,7 @@ export function whatIf(input) {
         id: `ask-input-${i}`,
         type: 'ask_supplier',
         title: `Ask ${name} for verified emissions data`,
-        detail: `No data from ${name}, so the EU default applies. This input causes up to EUR ${atStake} per tonne of product today.`,
+        detail: `No data from ${name}, so the EU default applies. This input causes up to EUR ${atStake.toFixed(2)} per tonne of product today.`,
         evidence: 'The supplier\'s emissions per tonne and a verification report.',
         status: 'needs_number',
         atStakePerTonneEur: atStake,
