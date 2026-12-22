@@ -1,5 +1,7 @@
 # Architecture
 
+![The parts: people use four doors into one Forge app, which uses Jira, Forge storage and a scheduled trigger](../site/assets/diagrams/overview.svg)
+
 Carbon Desk is one Forge app. Everything runs on Atlassian; the app makes no calls to outside
 services, and the official data it needs is bundled with it.
 
@@ -73,24 +75,29 @@ to done when someone on the team accepts the answer.
 - The supplier form is the only public door. A link holds a 256-bit random token; only its
   hash is stored; it expires; it opens one supplier's form for one request and shows nothing
   about other suppliers. All text is escaped; uploads are limited by type and size.
-- No data leaves Atlassian. No analytics, no outside APIs, no Forge LLM calls.
-- The agent's actions are read-only except "create task", which needs the user's confirmation.
+- The app sends no data out of Atlassian. What can leave is what a supplier sees on their own link,
+  an email a user sends from their own mail, and what an MCP client asks for after an administrator
+  turns the tools on (see `PRIVACY.md`). No analytics, no outside APIs, no Forge LLM calls.
+- Four of the agent's six actions only read. The two that write, "create a Jira task" and "add a
+  mill", need the user's clear yes.
 
 ## Testing
 
 - `engine/`: unit tests with hand-worked numbers and the Commission's worked examples.
 - `services/`, `supplier-form/`: unit tests with a fake store and a fake Jira client.
 - `manifest.yml`: validated with Atlassian's validator in CI.
-- Deployed app: the judge path is run on the demo site before each release.
+- Deployed app: `/forge smoke` checks storage, Jira calls and the public form inside Forge (see
+  `SMOKE_LOG.md`).
 
-## As built (22 Dec 2026)
+## As built (22 Dec 2026, version 2.1.0 in production)
 
 - `src/resolvers.mjs` holds every call the screens make; it does not import Forge, so the tests run the real calls. `src/index.js` only wires it to Forge.
-- `src/services/`: `settings`, `suppliers`, `products`, `requests`, `results`, `report` (PDF and CSV data sheet), `pdf` (small PDF writer), `reminders`, `sample`, `access`, `supplier-answer`, `validate`, `ids`.
+- `src/services/`: `settings`, `suppliers`, `products`, `requests`, `quick-start` (your own order in one form), `results`, `report` (PDF and CSV data sheet), `pdf` (small PDF writer), `reminders`, `sample`, `access`, `supplier-answer`, `proof-reader` (finds the typed figure in a supplier's PDF, a text search), `lock`, `validate`, `ids`.
+- `src/agent/`: `tools.mjs` (the six tools behind the agent and the MCP server), `countries.mjs`.
 - `src/jira/`: `client.mjs` (the REST calls, written against a small transport), `adf.mjs` (rich text), `forge-transport.js` (as user / as app).
 - `src/supplier-form/`: `handler.mjs`, `page.mjs`, `strings.mjs` (the form wording).
 - `src/selftest.js`: development-only check of the real platform, used by `/forge smoke`.
-- Storage keys: `settings`, `supplier:<id>`, `product:<id>`, `request:<id>`, `task:<requestId>:<id>`, `token:<sha256>`, `issue:<jira issue id>`.
+- Storage keys: `settings`, `supplier:<id>`, `product:<id>`, `request:<id>`, `task:<requestId>:<id>`, `token:<sha256>`, `issue:<jira issue id>`, `issuekey:<KEY>`, `reminded:<requestId>:<taskId>`, `lock:<name>`.
 - Screens: `src/web/main.jsx` (page) and `src/web/panel.jsx` (work item panel). They are our own
   responsive screens (Custom UI) so they stay readable on a phone; colours come from Jira's theme
   tokens, so light and dark mode follow the site. `npm run build` bundles them into `web-build/`,
@@ -98,4 +105,4 @@ to done when someone on the team accepts the answer.
   used, so no extra content permission is needed. `npm run preview` opens the same screens in a
   normal browser on sample data. The AI assistant screen opens the Rovo agent through the
   bridge's `rovo.open` and shows the MCP address.
-- Tests render the screens in Node with the real calls on an in-memory store and a fake Jira (`test/helpers/ui.mjs`).
+- 192 automated tests. They render the screens in Node with the real calls on an in-memory store and a fake Jira (`test/helpers/ui.mjs`).

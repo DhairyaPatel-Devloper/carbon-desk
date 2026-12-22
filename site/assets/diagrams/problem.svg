@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" role="img" aria-labelledby="t d">
+<title id="t">The problem in one picture</title>
+<desc id="d">A mill makes steel and releases most of the CO2. A factory makes bolts from it. A buyer in Europe imports the bolts and pays for the CO2. For the sample order the bill is EUR 40,848 with no proof and EUR 14,067 with checked figures from the factory and one mill.</desc>
+<style>
+:root { --bg:#ffffff; --ink:#172b4d; --soft:#505f79; --line:#8792a2; --frame:#c3cad5;
+  --app:#e3f6ec; --app-s:#1f9d67; --atl:#e9f2ff; --atl-s:#0c66e4; --per:#f4f5f7; --per-s:#8c95a3;
+  --ext:#fff4d1; --ext-s:#c99700; --sto:#f1edff; --sto-s:#6e5dc6; --ok:#1f845a; --warn:#a56a00; --bad:#c9372c; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0f1d2c; --ink:#e9eff6; --soft:#a9b7c7; --line:#7c8ea3; --frame:#3a4d63;
+  --app:#12352a; --app-s:#3dd68c; --atl:#10294d; --atl-s:#6fb1ff; --per:#1a2838; --per-s:#7f92a8;
+  --ext:#3a2e0c; --ext-s:#ffb020; --sto:#2a2350; --sto-s:#a99cf5; --ok:#3dd68c; --warn:#ffb020; --bad:#ff7a6b; } }
+svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+.bg { fill: var(--bg); }
+.t { fill: var(--ink); font-size: 17px; font-weight: 650; }
+.s { fill: var(--soft); font-size: 13.5px; }
+.m { fill: var(--soft); font-size: 12.5px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.h { fill: var(--ink); font-size: 22px; font-weight: 700; }
+.fl { fill: var(--soft); font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.al { fill: var(--ink); font-size: 13px; paint-order: stroke; stroke: var(--bg); stroke-width: 6px; stroke-linejoin: round; }
+.big { fill: var(--ink); font-size: 26px; font-weight: 700; }
+.box { stroke-width: 1.6; }
+.app { fill: var(--app); stroke: var(--app-s); } .atl { fill: var(--atl); stroke: var(--atl-s); }
+.per { fill: var(--per); stroke: var(--per-s); } .ext { fill: var(--ext); stroke: var(--ext-s); } .sto { fill: var(--sto); stroke: var(--sto-s); }
+.frame { fill: none; stroke: var(--frame); stroke-width: 1.6; stroke-dasharray: 7 6; }
+.arr { fill: none; stroke: var(--line); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.dash { stroke-dasharray: 6 6; }
+.head { fill: var(--line); }
+.life { stroke: var(--frame); stroke-width: 1.6; stroke-dasharray: 3 6; }
+.num { fill: var(--atl-s); } .numt { fill: var(--bg); font-size: 14px; font-weight: 700; }
+.ok { fill: var(--ok); } .warn { fill: var(--warn); } .bad { fill: var(--bad); }
+</style>
+<rect width="1200" height="640" rx="16" class="bg"/>
+<rect x="40" y="40" width="300" height="112" rx="12" class="box ext"/>
+<circle cx="66" cy="69" r="13" class="num"/>
+<text x="66" y="74" class="numt" text-anchor="middle">1</text>
+<text x="88" y="75" class="t" text-anchor="start">A mill makes the steel</text>
+<text x="56" y="108" class="s" text-anchor="start">Melting the metal releases</text>
+<text x="56" y="128" class="s" text-anchor="start">most of the CO2.</text>
+<rect x="450" y="40" width="300" height="112" rx="12" class="box app"/>
+<circle cx="476" cy="69" r="13" class="num"/>
+<text x="476" y="74" class="numt" text-anchor="middle">2</text>
+<text x="498" y="75" class="t" text-anchor="start">A factory makes the bolts</text>
+<text x="466" y="108" class="s" text-anchor="start">It buys that steel and burns</text>
+<text x="466" y="128" class="s" text-anchor="start">a little fuel of its own.</text>
+<rect x="860" y="40" width="300" height="112" rx="12" class="box atl"/>
+<circle cx="886" cy="69" r="13" class="num"/>
+<text x="886" y="74" class="numt" text-anchor="middle">3</text>
+<text x="908" y="75" class="t" text-anchor="start">A buyer in Europe imports</text>
+<text x="876" y="108" class="s" text-anchor="start">Since 2026 the EU sends this</text>
+<text x="876" y="128" class="s" text-anchor="start">buyer a bill for the CO2.</text>
+<path d="M342 72 L448 72" class="arr"/>
+<path d="M448 72 L437.0 67.0 L437.0 77.0 Z" class="head"/>
+<text x="395" y="62" class="al" text-anchor="middle">steel</text>
+<path d="M752 72 L858 72" class="arr"/>
+<path d="M858 72 L847.0 67.0 L847.0 77.0 Z" class="head"/>
+<text x="805" y="62" class="al" text-anchor="middle">bolts</text>
+<path d="M858 122 L752 122" class="arr dash"/>
+<path d="M752 122 L763.0 127.0 L763.0 117.0 Z" class="head"/>
+<text x="805" y="143" class="al" text-anchor="middle">how much</text>
+<text x="805" y="160" class="al" text-anchor="middle">CO2?</text>
+<path d="M448 122 L342 122" class="arr dash"/>
+<path d="M342 122 L353.0 127.0 L353.0 117.0 Z" class="head"/>
+<text x="395" y="143" class="al" text-anchor="middle">how much</text>
+<text x="395" y="160" class="al" text-anchor="middle">CO2?</text>
+<text x="40" y="226" class="h" text-anchor="start">The buyer&#x27;s CO2 bill for the same 100 tonnes of bolts</text>
+<text x="40" y="268" class="t" text-anchor="start">Nobody can prove the CO2</text>
+<rect x="40" y="282" width="760" height="46" rx="8" class="box ext"/>
+<text x="818" y="314" class="big" text-anchor="start">EUR 40,848</text>
+<text x="40" y="350" class="s" text-anchor="start">The EU assumes a high value and adds 10% on top.</text>
+<text x="40" y="392" class="t" text-anchor="start">The factory and one mill can prove it</text>
+<rect x="40" y="406" width="262" height="46" rx="8" class="box app"/>
+<text x="320" y="438" class="big" text-anchor="start">EUR 14,067</text>
+<text x="40" y="474" class="s" text-anchor="start">Their real figures count once an accredited verifier has checked them. The second mill stays on the EU&#x27;s high value.</text>
+<rect x="40" y="506" width="1120" height="68" rx="12" class="box per"/>
+<text x="60" y="534" class="t" text-anchor="start">The hard part is asking every mill, on time, and keeping the proof.</text>
+<text x="60" y="556" class="s" text-anchor="start">Carbon Desk runs that work in Jira: one task per missing figure, a private form for each mill, and the bill recalculated as proof arrives.</text>
+<text x="40" y="612" class="s" text-anchor="start">Sample order: hex bolts made in India, 2026. EU values and price are official; the factory and mill figures are illustrative.</text>
+</svg>
