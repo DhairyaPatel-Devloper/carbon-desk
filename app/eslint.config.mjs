@@ -25,5 +25,5 @@ export default [
     },
   },
   // The screens run in the browser, inside Jira's frame.
-  { files: ['src/web/**', 'scripts/preview/bridge.js'], languageOptions: { globals: { ...globals.browser } } },
+  { files: ['src/web/**', 'scripts/preview/bridge.js', 'scripts/site/demo-bridge.mjs', 'scripts/site/crypto-shim.mjs'], languageOptions: { globals: { ...globals.browser } } },
 ];
