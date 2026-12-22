@@ -26,7 +26,7 @@ const page = `<!doctype html>
   </div>
 </aside>
 <div id="root"></div>
-<script src="../assets/config.js"></script>
+<script src="../assets/config.js?v=142"></script>
 <script>
 (function () {
   var install = (window.CARBON_DESK || {}).install;
