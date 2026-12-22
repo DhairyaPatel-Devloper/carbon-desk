@@ -4,7 +4,7 @@ A small static site for judges and anyone who wants to see how Carbon Desk works
 the judge guide, the architecture with diagrams, the method and sources, and a live preview of
 the real screens on sample data.
 
-Live at https://carbon-desk-8z0.pages.dev (Cloudflare Pages project `carbon-desk`; every push to `main` redeploys it).
+Live at https://carbon-desk.bydhairya.cv (Cloudflare Pages project `carbon-desk`; every push to `main` redeploys it).
 
 ## What is here
 
