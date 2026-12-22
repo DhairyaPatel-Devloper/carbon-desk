@@ -1,16 +1,19 @@
-# Demo video script, second cut (about 2:50)
+# Demo video script
 
 The story is global: any factory outside the EU that sells steel or aluminium goods to it. India is
 the country in the sample data, not the limit of the product.
 
-This cut is told by five voices. A buyer and a factory open it with a phone call, a mill answers
-(or does not), the app's agent replies, and a narrator ties it together.
+It is told by four voices. A buyer and a factory open it with a phone call, a mill does not answer,
+and a narrator ties it together. The agent's reply is read on screen, not voiced.
 
 ## Rules
 
-- Under three minutes, public on YouTube, in English, with captions.
-- The app scenes show the app's own screens and numbers on sample data. Anything drawn for the
-  film (the call, the chat panel) is labelled on screen.
+- Under five minutes (the contest limit), public on YouTube, in English, with captions.
+- The app scenes are recorded in the real app inside Jira, on the sample order, and the agent scene
+  is a real Rovo chat answer. The opening call is dramatised and labelled so.
+- Never show the self-test's work items (their titles say so). Open only the Nordbolt sample order.
+- The buyer does not pay when the bolts arrive. 2026 imports are settled in 2027: certificates go on
+  sale on 1 February and the first declaration is due by 30 September.
 - Every figure said or shown comes from the app's calculation or from an official source, named
   at the bottom of the frame.
 - No third-party logos and no copyrighted music.
@@ -22,44 +25,45 @@ This cut is told by five voices. A buyer and a factory open it with a phone call
 | --- | --- | --- |
 | Narrator | A calm guide | The rule, the numbers, the app |
 | Buyer | An importer in the EU | Opens and closes the story |
-| Factory | The exporter who made the bolts | Pushes back, then asks the agent |
-| Mill | The factory's steel supplier | Two short answers |
-| Rovo agent | The Carbon Desk agent | One reply, voiced from what the app's tool returns |
+| Factory | The exporter who made the bolts | Pushes back |
+| Mill | The factory's steel supplier | One short answer |
 
-All five are synthetic voices. The captions show who is speaking.
+All four are synthetic voices. The captions show who is speaking.
 
 ## The film at a glance
 
 | # | Time | Scene | On screen |
 | --- | --- | --- | --- |
-| 1 | 0:00–0:16 | call | A buyer and a factory on the phone; a carbon bill |
+| 1 | 0:00–0:16 | call | A buyer and a factory on the phone; a carbon bill building up |
 | 2 | 0:16–0:28 | rule | CBAM: with proof, without proof |
 | 3 | 0:28–0:42 | stakes | The same bolts from four countries |
 | 4 | 0:42–0:55 | chain | Whose number is it? The mills |
 | 5 | 0:55–1:07 | what | Carbon Desk, an app for Jira |
-| 6 | 1:07–1:27 | demo 1 | The three figures; accept Mill A's figure |
-| 7 | 1:27–1:45 | demo 2 | A Jira task for Mill B; the form on a phone |
-| 8 | 1:45–2:05 | demo 3 | The AI assistant, Rovo, MCP, the data sheet |
-| 9 | 2:05–2:20 | stack | What it is built on |
-| 10 | 2:20–2:29 | trust | Why the number can be checked |
-| 11 | 2:29–2:49 | close | The buyer again; 2028; the name |
+| 6 | shots 1 to 3 | demo 1 | Real Jira: the order as a work item; accept Mill A's figure |
+| 7 | shots 4 and 5 | demo 2 | Real Jira: Mill B's task, its private form, the answer on the task |
+| 8 | shots 6 to 8 | demo 3 | Real Rovo chat: an answer, a mill added after a yes; the report |
+| 9 | after the demo | stack | What it is built on |
+| 10 | 9 seconds | trust | Why the number can be checked |
+| 11 | 20 seconds | close | The buyer again; 2028; the name |
 
 ## Scenes
 
 ### 1. call
 
 - **Picture:** Two cards, "EU buyer" and "The factory", joined by a dotted line. Speech appears as
-  each one talks. A paper slip prints: CARBON BILL · PO-4411 · EUR 40,848.
+  each one talks. A paper slip fills up: Carbon bill for 2026, PO-4411, EUR 40,848, to settle by 30
+  September 2027.
 - **Label:** Dramatised call · sample companies
 - **Source on screen:** EUR 40,848 is the sample order on the EU default value. Calculated by Carbon Desk.
 
-> **Buyer:** Your bolts arrived. So did a second bill: forty thousand euro, for carbon.
+> **Buyer:** Your bolts arrived on time. Behind them a carbon bill is building up: about forty thousand euro.
 > **Factory:** Carbon? That is not my mistake. I only make the bolts.
-> **Buyer:** No proof, and Europe assumes a high number. I pay it. So send me your real one.
+> **Buyer:** No proof, and Europe assumes a high number. I will have to pay it. So send me your real one.
 
 ### 2. rule
 
-- **Picture:** "CBAM". A timeline: 2023 to 2025 importers only report; from 2026 they pay. Two
+- **Picture:** "CBAM". A timeline: 2023 to 2025 importers only report; imports from 2026 have to be paid
+  for, by 30 September 2027. Two
   lanes: with proof (the real number), no proof (the default value plus a mark-up).
 - **Source on screen:** Regulation (EU) 2023/956; mark-up 10% in 2026, 20% in 2027, 30% from 2028.
 
@@ -98,41 +102,23 @@ All five are synthetic voices. The captions show who is speaking.
 > **Narrator:** So we built it where work is tracked. Carbon Desk, an app for Jira.
 > One buyer request becomes a work item. Every missing figure becomes a task, with an owner and a due date.
 
-### 6. demo 1: the number, then make it fall
+### 6 to 8. demo: the real app inside Jira
 
-- **Picture:** The request screen for Nordbolt GmbH. The three figures are highlighted in turn.
-  Then the Mill A task, open, with its report; the pointer presses **Accept this figure**; the
-  estimate changes.
-- **Label:** The app's own screens and numbers · sample data · shown outside Jira
+Recorded on a real Jira Cloud site with the sample order, using the shot list below. Label on
+screen: "Recorded in Jira Cloud, sample data".
 
-> **Narrator:** With no data, this order costs the buyer forty thousand eight hundred euro.
-> With the factory's own fuel data, the estimate is under thirty thousand.
-> Mill A has already answered, with a verifier's report. A person reads it, and accepts it.
-> The estimate falls to fourteen thousand euro.
-
-### 7. demo 2: chase the next answer
-
-- **Picture:** "Ask Mill B": up to EUR 12,473 at stake. The pointer presses **Create a Jira task
-  for this**; the card now links to the Jira task. A phone slides in with the supplier form, is
-  filled in and sent. Back on the request, Mill B waits for a check and the estimate is unchanged.
-
-> **Narrator:** Mill B has not answered. Twelve thousand euro is at stake.
-> One click makes it a Jira task, and the mill gets a private link, on any phone.
-> **Mill:** Here is our figure. The report is not ready yet.
-> **Narrator:** So the estimate does not move. A promise is not proof.
-
-### 8. demo 3: the agent, MCP and the hand-over
-
-- **Picture:** The app's **AI assistant** tab. The pointer presses a question; a chat panel opens
-  with the tool's answer for Mill B and the agent's reply. Then the MCP section of the same tab,
-  with the server address. Then page one of the data sheet, its "estimate" line highlighted.
-- **Label on the panel:** panel drawn for the film
-- **Source on screen:** The rows are what the app's tool returns; the reply is voiced from them.
-
-> **Factory:** What am I still missing?
-> **Rovo agent:** Mill B sent a figure, but no verification report. Until it does, the EU default applies.
-> **Narrator:** A Rovo agent, answering from the same figures. Other agents reach the same tools through Atlassian MCP.
-> And the buyer gets a data sheet that says what is still an estimate.
+> **Narrator, demo 1:** This is the order in Jira. With no proof, the buyer's bill is forty thousand
+> eight hundred euro. With the factory's own fuel data, the estimate is under thirty thousand. Mill A
+> has sent its figure and a report. A person checks it, and accepts it. The estimate falls to
+> fourteen thousand.
+>
+> **Narrator, demo 2:** Mill B has not answered. It gets a private link to a short form. No Jira
+> account. The answer lands on its Jira task. But there is no report yet, so the estimate does not
+> move. A promise is not proof.
+>
+> **Narrator, demo 3:** Ask the Rovo agent what is still missing. Every figure comes from the app's
+> calculation. Ask it to add a mill, and it does so only after a yes. Other agents reach the same six
+> tools through Atlassian MCP. And the buyer gets a report that says what is still an estimate.
 
 ### 9. stack: what it is built on
 
@@ -146,8 +132,8 @@ All five are synthetic voices. The captions show who is speaking.
 
 ### 10. trust
 
-- **Picture:** Four counters: 10,910 EU default values, 121 countries, 570 benchmark codes, 192
-  automated tests. A green bar: the Commission's worked example, reproduced within 0.002.
+- **Picture:** Four counters: 10,910 EU default values, 121 countries, 570 benchmark codes, more than
+  190 automated tests. A green bar: the Commission's worked example, reproduced within 0.002.
 
 > **Narrator:** The default values are the European Commission's own: ten thousand nine hundred of them.
 > And our tests reproduce its worked example.
@@ -164,12 +150,40 @@ All five are synthetic voices. The captions show who is speaking.
 > **Narrator:** From 2028, four hundred and seventeen more steel and aluminium products are set to join.
 > Carbon Desk. Know your number, and have the proof, before your buyer has to assume it.
 
+## Shot list for recording in Jira (2:50 in all)
+
+**Before you start**
+
+- Use the installed app: **Apps > Carbon Desk**. In **Settings** press **Remove the sample data**, then load
+  it again with **Load the sample exporter** (Home), so Mill A is waiting to be checked. Country `India`,
+  year `2026`, certificate price empty: the figures below depend on it.
+- Browser at 100% zoom, 1920 x 1080, other tabs and bookmarks hidden, notifications off.
+- Record with **Win + Alt + R**. Move the mouse slowly and wait a second after every click. One clip
+  per shot is fine. The voice can be added later.
+- Only the sample order **Nordbolt GmbH** and its own tasks. No self-test work items, no board or list
+  that shows them.
+
+| Shot | Click | Say | Time |
+| --- | --- | --- | --- |
+| 1 | Open the **Nordbolt GmbH** order. Rest on the three amounts: EUR 40,848, 29,781, 14,067 | "With no proof, the buyer's bill is forty thousand eight hundred euro. With the factory's own data, the estimate is under thirty thousand." | 20 s |
+| 2 | Click **Jira work item**. Scroll to the subtasks. Go back to the app | "The order is a Jira work item. Every missing figure is a task under it, with a due date." | 20 s |
+| 3 | On **Wire rod from Mill A** point at the line found in their PDF. Press **Accept this figure**. Scroll up to the new amount | "Mill A sent a figure and a report. The app finds the figure in the PDF. A person accepts it, and the estimate falls to fourteen thousand." | 25 s |
+| 4 | On **Wire rod from Mill B** press **Ask the supplier**, **Make a new private link**, **Open the supplier form**. Answer `0.3`, not verified, and send | "Mill B has not answered. It gets a private link to a short form. No Jira account." | 30 s |
+| 5 | Back on the order press **Refresh**. Show Mill B waiting and the same estimate. Open its Jira task and show the answer as a comment | "The answer lands on its Jira task. But there is no report yet, so the estimate does not move. A promise is not proof." | 20 s |
+| 6 | In **Ask AI** type `What is missing for Nordbolt, and what is it worth in euro?` and press **Ask**. Wait for the whole answer | "Ask the Rovo agent what is still missing. Every figure comes from the app's calculation." | 25 s |
+| 7 | In the same chat type `Add a mill: Shree Steel, India`. When it asks, type `yes`. Open **Suppliers** and show it | "Ask it to add a mill, and it does so only after a yes." | 20 s |
+| 8 | Open the order, press **Download report (PDF)**, open the file and rest on its first line | "And the buyer gets a report that says what is still an estimate." | 10 s |
+
+If the agent's wording differs, keep the real answer. Never retype or redraw it.
+
 ## What changed from the first cut
 
 - A story with people in it: the buyer's bill, the factory's protest, the mill that does not
   answer, and the buyer's last line.
 - The Atlassian services are named and shown, each with what the app uses it for.
-- The app scenes use the new screens, including the AI assistant tab with the MCP address.
+- The app scenes are recorded inside Jira, with a real Rovo answer, instead of screens shown outside
+  Jira and a drawn chat panel.
+- The payment date is right: the bill for 2026 is settled in 2027.
 - The same facts and figures as before; nothing was added that the app does not do.
 
 ## Before publishing

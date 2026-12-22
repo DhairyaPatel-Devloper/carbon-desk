@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildResolvers } from '../../src/resolvers.mjs';
-import { samplePdf } from '../../src/services/sample.mjs';
+import { loadSample, samplePdf } from '../../src/services/sample.mjs';
 import { checkProof } from '../../src/services/supplier-answer.mjs';
 import { saveSettings } from '../../src/services/settings.mjs';
-import { context } from '../helpers/world.mjs';
+import { context, exporter } from '../helpers/world.mjs';
 
 const close = (actual, expected, eps = 0.01) => assert.ok(Math.abs(actual - expected) < eps, `expected ${expected}, got ${actual}`);
 
@@ -108,4 +108,76 @@ test('before set-up only an administrator can choose the project', async () => {
   const adminApi = buildResolvers({ store: admin.ctx.store, jira: admin.ctx.jira, formUrl: admin.ctx.formUrl, now: admin.ctx.now });
   assert.equal((await adminApi.bootstrap()).value.projects.length, 2);
   assert.equal((await adminApi.saveSettings({ companyName: 'X', country: 'India', projectKey: 'CD', year: 2026 })).ok, true);
+});
+
+// A company that already has its own mill, product and request, so the clean-up has something to spare.
+async function ownData() {
+  const w = await exporter();
+  const api = buildResolvers({ store: w.ctx.store, jira: w.ctx.jira, formUrl: w.ctx.formUrl, now: w.ctx.now });
+  const mine = await api.createRequest({ buyerName: 'My real buyer', productId: w.product.id, quantityT: 5, year: 2026, dueDate: '2027-01-15' });
+  assert.equal(mine.ok, true);
+  return { ...w, api, all: async () => (await w.ctx.store.list('')).map((row) => [row.key, row.value]) };
+}
+
+test('a sample load that fails leaves nothing behind, says why, and can be repeated', async () => {
+  const w = await ownData();
+  const before = await w.all();
+  w.fake.state.failNext = { match: /^POST \/rest\/api\/3\/issue$/, status: 400, data: { errorMessages: ['The field Region is required.'] }, sticky: true };
+  const failed = await w.api.loadSample();
+  assert.equal(failed.ok, false);
+  assert.match(failed.error.message, /Region is required/);
+  assert.deepEqual(await w.all(), before);
+
+  w.fake.state.failNext = null;
+  const again = await w.api.loadSample();
+  assert.equal(again.ok, true, again.error?.message);
+  await w.api.removeSample();
+  assert.deepEqual(await w.all(), before);
+});
+
+test('a storage failure at any single write of the sample leaves nothing behind', async () => {
+  const w = await ownData();
+  const before = await w.all();
+  const real = w.ctx.store;
+  let failures = 0;
+  for (let at = 1; at < 80; at += 1) {
+    let n = 0;
+    const store = { ...real, set: async (key, value) => {
+      n += 1;
+      if (n === at) throw new Error(`storage failed at write ${at}`);
+      return real.set(key, value);
+    } };
+    let result;
+    try {
+      result = await loadSample({ ...w.ctx, store });
+    } catch (err) {
+      assert.equal(err.message, `storage failed at write ${at}`);
+    }
+    if (result?.ok) {
+      // Either the write was one the services recover from by themselves, or there are no more writes.
+      assert.equal((await w.api.removeSample()).ok, true);
+      for (const [key] of await w.all()) if (!before.some(([k]) => k === key)) await real.del(key);
+      if (n < at) break;
+      continue;
+    }
+    if (result) assert.match(result.error.message, new RegExp(`storage failed at write ${at}\\b`));
+    failures += 1;
+    assert.deepEqual(await w.all(), before, `left behind after write ${at}`);
+  }
+  assert.ok(failures >= 8, `${failures} failures were tried`);
+  assert.equal((await w.api.loadSample()).ok, true);
+});
+
+test('when the clean-up fails too, the person still sees the first error', async () => {
+  const w = await ownData();
+  w.fake.state.failNext = { match: /^POST \/rest\/api\/3\/issue$/, status: 400, data: { errorMessages: ['The field Region is required.'] }, sticky: true };
+  const real = w.ctx.store;
+  // The clean-up is the only thing that deletes suppliers and products here.
+  const store = { ...real, del: async (key) => { if (/^(supplier|product):/.test(key)) throw new Error('storage is down'); return real.del(key); } };
+  const failed = await loadSample({ ...w.ctx, store });
+  assert.equal(failed.ok, false);
+  assert.match(failed.error.message, /Region is required/);
+  // What could not be deleted is marked as sample, so "Remove the sample data" can still clear it.
+  const mine = new Set([w.mill.id, w.product.id]);
+  for (const prefix of ['supplier:', 'product:']) for (const row of await w.ctx.store.list(prefix)) assert.equal(Boolean(row.value.sample), !mine.has(row.value.id));
 });
