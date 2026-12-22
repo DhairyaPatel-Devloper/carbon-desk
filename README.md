@@ -5,6 +5,10 @@ Carbon Desk helps a manufacturer answer one question from a European buyer:
 
 Built on Atlassian Forge for Codegeist 2026, category **Apps for Specialized Industries** (manufacturing).
 
+**Docs site:** the folder [`site/`](site/) holds an overview, the judge guide, the architecture with
+diagrams, the method and a live preview of the real screens on sample data. [`site/README.md`](site/README.md)
+says how to host it.
+
 ## The problem
 
 Since 1 January 2026 the EU charges importers for the carbon in steel, aluminium, cement,
@@ -70,8 +74,8 @@ the agent.
   with the workbooks and found no difference.
 - **The engine reproduces the Commission's worked example** (Guidance No. 5d, a screws and nuts
   factory) within 0.002 in its tests (`app/test/engine/golden.test.mjs`).
-- **161 automated tests**, including the screens: the real Jira pages are rendered in the
-  tests with the real backend calls and clicked through (`app/test/ui.test.mjs`).
+- **182 automated tests**, including the screens: the real Jira pages are rendered in the
+  tests with the real backend calls and clicked through (`app/test/web.test.mjs`).
 - **Checked on the real platform.** `/forge smoke` runs inside Forge on a Jira site: storage,
   Jira calls, the public supplier form from outside with a file upload, acceptance, clean-up.
   The last run is in `docs/SMOKE_LOG.md`.

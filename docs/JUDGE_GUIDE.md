@@ -121,4 +121,4 @@ stay in Jira and can be deleted there.
 
 - "Jira did not allow this": the signed-in user cannot create work in the chosen project.
 - The Rovo agent is not listed: Rovo must be enabled on the site.
-- Anything else: the sources, method and limits are on the **Method and sources** tab and in `docs/`.
+- Anything else: the sources, method and limits are on the **How it works** tab and in `docs/`.
