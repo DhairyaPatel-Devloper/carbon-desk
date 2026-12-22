@@ -1,29 +1,156 @@
-# Demo video script
+# Demo video storyboard (2:58)
 
-Target length 2:50 (judges need not watch past 3:00). About 350 spoken words at a calm pace.
-Only real footage of the app on a Jira site. Numbers on screen are the sample exporter's, which
-uses the EU's official values; say so once.
+The story is global: any factory outside the EU that sells steel or aluminium goods to it. India is
+the country in the sample data, not the limit of the product.
 
-| Time | On screen | Voice |
-| --- | --- | --- |
-| 0:00 | A buyer's email on screen: "Please send the embedded emissions for PO-4411 by 15 January, or we must use the EU default value." | "A bolt maker in Rajkot gets this email from a buyer in Germany." |
-| 0:10 | Plain card: "Since 1 January 2026 the EU charges importers for the carbon in steel and aluminium goods." Then: "No verified number: EU default value + 10% mark-up." | "Since January, the EU charges importers for the carbon in steel. If the factory cannot prove its real number, the EU assumes a high one, and the buyer pays." |
-| 0:25 | Card: "100 t of bolts from India: EUR 40,848 with the EU default value." Source line: European Commission default values and benchmarks, Q3 2026 price. | "For one hundred tonnes of bolts, that is forty thousand euro. Most of that number is not even the factory's. It belongs to the mills that sold it steel." |
-| 0:40 | Jira: Apps > Carbon Desk > New request. Fill buyer, product, 100 t, due date. Press create. | "This is Carbon Desk, inside Jira. The buyer's request becomes one work item, and one task for each person who holds a piece of the data." |
-| 0:55 | Jira board or work item showing the sub-tasks. Back to the request: "Make a private link". | "Each supplier gets a private link. No Jira account." |
-| 1:05 | Phone-sized window: the supplier form. Switch to Gujarati, back to English. Enter 0.25, choose the scrap route, attach a PDF, send. | "The form works on a phone, in English, Hindi and Gujarati. The supplier enters the figure and attaches the report." |
-| 1:25 | Jira task: the comment and the attachment. Then Carbon Desk: "Waiting for your check". Press "Accept this figure". Numbers change: EUR 29,781 to EUR 14,067. The label "With your data (estimate)" is visible. | "The answer and the proof land on the Jira task. Until someone accepts it, it does not count. Accepted, the estimate falls from twenty-nine thousand to fourteen thousand euro. It becomes the buyer's cost once a verifier has checked the factory's own data." |
-| 1:50 | Scroll: "How today's number is made" table, then the Method tab with sources. | "Every step of the sum is shown, with the EU's own default values and benchmarks. The tests reproduce the Commission's worked example." |
-| 2:05 | "What would cut the cost most": top action "Ask Mill B ... up to EUR 12,473 at stake". Press "Create a Jira task". | "Carbon Desk ranks what to do next by euro. The other mill has not answered: twelve thousand euro at stake. One click makes it a task." |
-| 2:20 | Rovo chat with the Carbon Desk agent: "What is missing for Nordbolt?" then "What if Mill B gave us 0.3 from a scrap furnace?" | "The Rovo agent answers from the same calculated figures, and the same tools are open to any agent through Atlassian MCP." |
-| 2:35 | The PDF data sheet opened from the work item. First line visible: "ESTIMATE - NOT VERIFIED". | "The buyer gets a data sheet with the number and the proof trail. It says plainly what is still an estimate." |
-| 2:45 | End card: "Carbon Desk for Jira. From 2028 the rule covers 417 more steel and aluminium products." Names, Codegeist 2026, category. | "Carbon Desk. Know what verification is worth, and have the proof ready." |
+## Rules
 
-## Notes for recording
-
-- Record on the demo site at 1920x1080, browser zoom 110%. Hide bookmarks and other tabs.
-- Load the sample exporter first, then create one new request live for the 0:40 scene.
-- For the phone scene, open the supplier link in a narrow window (about 400 px wide).
-- Do not show email addresses, account menus or anything not part of the app.
+- Under three minutes, public on YouTube, in English.
+- Show only real footage of the app on a Jira site. Cards and the email are labelled illustrations.
 - No third-party logos and no copyrighted music.
-- The 0:00 email is a staged illustration; label it "Illustration" in a corner.
+- Say what it is in the first 45 seconds, show it working, say what is still an estimate.
+
+## Before recording
+
+1. Open Carbon Desk. Set-up: company `Harbor Fasteners`, country `India`, year `2026`, price empty.
+2. Press **Load the sample exporter**. Do not accept Mill A's figure yet.
+3. Open Rovo chat once and check that the Carbon Desk agent answers. If it does not, cut scene 9.
+4. Record at 1920x1080, browser zoom 110%. Hide bookmarks, other tabs, email addresses and account menus.
+5. Record the screen first, without speaking. Then record the voice, slowly, scene by scene.
+
+## The film at a glance
+
+| # | Time | Scene | On screen |
+|---|---|---|---|
+| 1 | 0:00–0:12 | hook | A buyer's email |
+| 2 | 0:12–0:28 | problem | The EU charges for carbon |
+| 3 | 0:28–0:45 | stakes | Same bolts, four countries |
+| 4 | 0:45–0:56 | what | Carbon Desk, inside Jira |
+| 5 | 0:56–1:12 | work | One request becomes tasks |
+| 6 | 1:12–1:34 | proof | Accept a supplier figure |
+| 7 | 1:34–2:02 | chase | The next missing answer |
+| 8 | 2:02–2:14 | trust | How the number is made |
+| 9 | 2:14–2:34 | agent | Rovo agent and MCP |
+| 10 | 2:34–2:44 | hand-over | The buyer's data sheet |
+| 11 | 2:44–2:58 | close | What comes in 2028 |
+
+## Scenes
+
+### 1. hook, 0:00–0:12
+
+- **Picture:** An email: "Please send the embedded emissions for PO-4411 by 15 January, or we must use the EU default value."
+- **Label:** Illustration
+
+> A factory gets a short email from its buyer in Europe.
+> Send us your carbon number. If you cannot, we have to assume a high one.
+
+### 2. problem, 0:12–0:28
+
+- **Picture:** Plain card: "Since 1 January 2026: the EU's Carbon Border Adjustment Mechanism (CBAM)."
+- **Source on screen:** European Commission, CBAM definitive regime.
+
+> Since January 2026, the EU charges importers for the carbon inside steel, aluminium and other goods.
+> It does not matter where the factory is. No proof means a default value, plus a penalty mark-up.
+
+### 3. stakes, 0:28–0:45
+
+- **Picture:** Card with four lines, appearing one by one: 100 t of threaded bolts (CN 7318 15 88), 2026, EU default value:
+  Indonesia EUR 63,577 / China EUR 46,779 / India EUR 40,848 / Türkiye EUR 38,222
+- **Source on screen:** European Commission default values and benchmarks; certificate price EUR 82.32 (Q3 2026). Computed by Carbon Desk.
+
+> Take one hundred tonnes of bolts. With no proof, the carbon bill is about thirty-eight thousand euro from Türkiye,
+> forty-one thousand from India, forty-seven from China, sixty-four from Indonesia.
+
+### 4. what, 0:45–0:56
+
+- **Picture:** Carbon Desk Overview in Jira.
+- **On screen:** Carbon Desk for Jira
+- **Label:** Sample data. EU values are official; factory and supplier figures are illustrative.
+
+> Much of that number belongs to the mills that sold the factory its steel.
+> Chasing them is real work. So we put it where work is tracked: Jira.
+
+### 5. work, 0:56–1:12
+
+- **Record:** Open the Nordbolt request. Scroll to **Data tasks**, then click one Jira key.
+
+> This is Carbon Desk. One buyer request becomes a work item,
+> and every piece of missing data becomes a task, with an owner and a due date.
+
+### 6. proof, 1:12–1:34
+
+- **Record:** Show "With your data (estimate)" EUR 29,781. On Mill A's task press **Accept this figure**. Hold on EUR 14,067.
+
+> Mill A has already answered through a private link, with a report attached.
+> Nothing changes until a person checks it. Accept it, and the estimate falls
+> from about thirty thousand euro to fourteen thousand.
+> It counts once a verifier has checked the factory's own data too. The app says so.
+
+### 7. chase, 1:34–2:02
+
+- **Record:** **What would cut the cost most**: press **Create a Jira task for this** on Mill B (EUR 12,473 at stake).
+  Then on Mill B's task press **Make a new private link** and **Open the supplier form** in a narrow window.
+  Enter `0.3`, scrap route, a plant name, country, "No" for verified, a name and a phone number. Send.
+  Return to the app and press **Refresh**.
+
+> Carbon Desk ranks what to do next by money. Mill B has not answered:
+> twelve thousand euro at stake. One click makes it a task.
+> The mill opens a private link on a phone. No Jira account.
+> Its figure is not verified, so it does not lower the estimate. Carbon Desk never counts a promise as proof.
+
+### 8. trust, 2:02–2:14
+
+- **Record:** Scroll **How the number is made**, then the **Method** tab with its sources.
+
+> Every step of the sum is visible, using the European Commission's own values.
+> Our tests reproduce the Commission's worked example.
+
+### 9. agent, 2:14–2:34
+
+- **Record:** Rovo chat, Carbon Desk agent. Ask "What is missing for Nordbolt?" then
+  "What does the EU assume for CN 7318 15 88 from China?"
+
+> Ask the Rovo agent what is missing, or what the EU would assume for another country.
+> It answers from the same calculated figures, and the same tools are open to other agents through Atlassian MCP.
+
+### 10. hand-over, 2:34–2:44
+
+- **Record:** Press **Attach the data sheet to the work item**, open the PDF, hold on its first line.
+
+> The buyer gets a data sheet with the proof trail. It says plainly what is still an estimate.
+
+### 11. close, 2:44–2:58
+
+- **Picture:** End card: "From 2028: 417 more steel and aluminium products. Covered imports: EUR 111 billion to EUR 265 billion a year (European Commission estimate)." Then "Carbon Desk for Jira".
+- **Source on screen:** Akin Gump, "EU agrees to extend CBAM to 417 downstream steel and aluminium products".
+
+> And it is growing. From 2028, four hundred and seventeen more products join.
+> Carbon Desk: know your number, and have the proof, before your buyer has to assume it.
+
+## YouTube
+
+**Title:** Carbon Desk for Jira: the carbon number your EU buyer asks for
+
+**Description:**
+
+```text
+Since 2026 the EU charges importers for the carbon in steel and aluminium goods. Carbon Desk is a
+Forge app for Jira that turns a buyer's request into tracked tasks, collects suppliers' figures and
+proof through private links, and shows the cost with the EU's own default values. A Rovo agent and
+MCP tools answer from the same figures. Results are estimates until an accredited verifier has
+checked the data. Sample data: factory and supplier figures are illustrative.
+
+0:00 The buyer's email
+0:12 What changed in 2026
+0:28 The same bolts from four countries
+0:45 Carbon Desk in Jira
+0:56 One request, clear tasks
+1:12 A supplier's proof
+1:34 The next missing answer
+2:02 How the number is made
+2:14 Rovo agent and MCP
+2:34 The data sheet
+2:44 What comes in 2028
+
+Codegeist 2026, Apps for Specialized Industries.
+```
