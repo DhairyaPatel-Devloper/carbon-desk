@@ -2,47 +2,46 @@
 <title id="t">From an issue to the judges&#x27; install</title>
 <desc id="d">Issue, branch and pull request; CI runs lint and 192 tests; merging deploys the development environment; production is deployed only by an explicit command.</desc>
 <style>
-:root { --bg:#ffffff; --ink:#1b2a34; --soft:#4a5b67; --line:#1b2a34; --frame:#8496a2;
-  --app:#eaeef0; --app-s:#1b2a34; --atl:#ffffff; --atl-s:#0b57c9; --per:#ffffff; --per-s:#8496a2;
-  --ext:#ffffff; --ext-s:#b81f35; --sto:#eaeef0; --sto-s:#8496a2; --ok:#08704a; --warn:#4a5b67; --bad:#b81f35; }
-@media (prefers-color-scheme: dark) { :root { --bg:#16222b; --ink:#edf2f5; --soft:#b3c1cb; --line:#b3c1cb; --frame:#6f8391;
-  --app:#263742; --app-s:#b3c1cb; --atl:#16222b; --atl-s:#86b8ff; --per:#16222b; --per-s:#6f8391;
-  --ext:#16222b; --ext-s:#ff8d95; --sto:#263742; --sto-s:#6f8391; --ok:#5fd6a2; --warn:#b3c1cb; --bad:#ff8d95; } }
-svg { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+:root { --bg:#ffffff; --ink:#172b4d; --soft:#505f79; --line:#8792a2; --frame:#c3cad5;
+  --app:#e3f6ec; --app-s:#1f9d67; --atl:#e9f2ff; --atl-s:#0c66e4; --per:#f4f5f7; --per-s:#8c95a3;
+  --ext:#fff4d1; --ext-s:#c99700; --sto:#f1edff; --sto-s:#6e5dc6; --ok:#1f845a; --warn:#a56a00; --bad:#c9372c; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0f1d2c; --ink:#e9eff6; --soft:#a9b7c7; --line:#7c8ea3; --frame:#3a4d63;
+  --app:#12352a; --app-s:#3dd68c; --atl:#10294d; --atl-s:#6fb1ff; --per:#1a2838; --per-s:#7f92a8;
+  --ext:#3a2e0c; --ext-s:#ffb020; --sto:#2a2350; --sto-s:#a99cf5; --ok:#3dd68c; --warn:#ffb020; --bad:#ff7a6b; } }
+svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
 .bg { fill: var(--bg); }
-.t { fill: var(--ink); font-size: 17px; font-weight: 700; }
-.s { fill: var(--soft); font-size: 14px; }
+.t { fill: var(--ink); font-size: 17px; font-weight: 650; }
+.s { fill: var(--soft); font-size: 13.5px; }
 .m { fill: var(--soft); font-size: 12.5px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .h { fill: var(--ink); font-size: 22px; font-weight: 700; }
-.fl { fill: var(--soft); font-size: 14px; }
-.al { fill: var(--ink); font-size: 13.5px; paint-order: stroke; stroke: var(--bg); stroke-width: 6px; stroke-linejoin: round; }
+.fl { fill: var(--soft); font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.al { fill: var(--ink); font-size: 13px; paint-order: stroke; stroke: var(--bg); stroke-width: 6px; stroke-linejoin: round; }
 .big { fill: var(--ink); font-size: 26px; font-weight: 700; }
-.box { stroke-width: 1.5; }
+.box { stroke-width: 1.6; }
 .app { fill: var(--app); stroke: var(--app-s); } .atl { fill: var(--atl); stroke: var(--atl-s); }
 .per { fill: var(--per); stroke: var(--per-s); } .ext { fill: var(--ext); stroke: var(--ext-s); } .sto { fill: var(--sto); stroke: var(--sto-s); }
-.frame { fill: none; stroke: var(--frame); stroke-width: 1.2; stroke-dasharray: 26 6 5 6; }
-.arr { fill: none; stroke: var(--line); stroke-width: 1.4; stroke-linejoin: miter; }
-.dash { stroke-dasharray: 7 5; }
+.frame { fill: none; stroke: var(--frame); stroke-width: 1.6; stroke-dasharray: 7 6; }
+.arr { fill: none; stroke: var(--line); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.dash { stroke-dasharray: 6 6; }
 .head { fill: var(--line); }
-.life { stroke: var(--frame); stroke-width: 1.2; stroke-dasharray: 26 6 5 6; }
-.num { fill: var(--ink); } .numt { fill: var(--bg); font-size: 14px; font-weight: 700; }
-.bar1 { fill: var(--bad); } .bar2 { fill: var(--ink); } .bar3 { fill: var(--ok); }
+.life { stroke: var(--frame); stroke-width: 1.6; stroke-dasharray: 3 6; }
+.num { fill: var(--atl-s); } .numt { fill: var(--bg); font-size: 14px; font-weight: 700; }
 .ok { fill: var(--ok); } .warn { fill: var(--warn); } .bad { fill: var(--bad); }
 </style>
-<rect width="1200" height="420" rx="0" class="bg"/>
-<rect x="40" y="40" width="250" height="96" rx="0" class="box per"/>
+<rect width="1200" height="420" rx="16" class="bg"/>
+<rect x="40" y="40" width="250" height="96" rx="12" class="box per"/>
 <text x="56" y="68" class="t" text-anchor="start">Issue</text>
 <text x="56" y="89" class="s" text-anchor="start">every change starts</text>
 <text x="56" y="108" class="s" text-anchor="start">as a GitHub issue</text>
-<rect x="330" y="40" width="250" height="96" rx="0" class="box per"/>
+<rect x="330" y="40" width="250" height="96" rx="12" class="box per"/>
 <text x="346" y="68" class="t" text-anchor="start">Branch and PR</text>
 <text x="346" y="89" class="s" text-anchor="start">never a commit</text>
 <text x="346" y="108" class="s" text-anchor="start">straight to main</text>
-<rect x="620" y="40" width="250" height="96" rx="0" class="box atl"/>
+<rect x="620" y="40" width="250" height="96" rx="12" class="box atl"/>
 <text x="636" y="68" class="t" text-anchor="start">CI</text>
 <text x="636" y="89" class="s" text-anchor="start">ESLint and 192 tests,</text>
 <text x="636" y="108" class="s" text-anchor="start">screens included</text>
-<rect x="910" y="40" width="250" height="96" rx="0" class="box per"/>
+<rect x="910" y="40" width="250" height="96" rx="12" class="box per"/>
 <text x="926" y="68" class="t" text-anchor="start">Merge to main</text>
 <text x="926" y="89" class="s" text-anchor="start">squash merge when</text>
 <text x="926" y="108" class="s" text-anchor="start">the checks are green</text>
@@ -52,19 +51,19 @@ svg { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
 <path d="M618 88 L607.0 83.0 L607.0 93.0 Z" class="head"/>
 <path d="M870 88 L908 88" class="arr"/>
 <path d="M908 88 L897.0 83.0 L897.0 93.0 Z" class="head"/>
-<rect x="910" y="230" width="250" height="96" rx="0" class="box app"/>
+<rect x="910" y="230" width="250" height="96" rx="12" class="box app"/>
 <text x="926" y="258" class="t" text-anchor="start">Deploy development</text>
 <text x="926" y="279" class="s" text-anchor="start">build the screens, forge lint,</text>
 <text x="926" y="298" class="s" text-anchor="start">forge deploy, upgrade the install</text>
-<rect x="620" y="230" width="250" height="96" rx="0" class="box app"/>
+<rect x="620" y="230" width="250" height="96" rx="12" class="box app"/>
 <text x="636" y="258" class="t" text-anchor="start">Smoke check</text>
 <text x="636" y="279" class="s" text-anchor="start">a self-test inside Forge on a</text>
 <text x="636" y="298" class="s" text-anchor="start">real Jira site, form upload included</text>
-<rect x="330" y="230" width="250" height="96" rx="0" class="box ext"/>
+<rect x="330" y="230" width="250" height="96" rx="12" class="box ext"/>
 <text x="346" y="258" class="t" text-anchor="start">Deploy production</text>
 <text x="346" y="279" class="s" text-anchor="start">only by an explicit command;</text>
 <text x="346" y="298" class="s" text-anchor="start">never automatic</text>
-<rect x="40" y="230" width="250" height="96" rx="0" class="box atl"/>
+<rect x="40" y="230" width="250" height="96" rx="12" class="box atl"/>
 <text x="56" y="258" class="t" text-anchor="start">Sharing link</text>
 <text x="56" y="279" class="s" text-anchor="start">the installation link the</text>
 <text x="56" y="298" class="s" text-anchor="start">judges use</text>

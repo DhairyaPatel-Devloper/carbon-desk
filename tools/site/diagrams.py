@@ -8,31 +8,30 @@ from pathlib import Path
 OUT = Path(__file__).resolve().parents[2] / "site" / "assets" / "diagrams"
 
 STYLE = """
-:root { --bg:#ffffff; --ink:#1b2a34; --soft:#4a5b67; --line:#1b2a34; --frame:#8496a2;
-  --app:#eaeef0; --app-s:#1b2a34; --atl:#ffffff; --atl-s:#0b57c9; --per:#ffffff; --per-s:#8496a2;
-  --ext:#ffffff; --ext-s:#b81f35; --sto:#eaeef0; --sto-s:#8496a2; --ok:#08704a; --warn:#4a5b67; --bad:#b81f35; }
-@media (prefers-color-scheme: dark) { :root { --bg:#16222b; --ink:#edf2f5; --soft:#b3c1cb; --line:#b3c1cb; --frame:#6f8391;
-  --app:#263742; --app-s:#b3c1cb; --atl:#16222b; --atl-s:#86b8ff; --per:#16222b; --per-s:#6f8391;
-  --ext:#16222b; --ext-s:#ff8d95; --sto:#263742; --sto-s:#6f8391; --ok:#5fd6a2; --warn:#b3c1cb; --bad:#ff8d95; } }
-svg { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+:root { --bg:#ffffff; --ink:#172b4d; --soft:#505f79; --line:#8792a2; --frame:#c3cad5;
+  --app:#e3f6ec; --app-s:#1f9d67; --atl:#e9f2ff; --atl-s:#0c66e4; --per:#f4f5f7; --per-s:#8c95a3;
+  --ext:#fff4d1; --ext-s:#c99700; --sto:#f1edff; --sto-s:#6e5dc6; --ok:#1f845a; --warn:#a56a00; --bad:#c9372c; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0f1d2c; --ink:#e9eff6; --soft:#a9b7c7; --line:#7c8ea3; --frame:#3a4d63;
+  --app:#12352a; --app-s:#3dd68c; --atl:#10294d; --atl-s:#6fb1ff; --per:#1a2838; --per-s:#7f92a8;
+  --ext:#3a2e0c; --ext-s:#ffb020; --sto:#2a2350; --sto-s:#a99cf5; --ok:#3dd68c; --warn:#ffb020; --bad:#ff7a6b; } }
+svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
 .bg { fill: var(--bg); }
-.t { fill: var(--ink); font-size: 17px; font-weight: 700; }
-.s { fill: var(--soft); font-size: 14px; }
+.t { fill: var(--ink); font-size: 17px; font-weight: 650; }
+.s { fill: var(--soft); font-size: 13.5px; }
 .m { fill: var(--soft); font-size: 12.5px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .h { fill: var(--ink); font-size: 22px; font-weight: 700; }
-.fl { fill: var(--soft); font-size: 14px; }
-.al { fill: var(--ink); font-size: 13.5px; paint-order: stroke; stroke: var(--bg); stroke-width: 6px; stroke-linejoin: round; }
+.fl { fill: var(--soft); font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.al { fill: var(--ink); font-size: 13px; paint-order: stroke; stroke: var(--bg); stroke-width: 6px; stroke-linejoin: round; }
 .big { fill: var(--ink); font-size: 26px; font-weight: 700; }
-.box { stroke-width: 1.5; }
+.box { stroke-width: 1.6; }
 .app { fill: var(--app); stroke: var(--app-s); } .atl { fill: var(--atl); stroke: var(--atl-s); }
 .per { fill: var(--per); stroke: var(--per-s); } .ext { fill: var(--ext); stroke: var(--ext-s); } .sto { fill: var(--sto); stroke: var(--sto-s); }
-.frame { fill: none; stroke: var(--frame); stroke-width: 1.2; stroke-dasharray: 26 6 5 6; }
-.arr { fill: none; stroke: var(--line); stroke-width: 1.4; stroke-linejoin: miter; }
-.dash { stroke-dasharray: 7 5; }
+.frame { fill: none; stroke: var(--frame); stroke-width: 1.6; stroke-dasharray: 7 6; }
+.arr { fill: none; stroke: var(--line); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.dash { stroke-dasharray: 6 6; }
 .head { fill: var(--line); }
-.life { stroke: var(--frame); stroke-width: 1.2; stroke-dasharray: 26 6 5 6; }
-.num { fill: var(--ink); } .numt { fill: var(--bg); font-size: 14px; font-weight: 700; }
-.bar1 { fill: var(--bad); } .bar2 { fill: var(--ink); } .bar3 { fill: var(--ok); }
+.life { stroke: var(--frame); stroke-width: 1.6; stroke-dasharray: 3 6; }
+.num { fill: var(--atl-s); } .numt { fill: var(--bg); font-size: 14px; font-weight: 700; }
 .ok { fill: var(--ok); } .warn { fill: var(--warn); } .bad { fill: var(--bad); }
 """
 
@@ -48,11 +47,11 @@ class D:
         self.add(f'<text x="{x}" y="{y}" class="{cls}" text-anchor="{anchor}">{escape(s)}</text>')
 
     def frame(self, x, y, w, h, label, lx=18):
-        self.add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="0" class="frame"/>')
+        self.add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="18" class="frame"/>')
         self.text(x + lx, y + 26, label, "fl")
 
     def box(self, x, y, w, h, title, lines=(), kind="app", mono=()):
-        self.add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="0" class="box {kind}"/>')
+        self.add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="12" class="box {kind}"/>')
         self.text(x + 16, y + 28, title, "t")
         yy = y + 49
         for line in lines:
@@ -89,7 +88,7 @@ class D:
         body = "\n".join(self.o)
         svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.w} {self.h}" width="{self.w}" height="{self.h}" role="img" aria-labelledby="t d">\n'
                f'<title id="t">{escape(self.title)}</title>\n<desc id="d">{escape(self.desc)}</desc>\n<style>{STYLE}</style>\n'
-               f'<rect width="{self.w}" height="{self.h}" rx="0" class="bg"/>\n{body}\n</svg>\n')
+               f'<rect width="{self.w}" height="{self.h}" rx="16" class="bg"/>\n{body}\n</svg>\n')
         (OUT / f"{self.name}.svg").write_text(svg)
         print("wrote", self.name)
 
@@ -115,7 +114,7 @@ def overview():
             d.arrow([(cx, 200), (cx, 124)])
         else:
             d.arrow([(cx, 122), (cx, 198)])
-    d.add('<rect x="40" y="356" width="1120" height="176" rx="0" class="box app"/>')
+    d.add('<rect x="40" y="356" width="1120" height="176" rx="12" class="box app"/>')
     d.text(56, 384, "Backend: Forge functions (Node.js 22)", "t")
     d.text(56, 404, "The same code serves the screens, the form, the reminder, the agent and the tests.", "s")
     inner = [(56, 330, "Services", ["requests, suppliers, products,", "results, reports, reminders"], "per"),
@@ -169,7 +168,7 @@ def supplier_form():
           "A sequence between the supplier, a team member, Carbon Desk and Jira: a private link is made, the supplier opens the form and sends a figure and proof, the server checks it and files it on the Jira task, and a person accepts it.")
     lanes = [(150, "Supplier", "phone, no account", "per"), (450, "Team member", "in Carbon Desk", "per"), (750, "Carbon Desk", "Forge functions", "app"), (1050, "Jira", "the supplier's task", "atl")]
     for x, t, s, k in lanes:
-        d.add(f'<rect x="{x - 110}" y="24" width="220" height="62" rx="0" class="box {k}"/>')
+        d.add(f'<rect x="{x - 110}" y="24" width="220" height="62" rx="12" class="box {k}"/>')
         d.text(x, 50, t, "t", "middle"); d.text(x, 70, s, "s", "middle")
         d.add(f'<line x1="{x}" y1="86" x2="{x}" y2="836" class="life"/>')
     S, T, C, J = 150, 450, 750, 1050
@@ -182,7 +181,7 @@ def supplier_form():
         y += 74
     def self_note(x, n, lines):
         nonlocal y
-        d.add(f'<rect x="{x - 200}" y="{y - 30}" width="400" height="{22 + 19 * len(lines)}" rx="0" class="box sto"/>')
+        d.add(f'<rect x="{x - 200}" y="{y - 30}" width="400" height="{22 + 19 * len(lines)}" rx="10" class="box sto"/>')
         d.num(x - 178, y - 8, n)
         for k, line in enumerate(lines):
             d.text(x - 156, y - 8 + k * 19, line, "s")
@@ -212,7 +211,7 @@ def numbers():
     for name, eur, kind, ls, tag in rows:
         wbar = round(full * eur / 40848)
         d.text(40, y + 4, name, "t")
-        d.add(f'<rect x="40" y="{y + 16}" width="{wbar}" height="44" rx="0" class="{dict(ext="bar1", atl="bar2").get(kind, "bar3")}"/>')
+        d.add(f'<rect x="40" y="{y + 16}" width="{wbar}" height="44" rx="8" class="box {kind}"/>')
         d.text(40 + wbar + 16, y + 47, f"EUR {eur:,}", "big")
         for k, line in enumerate(ls):
             d.text(40, y + 84 + k * 19, line, "s")
@@ -237,7 +236,7 @@ def agent():
              ("add-supplier", "writes: only after a clear yes", "ext")]
     for k, (name, what, kind) in enumerate(tools):
         yy = 70 + k * 64
-        d.add(f'<rect x="730" y="{yy}" width="410" height="54" rx="0" class="box {kind}"/>')
+        d.add(f'<rect x="730" y="{yy}" width="410" height="54" rx="10" class="box {kind}"/>')
         d.text(746, yy + 23, name, "m"); d.text(746, yy + 43, what, "s")
     d.arrow([(650, 96), (708, 96)]); d.arrow([(650, 376), (708, 376)])
     d.box(380, 490, 780, 84, "The same services and engine as the screens", ["Jira permissions of the asking person apply. Every figure comes from the calculation, never from the model."], "app")
