@@ -1,5 +1,7 @@
 # Demo video script
 
+> The plan the film was made from. The published film follows its story, with some lines and scenes changed.
+
 The story is global: any factory outside the EU that sells steel or aluminium goods to it. India is
 the country in the sample data, not the limit of the product.
 
@@ -133,7 +135,7 @@ screen: "Recorded in Jira Cloud, sample data".
 ### 10. trust
 
 - **Picture:** Four counters: 10,910 EU default values, 121 countries, 570 benchmark codes, more than
-  190 automated tests. A green bar: the Commission's worked example, reproduced within 0.002.
+  200 automated tests. A green bar: the Commission's worked example, reproduced within 0.002.
 
 > **Narrator:** The default values are the European Commission's own: ten thousand nine hundred of them.
 > And our tests reproduce its worked example.

@@ -5,7 +5,7 @@ a Jira Cloud site, then tests the public supplier form from outside (the GitHub 
 runner), then checks the result inside Forge again. See `docs/ENVIRONMENTS.md` for how it is
 guarded.
 
-Last run: 22 December 2026, commit `16d21d7`, result **ALL PASS**. The site name and link are
+Last run: 22 December 2026, commit `7c27af6`, result **ALL PASS**. The site name and link are
 removed; nothing else is changed.
 
 ```
@@ -13,18 +13,20 @@ site: <demo site>.atlassian.net
 == step 1: inside Forge (storage, Jira as the app, request, own data)
 PASS storage: list returns all 25 keys across pages  [25]
 PASS storage: values round-trip
+PASS a PDF can be read inside Forge  [{"kind":"read","figure":true,"page":1,"line":"Self-test Embedded emissions: 0.31 t CO2e per tonne Sample document create…","verifier":null}]
 PASS storage: delete works
+PASS the deployed version can be read  [3.36.0]
 PASS storage: a write-once key is created once and refused the second time  [true false]
 PASS jira: the app can list projects  [24 projects of the demo site]
 PASS settings saved  [CLSD]
 PASS supplier saved
 PASS product saved
-PASS request created with Jira work items  [CLSD-10; ]
+PASS request created with Jira work items  [CLSD-34; ]
 PASS fuel saved, comment and status change accepted by Jira
 PASS production saved; number is 297.87 EUR per tonne  [297.86686]
 PASS supplier link created  [https://<app>.hello.atlassian-dev.net/x1/<id>?t=...]
 == step 2: the public supplier form, from outside
-GET form: HTTP 200, 15268 bytes
+GET form: HTTP 200, 14790 bytes
 PASS security headers reach the browser
 PASS form page shown
 PASS a wrong link gets 404
@@ -33,7 +35,7 @@ PASS answer with a 2900000 byte file accepted
 == step 3: inside Forge again (answer arrived, proof attached, accept, clean up)
 PASS request still readable
 PASS supplier answer arrived through the public form  [submitted 0.25]
-PASS proof file attached to the Jira work item  [[{"at":"2026-12-21T19:53:31.706Z","attachmentId":"10101","filename":"report.pdf","on":"CLSD-13","size":2900016}]]
+PASS proof file attached to the Jira work item  [[{"at":"2026-12-22T16:43:06.429Z","attachmentId":"10109","check":{"kind":"unreadable"},"filename":"report.pdf","on":"CLSD-36","size":2900016}]]
 PASS accepted; number is 22.88 EUR per tonne  [22.875048; ]
 PASS request removed from storage
 PASS self-test storage is empty again

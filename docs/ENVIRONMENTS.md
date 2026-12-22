@@ -60,7 +60,7 @@ major version, so the pipeline approves the `MAJOR_VERSION_RULE` check when it d
 
 ## Production
 
-- Version in production: 2.1.0, deployed on 22 December 2026 from commit `5bb04d9`.
+- Version in production: 2.2.0, deployed on 22 December 2026 from commit `7c27af6`.
 - `/forge deploy production` deploys the current `main` to production. Deploys to production are
   never automatic.
 - `/forge install production` installs or upgrades it on the demo site.

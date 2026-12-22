@@ -89,7 +89,7 @@ to done when someone on the team accepts the answer.
 - Deployed app: `/forge smoke` checks storage, Jira calls and the public form inside Forge (see
   `SMOKE_LOG.md`).
 
-## As built (22 Dec 2026, version 2.1.0 in production)
+## As built (22 Dec 2026, version 2.2.0 in production)
 
 - `src/resolvers.mjs` holds every call the screens make; it does not import Forge, so the tests run the real calls. `src/index.js` only wires it to Forge.
 - `src/services/`: `settings`, `suppliers`, `products`, `requests`, `quick-start` (your own order in one form), `results`, `report` (PDF and CSV data sheet), `pdf` (small PDF writer), `reminders`, `sample`, `access`, `supplier-answer`, `proof-reader` (finds the typed figure in a supplier's PDF, a text search), `lock`, `validate`, `ids`.
@@ -105,4 +105,4 @@ to done when someone on the team accepts the answer.
   used, so no extra content permission is needed. `npm run preview` opens the same screens in a
   normal browser on sample data. The AI assistant screen opens the Rovo agent through the
   bridge's `rovo.open` and shows the MCP address.
-- More than 190 automated tests. They render the screens in Node with the real calls on an in-memory store and a fake Jira (`test/helpers/ui.mjs`).
+- More than 200 automated tests. They render the screens in Node with the real calls on an in-memory store and a fake Jira (`test/helpers/ui.mjs`).

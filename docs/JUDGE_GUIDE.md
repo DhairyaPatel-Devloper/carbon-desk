@@ -132,7 +132,7 @@ same.
 | What does the EU assume for CN 7318 15 88 with no data? | 5.72 t CO2e per tonne plus 10%, EUR 408.48 per tonne of bolts from India |
 | What if Mill B gave us 0.3 from a scrap furnace, with a verification report? | EUR 2,467 if you accepted Mill A, EUR 18,181 if you did not. Nothing is saved |
 | Create a Jira task for the top action. | It asks for a yes. Then it gives the Jira key |
-| Add a mill: Test Steel, in Türkiye. | It repeats the details and asks for a yes. Then the mill is on the **Suppliers** tab |
+| Add a mill: Test Steel, in Türkiye. | It repeats the details and asks for a yes, and Rovo shows a card where you press **Confirm selected**. Then the mill is on the **Suppliers** tab |
 
 The wording differs each time, because Rovo writes it. The figures come from the app and should match
 the screens. The first time, Rovo may ask you to allow an action.
