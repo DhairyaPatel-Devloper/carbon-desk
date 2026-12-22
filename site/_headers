@@ -6,3 +6,7 @@
 
 /assets/*
   Cache-Control: public, max-age=3600
+
+/assets/config.js
+  ! Cache-Control
+  Cache-Control: no-cache
