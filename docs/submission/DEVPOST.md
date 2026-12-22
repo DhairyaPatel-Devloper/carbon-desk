@@ -25,8 +25,7 @@ which is what Jira is for.
 
 - Turns a buyer's request into one Jira work item and one task for each person or supplier who
   holds a piece of the data.
-- Gives each supplier a private link to a form that works on a phone, in English, Hindi and
-  Gujarati. Their figure and proof file land on the Jira task.
+- Gives each supplier a private link to a form that works on a phone. Their figure and proof file land on the Jira task.
 - Calculates the number with the EU method from the European Commission's own default values
   and benchmarks, and shows three figures: with no data (the EU default), with your data, and
   if supplier figures were verified. It always says whether a figure is an estimate or can be
@@ -84,7 +83,7 @@ supplier evidence the verifier will ask for.
 
 - The number can be checked: every figure has a source, the sum is shown line by line, and an
   independent review matched all 10,910 default values against the Commission's workbook.
-- Suppliers of small exporters can answer in their own language on a phone.
+- A supplier with no Jira account can answer on a phone in a few minutes.
 - The agent explains figures; it never makes them up.
 
 ## What we learned

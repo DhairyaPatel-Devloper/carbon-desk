@@ -24,7 +24,7 @@ WhatsApp, and small exporters are already losing orders over it (see "Why it mat
 1. **A buyer's request becomes Jira work.** One work item for the request, one task for each
    person or supplier who holds a piece of the data, with a due date.
 2. **Suppliers answer through a private link.** No Jira account. The form works on a phone, in
-   English, Hindi and Gujarati. They enter their figure and attach the proof; both land on the
+   English. They enter their figure and attach the proof; both land on the
    Jira task.
 3. **The app calculates the number with the EU method**, from the European Commission's own
    default values and benchmarks, and shows three figures: with no data (the EU default), with
@@ -117,7 +117,7 @@ No outside service, no database of its own, no AI model call of its own.
   the default value only.
 - The factory's own "verified" status is a recorded statement (who, which verifier, which
   report). Carbon Desk does not check verification reports.
-- The screens are in English; the supplier form is in English, Hindi and Gujarati.
+- The screens and the supplier form are in English.
 - Biomass, process emissions without fuel and carbon prices already paid in the country of
   origin are not calculated.
 

@@ -50,7 +50,7 @@ to **Declarable today (verified)**, and the Jira task records who made that stat
 
 On the task for **Mill B**, press **Make a new private link**, then **Open the supplier form**.
 
-- The form needs no Jira account and works on a phone. Try the language switch (Hindi, Gujarati).
+- The form needs no Jira account and works on a phone.
 - Answer "Yes, I have the figure", enter `0.3`, choose the scrap route, any plant name, India,
   "No" for verified, your name and a phone number, and send.
 - Back in Carbon Desk, press **Refresh** on the request. Mill B's answer is waiting for a

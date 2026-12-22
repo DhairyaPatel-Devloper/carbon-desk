@@ -1,7 +1,7 @@
 // The supplier's page: plain HTML that works on a phone, with no outside files.
 // Everything a person typed is escaped before it is put on the page.
 
-import { ERRORS, FIELD_LABELS, LANGS, LOCALES, STRINGS } from './strings.mjs';
+import { FIELD_LABELS, STRINGS } from './strings.mjs';
 
 export const esc = (value) =>
   String(value ?? '')
@@ -11,22 +11,20 @@ export const esc = (value) =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 
-// A date such as 2027-01-15 in the reader's language: 15 January 2027.
-export const longDate = (iso, lang) => {
+// A date such as 2027-01-15, written out: 15 January 2027.
+export const longDate = (iso) => {
   const d = new Date(`${String(iso).slice(0, 10)}T00:00:00Z`);
-  return Number.isNaN(d.getTime()) ? String(iso) : d.toLocaleDateString(LOCALES[lang] || 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  return Number.isNaN(d.getTime()) ? String(iso) : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 };
 
 const fill = (template, values) => template.replace(/\{(\w+)\}/g, (_, key) => esc(values[key] ?? ''));
 
 const CSS = `
 *{box-sizing:border-box}
-body{margin:0;background:#F7F8F9;color:#172B4D;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari","Noto Sans Gujarati",sans-serif}
+body{margin:0;background:#F7F8F9;color:#172B4D;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",sans-serif}
 main{max-width:640px;margin:0 auto;padding:16px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0 12px}
+.top{margin:4px 0 12px}
 .brand{font-weight:700;color:#0C66E4;letter-spacing:.2px}
-.langs a{color:#44546F;text-decoration:none;padding:6px 8px;border-radius:6px;font-size:14px}
-.langs a.on{background:#E9F2FF;color:#0C66E4;font-weight:600}
 .card{background:#fff;border:1px solid #DCDFE4;border-radius:12px;padding:20px;margin-bottom:16px}
 h1{font-size:22px;line-height:1.25;margin:0 0 8px}
 p{margin:0 0 10px}
@@ -51,23 +49,20 @@ dl{margin:0}dt{color:#626F86;font-size:14px;margin-top:10px}dd{margin:0;font-wei
 .hide{display:none}
 `;
 
-function shell({ lang, t, body, token, script, nonce }) {
-  const langs = Object.entries(LANGS)
-    .map(([code, name]) => `<a href="?t=${encodeURIComponent(token || '')}&amp;lang=${code}" lang="${code}"${code === lang ? ' class="on" aria-current="true"' : ''}>${esc(name)}</a>`)
-    .join('');
+function shell({ body, script, nonce }) {
   return `<!doctype html>
-<html lang="${lang}">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<title>${esc(t.title)}</title>
+<title>${esc(STRINGS.title)}</title>
 <style>${CSS}</style>
 </head>
 <body>
 <main>
-<div class="top"><span class="brand">Carbon Desk</span><nav class="langs" aria-label="Language">${token ? langs : ''}</nav></div>
+<div class="top"><span class="brand">Carbon Desk</span></div>
 ${body}
 </main>
 ${script ? `<script nonce="${nonce}">${script}</script>` : ''}
@@ -75,34 +70,34 @@ ${script ? `<script nonce="${nonce}">${script}</script>` : ''}
 </html>`;
 }
 
-export function messagePage({ lang, kind, company }) {
-  const t = STRINGS[lang];
+export function messagePage({ kind, company }) {
+  const t = STRINGS;
   const title = t[`${kind}_title`];
   const text = fill(t[`${kind}_body`], { company });
-  return shell({ lang, t, token: null, body: `<div class="card"><h1>${esc(title)}</h1><p>${text}</p></div>` });
+  return shell({ body: `<div class="card"><h1>${esc(title)}</h1><p>${text}</p></div>` });
 }
 
 const field = (name, errors, inner) => `<div class="field${errors.field === name ? ' bad' : ''}">${inner}</div>`;
 
-export function formPage({ lang, token, nonce, company, material, cn, year, years, dueDate, routes, countries, values = {}, error = null, returned = null, proofs = [], hadFile = false }) {
-  const t = STRINGS[lang];
+export function formPage({ token, nonce, company, material, cn, year, years, dueDate, routes, countries, values = {}, error = null, returned = null, proofs = [], hadFile = false }) {
+  const t = STRINGS;
   const v = (key) => esc(values[key] ?? '');
   const errors = error || {};
   const checked = (key, value) => (String(values[key] ?? '') === value ? ' checked' : '');
   const selected = (key, value) => (String(values[key] ?? '') === String(value) ? ' selected' : '');
-  // The message in the reader's language where there is one, with the field it is about.
-  const errorText = error ? (ERRORS[lang] && ERRORS[lang][error.code]) || error.message : '';
+  // The server's message, with the field it is about.
+  const errorText = error ? error.message : '';
   const errorField = error && error.field && FIELD_LABELS[error.field] ? t[FIELD_LABELS[error.field]] : '';
 
   const body = `
 <div class="card">
 <h1>${esc(t.title)}</h1>
 <p>${fill(t.intro, { company, material, cn, year })}</p>
-${dueDate ? `<p class="muted">${fill(t.due, { date: longDate(dueDate, lang) })}</p>` : ''}
+${dueDate ? `<p class="muted">${fill(t.due, { date: longDate(dueDate) })}</p>` : ''}
 </div>
 ${returned ? `<div class="box warn" role="status"><strong>${fill(t.returned, { company })}</strong><br>${esc(returned)}</div>` : ''}
 ${error ? `<div class="box err" role="alert" id="error"><strong>${esc(t.error_top)}</strong><br>${esc(errorText)}${errorField ? `<br><span class="muted">${esc(errorField)}</span>` : ''}${hadFile ? `<br>${esc(t.attach_again)}` : ''}</div>` : ''}
-<form class="card" method="post" action="?t=${encodeURIComponent(token)}&amp;lang=${lang}" id="f" novalidate>
+<form class="card" method="post" action="?t=${encodeURIComponent(token)}" id="f" novalidate>
 <fieldset${errors.field === 'answer' ? ' class="bad"' : ''}>
 <legend>${esc(t.q_answer)}</legend>
 <label class="opt"><input type="radio" name="answer" value="number"${checked('answer', 'number')}> ${esc(t.a_number)}</label>
@@ -161,11 +156,11 @@ f.addEventListener('submit',function(e){if(busy){e.preventDefault();return;}send
 var er=document.getElementById('error');if(er&&er.scrollIntoView){er.scrollIntoView();}
 })();`;
 
-  return shell({ lang, t, token, body, script, nonce });
+  return shell({ body, script, nonce });
 }
 
-export function thanksPage({ lang, token, company, material, data, proofs, warnings = [] }) {
-  const t = STRINGS[lang];
+export function thanksPage({ company, material, data, proofs, warnings = [] }) {
+  const t = STRINGS;
   const rows = [];
   if (data.answer === 'number') {
     rows.push([t.see_label, data.see], [t.route_label, data.routeLabel || data.route], [t.period_label, data.period], [t.plant_label, data.installation], [t.country_label, data.country], [t.verified_label, data.verified ? t.yes : t.no], [t.verifier_label, data.verifierName]);
@@ -183,5 +178,5 @@ export function thanksPage({ lang, token, company, material, data, proofs, warni
 ${warnings.map((w) => `<div class="box warn">${esc(w)}</div>`).join('')}
 <div class="card"><h1>${esc(t.thanks_sent)}</h1><p class="muted">${esc(material)}</p><dl>${list}</dl></div>
 <p class="muted">${fill(t.privacy, { company })}</p>`;
-  return shell({ lang, t, token, body });
+  return shell({ body });
 }
