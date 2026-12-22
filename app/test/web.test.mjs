@@ -12,7 +12,8 @@ import { makeJira } from '../src/jira/client.mjs';
 import { buildResolvers } from '../src/resolvers.mjs';
 import { saveSettings } from '../src/services/settings.mjs';
 import { fakeJiraTransport } from './helpers/fake-jira.mjs';
-import { context } from './helpers/world.mjs';
+import { submitSupplierAnswer } from '../src/services/requests.mjs';
+import { context, tokenOf } from './helpers/world.mjs';
 
 const out = `${appDir}.web-test`;
 const code = {};
@@ -248,9 +249,10 @@ test('quick start: a person makes their own order from one form and sees their o
   const s = await screen('main', w.api);
   await s.click('Enter your own order');
   await s.click('Create the order and Jira tasks');
-  assert.match(s.text(), /Supplier name/, 'an empty form says what is missing');
+  assert.match(s.text(), /Buyer is needed/, 'an empty form names its first gap');
   assert.equal((await w.api.bootstrap()).value.suppliers.length, 0, 'nothing is left behind');
   await s.click('Fill in an example');
+  assert.equal(/is needed/.test(s.text()), false, 'the example clears the old message');
   await s.click('Create the order and Jira tasks');
   await wait(300);
   assert.match(s.text(), /Lindqvist Components AB/);
@@ -308,4 +310,67 @@ test('the question line opens the agent with what is on the screen', async () =>
   await wait();
   const [, asked] = s.calls().find(([kind]) => kind === 'rovo');
   assert.match(asked.prompt, /What is missing for Nordbolt GmbH.*CD-101/);
+});
+
+test('after a correction is asked for, the next answer can be accepted at once', async () => {
+  const w = await world({ sample: true });
+  const s = await screen('main', w.api);
+  await s.click('Check now');
+  const link = await (async () => {
+    await s.click('Make a new private link');
+    return [...s.window.document.querySelectorAll('input[readonly]')].find((i) => /\?t=/.test(i.value)).value;
+  })();
+  await s.click('Return for correction');
+  await type(s, s.window.document.querySelector('input[id^=reason]').id, 'The figure looks like kilograms');
+  await s.click('Return to supplier');
+  assert.match(s.text(), /Returned to the supplier: The figure looks like kilograms/);
+  const sent = await submitSupplierAnswer(w.ctx, tokenOf(link), { answer: 'number', see: '0.3', route: 'E', period: '2026', installation: 'Mill A', country: 'India', verified: 'no', contactName: 'Ravi', contact: 'ravi@example.invalid' }, null);
+  assert.equal(sent.ok, true, sent.error?.message);
+  await s.click('Refresh');
+  assert.equal(s.buttons('Return to supplier').length, 0, 'the old correction is not left open');
+  await s.click('Accept this figure');
+  assert.deepEqual(s.errors, []);
+});
+
+test('the sample button stays busy until the page is new, so a second press does nothing', async () => {
+  const w = await world();
+  let loads = 0;
+  const slow = { ...w.api, loadSample: async () => ((loads += 1), { ok: true, value: {}, warnings: [] }), bootstrap: async (...a) => (loads && (await wait(400)), w.api.bootstrap(...a)) };
+  const s = await screen('main', slow);
+  await s.click('Load the sample exporter');
+  await s.click('Load the sample exporter');
+  await wait(500);
+  assert.equal(loads, 1);
+});
+
+test('with an own order in the app: the next step is named, and the sample can still be loaded', async () => {
+  const w = await world();
+  const s = await screen('main', w.api);
+  await s.click('Enter your own order');
+  await s.click('Fill in an example');
+  await s.click('Create the order and Jira tasks');
+  await wait(300);
+  await s.click('Home');
+  assert.match(s.text(), /1 item of data is still missing/);
+  await s.click('Settings');
+  await s.click('Load the sample exporter');
+  await wait(900);
+  assert.ok(s.buttons('Remove the sample data').length);
+  await s.click('Home');
+  assert.match(s.text(), /Nordbolt GmbH/);
+  assert.match(s.text(), /Lindqvist Components AB/);
+  assert.deepEqual(s.errors, []);
+});
+
+test('a failed refresh is said on the page', async () => {
+  const w = await world({ sample: true });
+  let down = false;
+  const s = await screen('main', { ...w.api, bootstrap: (...a) => (down ? { ok: false, error: { message: 'Jira is busy right now.' } } : w.api.bootstrap(...a)) });
+  await s.click('Check now');
+  down = true;
+  await s.click('Refresh');
+  assert.match(s.text(), /could not be brought up to date.*Jira is busy right now/);
+  down = false;
+  await s.click('Try again');
+  assert.equal(/could not be brought up to date/.test(s.text()), false);
 });

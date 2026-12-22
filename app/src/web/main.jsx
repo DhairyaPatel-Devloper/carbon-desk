@@ -160,6 +160,14 @@ const App = () => {
       </nav>
       <AskBar key={`${page}-${openId || ''}`} page={page} request={openId ? boot.requests.find((r) => r.request.id === openId)?.request || openRequest.initial?.request : null} boot={boot} />
       <div className="stack">
+        {error ? (
+          <Banner tone="error" title="The page could not be brought up to date">
+            <p>{error.message}</p>
+            <Button small onClick={reload}>
+              Try again
+            </Button>
+          </Banner>
+        ) : null}
         {boot.access.projectGone ? (
           <Banner tone="error" title="The Jira project for the carbon work cannot be found">
             It may have been deleted or hidden. Choose another project in Settings.

@@ -206,6 +206,11 @@ const SupplierBody = ({ boot, task, request, canEdit, link, onLink, onReview, on
   const [returning, setReturning] = useState(false);
   const [reason, setReason] = useState('');
   const d = task.data;
+  // A new answer, or none, starts with the two choices again, not with the last correction.
+  useEffect(() => {
+    setReturning(false);
+    setReason('');
+  }, [d?.submittedAt]);
   const proofs = (task.proofs || []).filter((x) => !x.stale);
   const registered = request.product.inputs.find((x) => x.id === task.inputId)?.country;
   const supplier = clean(task.supplierName);

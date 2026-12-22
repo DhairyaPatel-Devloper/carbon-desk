@@ -21,8 +21,10 @@ export const QuickStart = ({ boot, onCreated, onCancel }) => {
   const preset = boot.options.presets.find((p) => p.key === form.product);
   const countries = boot.options.countries.map((c) => ({ label: c, value: c }));
 
-  const example = () =>
+  const example = () => {
+    setError(null);
     setForm((f) => ({ ...f, buyerName: 'Lindqvist Components AB', quantityT: '60', mills: [{ name: 'Northgate Steel', country: boot.settings.country, email: f.mills[0].email }], fuel: 'natural_gas', fuelQuantity: '25', fuelUnit: 't', outputT: '900' }));
+  };
 
   const create = async () => {
     setBusy(true);
