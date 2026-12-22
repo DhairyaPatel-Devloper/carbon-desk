@@ -1,8 +1,9 @@
 # Carbon Desk for Jira
 
-**A factory sells steel bolts to a buyer in Europe. The buyer now gets a second bill, for the CO2
-released when the steel was made.** If nobody can prove how much CO2 that was, the EU assumes a
-high amount and the bill is far bigger. The proof sits with the mills that made the steel, so
+**A factory sells steel bolts to a buyer in Europe. The bolts arrive on time, and behind them a
+second bill is building up, for the CO2 released when the steel was made.** The buyer settles it the
+year after. If nobody can prove how much CO2 that was, the EU assumes a high amount and the bill is
+far bigger. The proof sits with the mills that made the steel, so
 someone has to ask each mill, on time, and keep what they send back.
 
 Carbon Desk is a Jira app that runs that work: it asks the mills, keeps their proof, and shows
@@ -33,7 +34,9 @@ learns is how much proof is worth, before it pays a verifier.
 The EU's values and the price (EUR 82.32 per tonne of CO2, third quarter of 2026) are official. The
 factory's and mills' figures are illustrative.
 
-**The official words.** The rule is the Carbon Border Adjustment Mechanism (**CBAM**). The CO2
+**The official words.** The rule is the Carbon Border Adjustment Mechanism (**CBAM**). It counts for
+goods imported since 1 January 2026. Buyers pay for those in 2027: certificates go on sale on 1
+February and the first declaration is due by 30 September. The CO2
 released in making a product is its **embedded emissions**; this app also calls it the **carbon
 number**, in tonnes of CO2 per tonne of product. The high assumed amount is the **EU default value**.
 

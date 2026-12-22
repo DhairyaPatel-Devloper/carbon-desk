@@ -1,7 +1,7 @@
 # Judge guide: test Carbon Desk in five minutes
 
-**What you are testing.** A factory sells steel bolts to a buyer in Europe. The buyer gets a bill for
-the CO2 released when the steel was made. With no proof, the EU assumes a high amount and the bill is
+**What you are testing.** A factory sells steel bolts to a buyer in Europe. The buyer will owe the EU
+for the CO2 released when the steel was made. With no proof, the EU assumes a high amount and the bill is
 big. Carbon Desk collects the proof from the mills and shows the bill fall. You play the factory.
 
 **Short on time, or no Jira site?** The [browser demo](https://carbon-desk.bydhairya.cv/demo/) runs the

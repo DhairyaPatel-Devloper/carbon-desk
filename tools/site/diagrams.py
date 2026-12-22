@@ -100,7 +100,7 @@ def problem():
     xs = [40, 450, 860]
     who = [("A mill makes the steel", ["Melting the metal releases", "most of the CO2."], "ext"),
            ("A factory makes the bolts", ["It buys that steel and burns", "a little fuel of its own."], "app"),
-           ("A buyer in Europe imports", ["Since 2026 the EU sends this", "buyer a bill for the CO2."], "atl")]
+           ("A buyer in Europe imports", ["For imports since 2026 this", "buyer owes the EU for the CO2."], "atl")]
     for x, (t, ls, k), n in zip(xs, who, (1, 2, 3)):
         d.add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="12" class="box {k}"/>')
         d.num(x + 26, y + 29, n)

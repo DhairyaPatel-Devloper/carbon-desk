@@ -45,8 +45,8 @@ svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, 
 <circle cx="886" cy="69" r="13" class="num"/>
 <text x="886" y="74" class="numt" text-anchor="middle">3</text>
 <text x="908" y="75" class="t" text-anchor="start">A buyer in Europe imports</text>
-<text x="876" y="108" class="s" text-anchor="start">Since 2026 the EU sends this</text>
-<text x="876" y="128" class="s" text-anchor="start">buyer a bill for the CO2.</text>
+<text x="876" y="108" class="s" text-anchor="start">For imports since 2026 this</text>
+<text x="876" y="128" class="s" text-anchor="start">buyer owes the EU for the CO2.</text>
 <path d="M342 72 L448 72" class="arr"/>
 <path d="M448 72 L437.0 67.0 L437.0 77.0 Z" class="head"/>
 <text x="395" y="62" class="al" text-anchor="middle">steel</text>

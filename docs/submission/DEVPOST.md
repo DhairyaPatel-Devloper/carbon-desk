@@ -1,5 +1,7 @@
 # Devpost submission text
 
+> **Bonus prizes:** the text for both is below. If the form allows only one bonus, choose Best Agents.
+
 Paste each part into the field of the same name. Links in `[square brackets]` are filled in at
 submission time.
 
@@ -8,7 +10,7 @@ submission time.
 | Field | Text |
 | --- | --- |
 | Project name | Carbon Desk for Jira |
-| Elevator pitch | A factory sells bolts to Europe and its buyer gets a bill for the CO2 released when the steel was made. Carbon Desk is a Jira app that collects the mills' proof and shows that bill fall. |
+| Elevator pitch | A factory sells bolts to Europe, and its buyer will owe the EU for the CO2 released in making the steel. Carbon Desk is a Jira app that collects the mills' proof and shows that bill fall. |
 | Category | Apps for Specialized Industries (manufacturing) |
 | Bonus prizes | Best Agents; Best app with Atlassian MCP |
 | Built with | forge, jira, rovo, atlassian-mcp, custom-ui, react, javascript, node.js, esbuild, github-actions |
@@ -24,15 +26,16 @@ Everything below goes into the long description.
 
 ## Inspiration
 
-A factory sells 100 tonnes of steel bolts to a buyer in Europe. The bolts arrive on time. So does a
-second bill for the buyer: forty thousand euro, for the CO2 released when the steel was made.
+A factory sells 100 tonnes of steel bolts to a buyer in Europe. The bolts arrive on time. Behind
+them a carbon bill is building up: about forty thousand euro, for the CO2 released when the steel
+was made. The buyer has to settle it in 2027, by 30 September.
 
-Nobody could prove how much CO2 that really was. So the EU assumed a high amount and added 10%.
+Nobody can prove how much CO2 that really was. So the EU assumes a high amount and adds 10%.
 With proof from the factory and just one of its two steel mills, the same bill would be about
 fourteen thousand.
 
-This is the EU's Carbon Border Adjustment Mechanism (CBAM), in its payment phase since 1 January
-2026. It reaches factories in every country that sells steel or aluminium goods to the EU. With no
+This is the EU's Carbon Border Adjustment Mechanism (CBAM). It counts for goods imported since 1
+January 2026; the certificates that pay for them go on sale on 1 February 2027. It reaches factories in every country that sells steel or aluminium goods to the EU. With no
 proof, the same 100 tonnes of bolts carry a bill of about EUR 38,000 from Türkiye, EUR 41,000 from
 India, EUR 47,000 from China and EUR 64,000 from Indonesia. The EU's mark-up grows to 20% in 2027 and
 30% from 2028. From 2028 the rule is set to cover 417 more steel and aluminium products.
