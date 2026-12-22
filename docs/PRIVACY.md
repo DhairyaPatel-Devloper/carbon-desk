@@ -23,8 +23,8 @@ The app calls no outside service and does not call an AI model itself.
 
 Two Atlassian features can carry the app's figures further, both under the asking person's own Jira permissions:
 
-- **The Rovo agent** (Atlassian's own, inside the site) reads the answers of the app's five tools: request lists, numbers, supplier names and what each supplier reported. File names typed by suppliers are not passed on, only how many files there are.
-- **The MCP server** (`rovo:mcp`) offers the same five tools to an outside MCP client. It is off until a site administrator turns the tools on (Atlassian Administration, Connected apps). After that, the answers go to whichever client a user connects. One of the five tools creates a Jira task; the other four only read.
+- **The Rovo agent** (Atlassian's own, inside the site) reads the answers of the app's six tools: request lists, numbers, supplier names and what each supplier reported. File names typed by suppliers are not passed on, only how many files there are.
+- **The MCP server** (`rovo:mcp`) offers the same six tools to an outside MCP client. It is off until a site administrator turns the tools on (Atlassian Administration, Connected apps). After that, the answers go to whichever client a user connects. One of the five tools creates a Jira task; the other four only read.
 
 ## The supplier link
 

@@ -27,14 +27,14 @@ test('every action the agent, the skill and the MCP server name exists, with a f
   const { readFileSync } = await import('node:fs');
   const text = readFileSync(new URL('../manifest.yml', import.meta.url), 'utf8');
   const actionKeys = [...text.matchAll(/^ {4}- key: ([a-z-]+)\n {6}name: .*\n {6}function: ([a-z-]+)\n {6}actionVerb: (GET|CREATE|UPDATE|DELETE|TRIGGER)/gm)].map((m) => ({ key: m[1], fn: m[2], verb: m[3] }));
-  assert.equal(actionKeys.length, 5);
+  assert.equal(actionKeys.length, 6);
   const functionKeys = [...text.matchAll(/^ {4}- key: ([a-z-]+)\n {6}handler: index\.(\w+)/gm)].map((m) => m[1]);
   for (const action of actionKeys) assert.ok(functionKeys.includes(action.fn), `${action.key} -> ${action.fn}`);
   const lists = text.split(/\n {6}(?:actions|tools):\n| {8}tools:\n/).slice(1).map((block) => [...block.split(/\n {2,6}[a-z:]+:\n/)[0].matchAll(/- ([a-z-]+)/g)].map((m) => m[1]));
   assert.equal(lists.length, 3); // agent, skill, MCP
   for (const list of lists) assert.deepEqual(list.sort(), actionKeys.map((a) => a.key).sort());
-  // Only the task-creating action changes anything.
-  assert.deepEqual(actionKeys.filter((a) => a.verb !== 'GET').map((a) => a.key), ['create-carbon-task']);
+  // Only these two actions change anything, and both ask for a yes first.
+  assert.deepEqual(actionKeys.filter((a) => a.verb !== 'GET').map((a) => a.key), ['create-carbon-task', 'add-supplier']);
   const index = readFileSync(new URL('../src/index.js', import.meta.url), 'utf8');
   for (const m of text.matchAll(/handler: index\.(\w+)/g)) assert.match(index, new RegExp(`export (?:const|async function) ${m[1]}\\b`), m[1]);
 });

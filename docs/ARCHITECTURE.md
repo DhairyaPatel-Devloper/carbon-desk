@@ -12,7 +12,7 @@ services, and the official data it needs is bundled with it.
 | Supplier form | `webtrigger` | A public page for one supplier and one request, opened with a private link |
 | Daily reminder | `scheduledTrigger` | Comments on open tasks 7, 3, 1 and 0 days before the due date and every third day after it (for a month), and on supplier answers that wait for a check |
 | Agent | `rovo:agent` + `action` | Answers questions by calling the engine and the stored data |
-| Tools for other agents | `rovo:mcp` | The same five tools, exposed as MCP tools (four read; one creates a Jira task after a clear yes) |
+| Tools for other agents | `rovo:mcp` | The same six tools, exposed as MCP tools (four read; two add a Jira task or a supplier after a clear yes) |
 | Backend | `function` | Resolver for the screens; handlers for the form, reminder and actions |
 
 ## Code layout

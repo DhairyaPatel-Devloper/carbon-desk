@@ -11,6 +11,7 @@ import { createActionTask, listRequests, loadRequest } from '../services/request
 import { resolveCountry } from './countries.mjs';
 import { computeResult, engineInput, inputKind } from '../services/results.mjs';
 import { getSettings } from '../services/settings.mjs';
+import { listSuppliers, saveSupplier } from '../services/suppliers.mjs';
 import { cleanText } from '../services/validate.mjs';
 
 const r2 = (x) => (x === null || x === undefined ? null : Math.round(Number(x) * 100) / 100);
@@ -279,6 +280,37 @@ export function buildTools(deps) {
         changeForThisOrderEur: r2(before.value.declarable.costEur - after.value.declarable.costEur),
         cautions: after.warnings.filter((w) => /very low for the route/.test(w)),
         note: 'A calculation only. Nothing was saved, and the figure is yours, not the supplier\'s. It counts only once the supplier sends it with a verification report and it is accepted.',
+      };
+    },
+
+    // "Add a mill for me." The agent must have the person's yes first.
+    async addSupplier(payload) {
+      const o = await open(deps, 'edit');
+      if (o.error) return o.error;
+      const name = cleanText(payload?.name);
+      const typed = cleanText(payload?.country);
+      if (!name || !typed) return problem('Ask for the name of the mill and the country of its plant.');
+      const place = resolveCountry(typed);
+      if (place.notCharged) return problem('Goods made in the EU, Iceland, Liechtenstein, Norway or Switzerland are not charged under CBAM, so the list has no such country.');
+      if (!place.listed) return problem(`"${typed.slice(0, 80)}" is not a country in the EU tables. Ask for the country again.`);
+      const same = (await listSuppliers(o.ctx.store)).find((x) => x.name.toLowerCase() === name.toLowerCase());
+      if (same) return { ok: true, alreadyExisted: true, supplier: { name: same.name, country: same.country } };
+      if (payload?.confirmed !== true && String(payload?.confirmed).toLowerCase() !== 'true') {
+        return problem('Repeat the details, ask the person to confirm, then call again with confirmed set to true.');
+      }
+      const saved = await saveSupplier(o.ctx, {
+        name,
+        country: place.name,
+        contactName: cleanText(payload?.contactName),
+        email: cleanText(payload?.email),
+        phone: cleanText(payload?.phone),
+      });
+      if (!saved.ok) return problem(saved.error.message);
+      return {
+        ok: true,
+        alreadyExisted: false,
+        supplier: { name: saved.value.name, country: saved.value.country },
+        nextStep: 'On the Products tab, add or edit a product and choose this supplier for a material. Then create a new request on the Requests tab.',
       };
     },
 

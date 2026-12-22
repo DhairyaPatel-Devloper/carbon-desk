@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="1200" height="600" role="img" aria-labelledby="t d">
 <title id="t">The Rovo agent and the MCP tools</title>
-<desc id="d">A person in Rovo chat and an outside MCP client both reach the same five tools, which call the same services and engine as the screens.</desc>
+<desc id="d">A person in Rovo chat and an outside MCP client both reach the same six tools, which call the same services and engine as the screens.</desc>
 <style>
 :root { --bg:#ffffff; --ink:#172b4d; --soft:#505f79; --line:#8792a2; --frame:#c3cad5;
   --app:#e3f6ec; --app-s:#1f9d67; --atl:#e9f2ff; --atl-s:#0c66e4; --per:#f4f5f7; --per-s:#8c95a3;
@@ -52,22 +52,25 @@ svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, 
 <path d="M310 376 L378 376" class="arr"/>
 <path d="M378 376 L367.0 371.0 L367.0 381.0 Z" class="head"/>
 <rect x="710" y="30" width="450" height="430" rx="18" class="frame"/>
-<text x="728" y="56" class="fl" text-anchor="start">Five tools (Forge actions)</text>
-<rect x="730" y="70" width="410" height="62" rx="10" class="box app"/>
-<text x="746" y="95" class="m" text-anchor="start">list-carbon-requests</text>
-<text x="746" y="116" class="s" text-anchor="start">what is open, due and missing</text>
-<rect x="730" y="146" width="410" height="62" rx="10" class="box app"/>
-<text x="746" y="171" class="m" text-anchor="start">explain-carbon-request</text>
-<text x="746" y="192" class="s" text-anchor="start">one request: figures, tasks, actions</text>
-<rect x="730" y="222" width="410" height="62" rx="10" class="box app"/>
-<text x="746" y="247" class="m" text-anchor="start">eu-default-lookup</text>
-<text x="746" y="268" class="s" text-anchor="start">what the EU assumes for a code</text>
-<rect x="730" y="298" width="410" height="62" rx="10" class="box app"/>
-<text x="746" y="323" class="m" text-anchor="start">what-if-supplier-figure</text>
-<text x="746" y="344" class="s" text-anchor="start">a calculation; saves nothing</text>
-<rect x="730" y="374" width="410" height="62" rx="10" class="box ext"/>
-<text x="746" y="399" class="m" text-anchor="start">create-carbon-task</text>
-<text x="746" y="420" class="s" text-anchor="start">writes: only after a clear yes</text>
+<text x="728" y="56" class="fl" text-anchor="start">Six tools (Forge actions)</text>
+<rect x="730" y="70" width="410" height="54" rx="10" class="box app"/>
+<text x="746" y="93" class="m" text-anchor="start">list-carbon-requests</text>
+<text x="746" y="113" class="s" text-anchor="start">what is open, due and missing</text>
+<rect x="730" y="134" width="410" height="54" rx="10" class="box app"/>
+<text x="746" y="157" class="m" text-anchor="start">explain-carbon-request</text>
+<text x="746" y="177" class="s" text-anchor="start">one request: figures, tasks, actions</text>
+<rect x="730" y="198" width="410" height="54" rx="10" class="box app"/>
+<text x="746" y="221" class="m" text-anchor="start">eu-default-lookup</text>
+<text x="746" y="241" class="s" text-anchor="start">what the EU assumes for a code</text>
+<rect x="730" y="262" width="410" height="54" rx="10" class="box app"/>
+<text x="746" y="285" class="m" text-anchor="start">what-if-supplier-figure</text>
+<text x="746" y="305" class="s" text-anchor="start">a calculation; saves nothing</text>
+<rect x="730" y="326" width="410" height="54" rx="10" class="box ext"/>
+<text x="746" y="349" class="m" text-anchor="start">create-carbon-task</text>
+<text x="746" y="369" class="s" text-anchor="start">writes: only after a clear yes</text>
+<rect x="730" y="390" width="410" height="54" rx="10" class="box ext"/>
+<text x="746" y="413" class="m" text-anchor="start">add-supplier</text>
+<text x="746" y="433" class="s" text-anchor="start">writes: only after a clear yes</text>
 <path d="M650 96 L708 96" class="arr"/>
 <path d="M708 96 L697.0 91.0 L697.0 101.0 Z" class="head"/>
 <path d="M650 376 L708 376" class="arr"/>

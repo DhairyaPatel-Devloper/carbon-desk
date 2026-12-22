@@ -78,8 +78,8 @@ One Forge app. No server of our own, no outside service, and no AI model call of
 | --- | --- |
 | Jira (REST API) | Requests are work items and data owners get tasks. Supplier answers arrive as comments and attachments, tasks move to in progress and done, and Jira's own permissions decide who sees and changes what |
 | Forge Custom UI (`jira:globalPage`, `jira:issuePanel`) | The app page and the work item panel: responsive screens in React that follow the site's light or dark theme |
-| Rovo (`rovo:agent`, `action`, `rovo:skill`) | An agent with five actions. Every figure in its answers comes from the calculation |
-| Atlassian MCP (`rovo:mcp`) | The same five tools for other agents: four read, one creates a Jira task after a clear yes |
+| Rovo (`rovo:agent`, `action`, `rovo:skill`) | An agent with six actions. Every figure in its answers comes from the calculation |
+| Atlassian MCP (`rovo:mcp`) | The same six tools for other agents: four read; two add a Jira task or a supplier after a clear yes |
 | Forge functions | The backend for the screens, the form, the reminder and the actions |
 | Forge storage | Settings, products, suppliers, requests and tasks. Only the hash of a supplier link is kept |
 | Web trigger | The public supplier form |
@@ -89,7 +89,7 @@ One Forge app. No server of our own, no outside service, and no AI model call of
   values (121 countries and the table for other countries) and 570 benchmark codes from the
   European Commission's workbooks.
 - The tests reproduce the Commission's worked example for a screws and nuts factory within
-  0.002. There are 191 tests, including the screens, which are rendered with the real backend
+  0.002. There are 192 tests, including the screens, which are rendered with the real backend
   calls and clicked through.
 - The backend takes its storage and its Jira client as arguments. So the same code runs in
   Forge, in the tests, and in a live preview in the browser on our docs site.
@@ -144,8 +144,8 @@ what proof, and what it costs if they do not answer.
 
 Carbon Desk is a Forge app for Jira. It uses Custom UI modules (`jira:globalPage`,
 `jira:issuePanel`), the Jira REST API, Forge storage, a web trigger and a scheduled trigger. It
-defines a Rovo agent with five actions and a skill (`rovo:agent`, `action`, `rovo:skill`) and
-exposes the same five tools through the Atlassian MCP server (`rovo:mcp`).
+defines a Rovo agent with six actions and a skill (`rovo:agent`, `action`, `rovo:skill`) and
+exposes the same six tools through the Atlassian MCP server (`rovo:mcp`).
 
 ### Best Agents
 
@@ -157,13 +157,14 @@ for every figure, and the tools run the same engine as the screens:
 - `eu-default-lookup`: what the EU assumes for a customs code, country and year
 - `what-if-supplier-figure`: what a request would cost if a supplier gave a verified figure
 - `create-carbon-task`: creates a Jira task for a ranked action, only after a clear yes
+- `add-supplier`: adds a mill from chat, only after a clear yes
 
 It opens from inside the app: an **Ask AI** line at the top of every page passes on the question
 and the request on screen, and **Ask AI to explain this** does the same for one number.
 
 ### Best app with Atlassian MCP
 
-The same five tools are exposed with `rovo:mcp`, so an outside agent can ask a factory's Jira
+The same six tools are exposed with `rovo:mcp`, so an outside agent can ask a factory's Jira
 what a carbon request is missing and what it would cost. The tools stay off until a site
 administrator turns them on, each call runs under the asking person's own Jira permissions, and
 the only tool that writes asks for a yes first. The address and the steps are on the app's AI

@@ -89,7 +89,7 @@ for that request. Or open Rovo chat yourself and choose the Carbon Desk agent.) 
 
 Every figure in its answers comes from the app's calculation, not from the model.
 
-**MCP:** the same five tools are exposed through the `rovo:mcp` module; the address and these
+**MCP:** the same six tools are exposed through the `rovo:mcp` module; the address and these
 steps are also on the AI assistant tab. An administrator turns
 them on in Atlassian Administration: Apps, Sites, your site, Connected apps, Carbon Desk,
 View app details, Tools. Then connect an MCP client (OAuth sign-in), for example:

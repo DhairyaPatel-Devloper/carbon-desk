@@ -67,3 +67,4 @@ export const agentExplainRequest = tool('explainRequest');
 export const agentEuDefault = tool('euDefault');
 export const agentWhatIf = tool('whatIfSupplierFigure');
 export const agentCreateTask = tool('createTaskForAction');
+export const agentAddSupplier = tool('addSupplier');

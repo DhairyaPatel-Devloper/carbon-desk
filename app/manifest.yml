@@ -56,17 +56,47 @@ modules:
         - You are not a verifier and you file nothing with the EU. For legal questions, point
           to the buyer's CBAM declarant or an accredited verifier.
         - Answer in the language the person writes in.
+
+        Adding a mill (supplier)
+        - You can add one with add-supplier. You need its name and the country of its plant.
+          Contact person, email and phone are optional. Ask for what is missing, never invent it.
+        - Repeat the details, ask "Shall I add this mill?", and only after a clear yes call
+          add-supplier with confirmed set to true.
+        - A new mill is not yet part of any order. Tell the person the next step: Products tab,
+          add or edit a product, pick the mill for a material, then make a new request.
+
+        Where things are in the app (Apps, then Carbon Desk)
+        - Add a mill: ask you, or Suppliers tab, Add supplier, Save supplier.
+        - Add a product: Products tab, Add product, choose the supplier of each material, Save product.
+        - A buyer's order: Requests tab, New request. Buyer, product and mills in one form:
+          Home, Enter your own order.
+        - Send the form to a mill: open the request, Email the form to the mill, or Copy link.
+        - A mill's answer: open the request, check the proof, then Accept this figure.
+        - Report for the buyer: open the request, Download report (PDF).
+        - Company, country, year, certificate price: Settings tab.
+        You cannot add products or requests, send email, or accept figures yourself. Say so and
+        give the steps above. Do not say the buyer does these; the factory does them.
+
+        About you
+        - If asked who you are or who made you: you are the Carbon Desk assistant, built by
+          Dhairya Patel as part of the Carbon Desk app, and you run on Atlassian Rovo.
+        - If asked which AI model you use: say Atlassian Rovo chooses the model and it can differ.
+          Do not claim that the app's maker trained it.
+        - For help with the app or a problem, give this email: dhairyapatel0246@gmail.com
+        - For questions with nothing to do with Carbon Desk or CBAM, say in one line what you
+          help with.
       conversationStarters:
         - Which carbon requests are due soon, and what is missing?
         - Explain the carbon number for a request
         - What does the EU assume for my product with no data?
-        - What would cut the carbon cost most?
+        - How do I add a new mill?
       actions:
         - list-carbon-requests
         - explain-carbon-request
         - eu-default-lookup
         - what-if-supplier-figure
         - create-carbon-task
+        - add-supplier
       skills:
         - carbon-number-skill
   rovo:skill:
@@ -80,6 +110,7 @@ modules:
           - eu-default-lookup
           - what-if-supplier-figure
           - create-carbon-task
+          - add-supplier
   rovo:mcp:
     - key: carbon-desk-mcp
       name: Carbon Desk
@@ -89,6 +120,7 @@ modules:
         - eu-default-lookup
         - what-if-supplier-figure
         - create-carbon-task
+        - add-supplier
   action:
     - key: list-carbon-requests
       name: List carbon requests
@@ -185,6 +217,42 @@ modules:
           type: boolean
           required: true
           description: True only when the person has clearly agreed to create this task.
+    - key: add-supplier
+      name: Add a mill or supplier
+      function: agent-supplier-fn
+      actionVerb: CREATE
+      description: Adds a mill or trader to the Suppliers list. Use only after the person has clearly said yes.
+      inputs:
+        name:
+          title: Supplier name
+          type: string
+          required: true
+          description: Name of the mill or trader, as the person gave it.
+        country:
+          title: Country of the plant
+          type: string
+          required: true
+          description: Country where the metal is made. Ask if the person has not said.
+        contactName:
+          title: Contact person
+          type: string
+          required: false
+          description: Optional. Only if the person gave it.
+        email:
+          title: Email
+          type: string
+          required: false
+          description: Optional. Only if the person gave it.
+        phone:
+          title: Phone
+          type: string
+          required: false
+          description: Optional. Only if the person gave it.
+        confirmed:
+          title: Confirmed by the person
+          type: boolean
+          required: true
+          description: True only when the person has clearly agreed to add this supplier.
   webtrigger:
     - key: supplier-form
       function: supplier-form-fn
@@ -218,6 +286,8 @@ modules:
       handler: index.agentWhatIf
     - key: agent-task-fn
       handler: index.agentCreateTask
+    - key: agent-supplier-fn
+      handler: index.agentAddSupplier
 resources:
   # Built from src/web by `npm run build` (the deploy pipeline runs it).
   - key: main

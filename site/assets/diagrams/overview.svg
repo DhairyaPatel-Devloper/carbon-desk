@@ -64,8 +64,8 @@ svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, 
 <text x="636" y="287" class="m" text-anchor="start">services/report, services/pdf</text>
 <rect x="910" y="200" width="250" height="112" rx="12" class="box app"/>
 <text x="926" y="228" class="t" text-anchor="start">Agent tools</text>
-<text x="926" y="249" class="s" text-anchor="start">Five tools: four read,</text>
-<text x="926" y="268" class="s" text-anchor="start">one creates a task</text>
+<text x="926" y="249" class="s" text-anchor="start">Six tools: four read,</text>
+<text x="926" y="268" class="s" text-anchor="start">two add, after a yes</text>
 <text x="926" y="287" class="m" text-anchor="start">rovo:agent, action, rovo:mcp</text>
 <path d="M165.0 122 L165.0 198" class="arr"/>
 <path d="M165.0 198 L170.0 187.0 L160.0 187.0 Z" class="head"/>

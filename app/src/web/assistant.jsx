@@ -10,6 +10,7 @@ const TOOLS = [
   ['Look up the EU default', 'What the EU assumes for a customs code when you give no data.'],
   ['Try a “what if”', 'What an order would cost if a supplier gave a certain verified figure. Saves nothing.'],
   ['Create a Jira task', 'Turns a suggested action into a task, only after you say yes.'],
+  ['Add a mill', 'Adds a supplier from the chat, only after you say yes.'],
 ];
 
 const USES = [
@@ -72,7 +73,7 @@ export const Assistant = ({ boot }) => {
           </tbody>
         </table>
       </Card>
-      <Card title="What the agent can do" sub="Five tools. The same five are open to other AI tools through MCP.">
+      <Card title="What the agent can do" sub="Six tools. The same six are open to other AI tools through MCP.">
         <table className="plain">
           <tbody>
             {TOOLS.map(([name, text]) => (
