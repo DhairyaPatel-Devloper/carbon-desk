@@ -85,7 +85,7 @@ export const Assistant = ({ boot }) => {
           </tbody>
         </table>
       </Card>
-      <Card title="Use it from other AI tools (MCP)" sub="MCP lets an AI tool outside Jira use the same five tools, with your own Jira permissions.">
+      <Card title="Use it from other AI tools (MCP)" sub="MCP lets an AI tool outside Jira use the same six tools, with your own Jira permissions.">
         <ol className="how-steps">
           <li>
             <b>1</b>

@@ -28,6 +28,8 @@ export const MoneyStep = ({ tone, label, value, share, note }) => (
   </div>
 );
 
+const CARBON_NUMBER = 'The charge depends on the carbon number of your product: the CO₂ released to make one tonne of it, including the metal you buy.';
+
 const Welcome = ({ boot, reload, onOpen, goTo }) => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -50,6 +52,7 @@ const Welcome = ({ boot, reload, onOpen, goTo }) => {
     <div className="stack">
       <Problem error={error} />
       <Card title="How Carbon Desk works" sub="Three steps from a buyer's question to a number with proof">
+        <p>{CARBON_NUMBER}</p>
         <ol className="how-steps">
           <li>
             <b>1</b>
@@ -175,6 +178,7 @@ export const Home = ({ boot, reload, onOpen, goTo }) => {
           {t.possible > 0.5 ? <MoneyStep tone="green" label="If supplier figures are verified" value={eur(t.withData - t.possible)} share={t.withDefault ? (t.withData - t.possible) / t.withDefault : 0} note={`${eur(t.possible)} lower again`} /> : null}
         </div>
         )}
+        <p className="hint">{CARBON_NUMBER}</p>
         <details className="explain">
           <summary>What is this charge?</summary>
           <p>Since 2026 the EU charges companies that import steel, aluminium and some other goods for the CO₂ released in making them. The rule is called CBAM. With no figure from you, the EU assumes a high default and your buyer pays more. With your own verified figure your buyer usually pays less. You do not pay this yourself, but your buyer compares suppliers by it.</p>

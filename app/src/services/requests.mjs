@@ -232,7 +232,7 @@ export async function createRequest(ctx, input) {
     issueTypeId: types.parent.id,
     summary: `Carbon number for ${value.buyerName}: ${value.quantityT} t ${product.name} (${value.year})`,
     description: doc(
-      p(b(value.buyerName), ' asked ', b(settings.companyName), ' for the carbon number of this product under the EU carbon border rule (CBAM).'),
+      p(b(value.buyerName), ' asked ', b(settings.companyName), ' for the carbon number of this product under the EU carbon border rule (CBAM). The carbon number is the CO2 released to make one tonne of it, including the bought metal.'),
       facts([
         ['Product', `${product.name} (CN ${product.cn})`],
         ['Quantity', `${value.quantityT} t`],
@@ -344,6 +344,15 @@ async function bestEffort(warnings, what, promise) {
   }
 }
 
+// Moves the Jira task to a done status. If its workflow has no such step from where it stands,
+// the person is told, so Jira does not quietly say something else than the app.
+async function finishIssue(ctx, warnings, key) {
+  const moved = await bestEffort(warnings, 'Jira status', ctx.jira.moveTo(key, 'done'));
+  if (!moved?.ok || moved.value.moved) return;
+  const now = await ctx.jira.issueStatus(key);
+  if (now.ok && now.value.category !== 'done') warnings.push(`The answer is saved, but Jira task ${key} is still "${now.value.status}": its workflow has no step to a done status from there. Move it in Jira.`);
+}
+
 async function loadTask(store, requestId, taskId) {
   const loaded = await loadRequest(store, requestId);
   if (!loaded || !validId(taskId, 'tsk')) return null;
@@ -438,7 +447,7 @@ export async function saveOwnData(ctx, requestId, taskId, input) {
   if (task.issueKey) {
     await Promise.all([
       bestEffort(warnings, 'Jira comment', ctx.jira.comment(task.issueKey, doc(p(line), p(`Entered in Carbon Desk by ${ctx.user?.displayName || 'a team member'}.`)))),
-      bestEffort(warnings, 'Jira status', ctx.jira.moveTo(task.issueKey, 'done')),
+      finishIssue(ctx, warnings, task.issueKey),
     ]);
   }
   const fresh = await getRequest(ctx, request.id);
@@ -643,7 +652,7 @@ export async function reviewSupplierAnswer(ctx, requestId, taskId, input) {
   if (task.issueKey) {
     await Promise.all([
       bestEffort(warnings, 'Jira comment', ctx.jira.comment(task.issueKey, doc(p(line)))),
-      bestEffort(warnings, 'Jira status', ctx.jira.moveTo(task.issueKey, decision.value === 'accept' ? 'done' : 'new')),
+      decision.value === 'accept' ? finishIssue(ctx, warnings, task.issueKey) : bestEffort(warnings, 'Jira status', ctx.jira.moveTo(task.issueKey, 'new')),
     ]);
   }
   const fresh = await getRequest(ctx, request.id);

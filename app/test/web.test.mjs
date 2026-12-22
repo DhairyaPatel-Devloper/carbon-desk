@@ -374,3 +374,50 @@ test('a failed refresh is said on the page', async () => {
   await s.click('Try again');
   assert.equal(/could not be brought up to date/.test(s.text()), false);
 });
+
+test('a newcomer reads what a carbon number is on the first screens', async () => {
+  const meaning = /CO₂ released to make one tonne of/;
+  const first = await screen('main', (await world({ setUp: false })).api);
+  assert.match(first.text(), meaning);
+  const s = await screen('main', (await world()).api);
+  assert.match(s.text(), meaning);
+  const full = await screen('main', (await world({ sample: true })).api);
+  assert.match(full.text(), meaning);
+  await full.click('How it works');
+  assert.match(full.text(), meaning);
+});
+
+test('first run on a site with no project says what to do, and finds the project afterwards', async () => {
+  const w = await world({ setUp: false });
+  let answer = { projects: [] };
+  const s = await screen('main', { ...w.api, bootstrap: async () => { const r = await w.api.bootstrap(); return { ...r, value: { ...r.value, ...answer } }; } });
+  assert.match(s.text(), /No Jira project to put the work in/);
+  answer = { projects: [], projectsProblem: 'Jira is busy right now.' };
+  await s.click('Look for projects again');
+  assert.match(s.text(), /could not be listed.*Jira is busy right now/);
+  answer = {};
+  await s.click('Look for projects again');
+  assert.equal(/Look for projects again/.test(s.text()), false);
+  assert.match(s.text(), /Carbon data \(CD\)/);
+  assert.deepEqual(s.errors, []);
+});
+
+test('first run with one project has it chosen already', async () => {
+  const w = await world({ setUp: false });
+  const s = await screen('main', { ...w.api, bootstrap: async () => { const r = await w.api.bootstrap(); r.value.projects = r.value.projects.slice(0, 1); return r; } });
+  assert.equal(s.window.document.getElementById('projectKey').value, 'CD');
+});
+
+test('the sample report names its verifier, and an unknown version is not made up', async () => {
+  const w = await world({ sample: true });
+  const s = await screen('main', w.api);
+  await s.click('Check now');
+  assert.match(s.text(), /0\.25 is in their PDF, page 1/);
+  assert.equal(/verifier's name was not found/.test(s.text()), false);
+  await s.click('How it works');
+  assert.equal(/Carbon Desk version/.test(s.text()), false);
+  const known = buildResolvers({ store: w.ctx.store, jira: w.ctx.jira, formUrl: w.ctx.formUrl, now: w.ctx.now, version: '9.8.7' });
+  const t = await screen('main', known);
+  await t.click('How it works');
+  assert.match(t.text(), /Carbon Desk version 9\.8\.7/);
+});

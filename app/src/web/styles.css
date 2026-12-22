@@ -259,6 +259,7 @@ input[readonly], textarea[readonly] { background: var(--sunken); }
 .pick li { display: flex; gap: 12px; align-items: flex-start; padding: 8px 0; }
 .pick li + li { border-top: 1px solid var(--line); }
 .pick span { font-size: 14px; }
+.pick .btn { flex: none; white-space: nowrap; }
 
 /* tasks on a request */
 .tasks { display: flex; flex-direction: column; gap: 10px; }

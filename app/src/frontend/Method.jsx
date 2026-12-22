@@ -40,7 +40,7 @@ export const Method = ({ boot }) => {
       <Heading size="small">Sources</Heading>
       <Text color="color.text.subtle">Default values and benchmarks are imported from the European Commission's own workbooks by scripts in the repository. The calculation reproduces the Commission's worked examples in its automated tests.</Text>
       <DynamicTable label="Sources" head={{ cells: [{ key: 'title', content: 'Source' }, { key: 'note', content: 'What it provides' }] }} rows={rows} />
-      <Text size="small" color="color.text.subtlest">{`Carbon Desk version ${boot.version}`}</Text>
+      {boot.version ? <Text size="small" color="color.text.subtlest">{`Carbon Desk version ${boot.version}`}</Text> : null}
     </Stack>
   );
 };

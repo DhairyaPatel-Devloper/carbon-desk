@@ -10,6 +10,9 @@ import { createRequest, removeRequest, saveOwnData, submitSupplierAnswer } from 
 import { getSettings } from './settings.mjs';
 import { deleteSupplier, listSuppliers, saveSupplier } from './suppliers.mjs';
 
+// Said the same way in the answer and in the document, so the check of the file finds it.
+export const SAMPLE_VERIFIER = 'Sample verifier (not a real body)';
+
 // A small PDF that says plainly what it is.
 export function samplePdf(lines) {
   const pdf = makePdf({ footer: 'Sample document created by Carbon Desk' });
@@ -80,6 +83,7 @@ export async function loadSample(ctx) {
         `Reporting period: ${settings.year}`,
         'Specific embedded emissions (direct): 0.25 t CO2e per tonne (illustrative)',
         'Production route: carbon steel, scrap / electric arc furnace',
+        `Verifier: ${SAMPLE_VERIFIER}`,
       ]);
       const done = await Promise.all([
         saveOwnData(ctx, first.request.id, task('fuel').id, { fuels: [{ fuel: 'residual_fuel_oil', quantity: 30, unit: 't' }, { fuel: 'diesel', quantity: 8, unit: 't' }] }),
@@ -87,7 +91,7 @@ export async function loadSample(ctx) {
         submitSupplierAnswer(
           ctx,
           token,
-          { answer: 'number', see: '0.25', period: String(Math.min(settings.year, ctx.now().getUTCFullYear())), installation: 'Mill A melt shop (sample)', country: settings.country, route: 'E', verified: 'yes', verifierName: 'Sample verifier (not a real body)', contactName: 'Ravi (sample)', contact: 'sample@example.invalid', note: 'Sample answer with an illustrative figure.' },
+          { answer: 'number', see: '0.25', period: String(Math.min(settings.year, ctx.now().getUTCFullYear())), installation: 'Mill A melt shop (sample)', country: settings.country, route: 'E', verified: 'yes', verifierName: SAMPLE_VERIFIER, contactName: 'Ravi (sample)', contact: 'sample@example.invalid', note: 'Sample answer with an illustrative figure.' },
           { name: 'SAMPLE verification report.pdf', data: proof.toString('base64') }
         ),
       ]);
