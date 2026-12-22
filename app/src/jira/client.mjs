@@ -53,9 +53,16 @@ export function makeJira(request) {
     },
 
     async projects() {
-      const r = await call('GET', '/rest/api/3/project/search?maxResults=50&orderBy=name&action=create', null, 'listing projects');
-      if (!r.ok) return r;
-      return ok((r.value.values || []).map((x) => ({ id: String(x.id), key: x.key, name: x.name })));
+      const all = [];
+      // Page through, so a project is not missing on a larger site.
+      for (let startAt = 0; startAt < 500; startAt += 50) {
+        const r = await call('GET', `/rest/api/3/project/search?maxResults=50&startAt=${startAt}&orderBy=name&action=create`, null, 'listing projects');
+        if (!r.ok) return r;
+        const page = r.value.values || [];
+        all.push(...page.map((x) => ({ id: String(x.id), key: x.key, name: x.name })));
+        if (r.value.isLast !== false || !page.length) break;
+      }
+      return ok(all);
     },
 
     async issueTypes(projectId) {

@@ -40,6 +40,17 @@ export function listCountries() {
   return Object.keys(COUNTRY_DEFAULTS).filter((c) => c !== OTHER_COUNTRIES);
 }
 
+/** For a place the EU tables do not list by name: its row is the one for "other countries". */
+export const ANOTHER_COUNTRY = 'Another country or territory';
+
+export function selectableCountries() {
+  return [...listCountries(), ANOTHER_COUNTRY];
+}
+
+export function isSelectableCountry(country) {
+  return country === ANOTHER_COUNTRY || isKnownCountry(country);
+}
+
 export function isKnownCountry(country) {
   return typeof country === 'string' && Object.hasOwn(COUNTRY_DEFAULTS, country) && country !== OTHER_COUNTRIES;
 }
@@ -126,7 +137,7 @@ export function defaultValue(country, cn, role = 'good') {
   let value = null;
   if (isKnownCountry(country)) {
     value = pick(COUNTRY_DEFAULTS[country], 'country') || pick(COUNTRY_DEFAULTS[OTHER_COUNTRIES], 'other_countries');
-  } else if (role === 'good') {
+  } else if (role === 'good' || country === ANOTHER_COUNTRY) {
     value = pick(COUNTRY_DEFAULTS[OTHER_COUNTRIES], 'other_countries');
   }
   if (!value) {
@@ -139,7 +150,7 @@ export function defaultValue(country, cn, role = 'good') {
   if (!value || value.total === null || value.total === undefined) {
     return fail('no_default_value', `The EU tables hold no default value for CN ${formatCn(digits)}.`, { field: 'cn' });
   }
-  return ok({ ...value, good, country: isKnownCountry(country) ? country : null });
+  return ok({ ...value, good, country: isSelectableCountry(country) ? country : null });
 }
 
 /** "(C)/(F)" -> ["C","F"];  "(F)(1)" -> ["F"];  "" -> [] */

@@ -8,7 +8,7 @@ You need a Jira Cloud site where you are a site administrator, and one Jira proj
 2. In Jira, open **Apps > Carbon Desk**.
 3. Fill in the set-up form and press **Save and start**:
    - Company name: anything, for example `Shree Fasteners`
-   - Country where the goods are made: `India`
+   - Country where the goods are made: `India` (the sample figures below assume it; any country can be chosen)
    - Jira project: any project you can create work in
    - Reporting year: `2026`
    - Certificate price: leave empty (the latest published price, EUR 82.32, is used)
@@ -48,7 +48,8 @@ to **Declarable today (verified)**, and the Jira task records who made that stat
 
 ## 4. Be the supplier (1 minute)
 
-On the task for **Mill B**, press **Make a new private link**, then **Open the supplier form**.
+On the task for **Mill B**, press **Open the supplier form** (if no link is shown, press **Make a new
+private link** first).
 
 - The form needs no Jira account and works on a phone.
 - Answer "Yes, I have the figure", enter `0.3`, choose the scrap route, any plant name, India,
@@ -68,7 +69,8 @@ On the task for **Mill B**, press **Make a new private link**, then **Open the s
 - Press **Attach the data sheet to the work item**, then open the work item in Jira. The PDF
   uses the field names of the European Commission's template and states on its first line
   whether it is an estimate.
-- Open any of the sample work items in Jira: the **Carbon Desk** panel shows where it stands.
+- Open a sample work item in Jira and press the **Carbon Desk** button under the title (or in Apps) to
+  add the panel. It shows where the item stands.
 
 ## 6. Ask the agent (30 seconds)
 
@@ -85,7 +87,13 @@ Every figure in its answers comes from the app's calculation, not from the model
 
 **MCP:** the same five tools are exposed through the `rovo:mcp` module. An administrator turns
 them on in Atlassian Administration: Apps, Sites, your site, Connected apps, Carbon Desk,
-View app details, Tools.
+View app details, Tools. Then connect an MCP client (OAuth sign-in), for example:
+
+```
+claude mcp add --transport http carbon-desk https://mcp.atlassian.com/forge/ef6c4da8-efbc-4fb6-846d-4e6f58eacc4c
+```
+
+If a tool answers that consent is needed, run it once in Rovo chat first.
 
 ## 7. Clean up
 
@@ -97,7 +105,7 @@ stay in Jira and can be deleted there.
 | Try | What should happen |
 | --- | --- |
 | Products > Add product, CN `7318 15`, "What does the EU assume?" | It asks for the exact code and offers the choices as buttons |
-| The same with `7318 15 00` (an Indian export code) | It says this is not an EU code and offers the EU codes with the same first six digits |
+| The same with `7318 15 00` (a national export code) | It says this is not an EU code and offers the EU codes with the same first six digits |
 | A request for 1,000 tonnes typed as `1,000` | Refused: "could mean two things", write 1000 |
 | A product whose inputs add up to 0.2 tonnes per tonne | Refused: the mass balance is wrong |
 | Supplier form: emissions `99`, or a `.exe` renamed to `.pdf` | Refused with a plain message |

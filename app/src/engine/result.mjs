@@ -27,6 +27,8 @@ export function toNumber(x) {
   if (s === '') return null;
   // "1,000" could be one thousand or one: refuse it instead of guessing.
   if (/^-?\d{1,3}(,\d{3})+$/.test(s)) return null;
+  // "1.000,5" uses the comma as the decimal mark: refuse it instead of reading it as 1.0005.
+  if (s.includes('.') && s.lastIndexOf(',') > s.indexOf('.')) return null;
   // "1,5" -> 1.5 ; "1,234.5" -> 1234.5
   const normalised = /^-?\d+,\d+$/.test(s) ? s.replace(',', '.') : s.replace(/,/g, '');
   if (!/^-?\d+(\.\d+)?$/.test(normalised)) return null;

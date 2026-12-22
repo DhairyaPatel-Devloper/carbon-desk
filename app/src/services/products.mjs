@@ -1,7 +1,7 @@
 // The exporter's products: what is sold to the EU and which bought metal goes into it.
 
 import { actualRoute, defaultRoute } from '../engine/calculate.mjs';
-import { cnDigits, findGood, formatCn } from '../engine/catalogue.mjs';
+import { benchmark, cnDigits, findGood, formatCn } from '../engine/catalogue.mjs';
 // Actual numbers are calculated for goods made from bought metal in these two sectors.
 const ACTUAL_SECTORS = ['Iron and steel', 'Aluminium'];
 import { fail, ok } from '../engine/result.mjs';
@@ -35,8 +35,11 @@ export async function saveProduct(ctx, input, settings) {
   const base = defaultRoute({ cn: input.cn, country: settings.country, year: settings.year });
   if (!base.ok) return base;
 
-  const actualSupported = ACTUAL_SECTORS.includes(good.value.sector);
-  const rawInputs = Array.isArray(input?.inputs) ? input.inputs : [];
+  // Goods made by melting or smelting need a furnace route this version does not ask for, so they,
+  // like cement, fertilisers and hydrogen, are kept with the EU default value only.
+  const makesMetal = benchmark(input.cn, 'A', { year: settings.year }).error?.code === 'route_needed';
+  const actualSupported = ACTUAL_SECTORS.includes(good.value.sector) && !makesMetal;
+  const rawInputs = actualSupported && Array.isArray(input?.inputs) ? input.inputs : [];
   if (rawInputs.length > MAX_INPUTS) return fail('too_many_inputs', `List at most ${MAX_INPUTS} inputs.`, { field: 'inputs' });
   if (actualSupported && rawInputs.length === 0) {
     return fail('no_inputs', 'Add the metal bought for this product (or scrap), with tonnes used per tonne of product.', { field: 'inputs' });
@@ -88,9 +91,6 @@ export async function saveProduct(ctx, input, settings) {
       inputs: inputs.map((x) => ({ name: x.name, cn: x.cn, country: x.country, tonnesPerTonne: x.tonnesPerTonne, kind: x.source === 'supplier' ? 'default' : x.source })),
     });
     if (!dry.ok) {
-      if (dry.error.code === 'route_needed' && dry.error.field === 'route' && dry.error.line === undefined) {
-        return fail('makes_metal', 'This good is made by melting or smelting metal, and its benchmark depends on the furnace route. This version covers goods made from bought metal (bolts, wire, tubes, castings from bought ingots and so on), not the making of steel or aluminium itself.', { field: 'cn' });
-      }
       return dry;
     }
   }

@@ -79,3 +79,20 @@ No critical or high finding. Fixed, each with the change in the same pull reques
 | Low | Writes went ahead unprotected when the lock could not be taken. | Nothing is written; the user is asked to try again. |
 | Low | The removed self-test key stayed active until the next deploy. | The smoke script deploys the removal. |
 | Low | Deploy secrets were visible to every pipeline step. | Only the steps that need them get them. |
+
+## Second quality review (22 December 2026)
+
+| Severity | Finding | Fix |
+| --- | --- | --- |
+| Blocker | "Verified" stayed after the production figure changed. | Fixed with the security review (issue #81). |
+| Major | "1.000,5" was read as 1.0005; a decimal comma in kilograms per litre broke the request. | The first is refused; the second is read correctly. |
+| Major | Cement, fertiliser, hydrogen, ingot and billet products could not be saved. | Saved with the EU default value only. |
+| Major | A supplier's new country did not reach new requests. | A new request reads the supplier record. |
+| Major | The agent did not know everyday country names. | Common spellings are matched; EU goods are answered as not charged. |
+| Major | Turkish, Polish and similar names were blanked in the data sheet. | Printed without the accents the font lacks. |
+| Major | The judge guide did not say how to add the panel or connect over MCP. | Steps added. |
+| Minor | Screen dead ends, unnamed code choices, verifying a year not yet started, only 50 projects listed, India-only wording. | Fixed; an "Another country or territory" choice was added. |
+
+Known and not changed: a figure wrongly accepted as verified is corrected by starting a new
+request; the `app.rovo` manifest block Atlassian requires for deploys from 5 January 2027 is not
+added yet.

@@ -41,7 +41,17 @@ export function buildReport({ settings, request, tasks, result, now, preparedBy 
       ? 'ACTUAL VALUES - stated as verified by the producer and its suppliers (records below). Carbon Desk has not checked the verification reports.'
       : 'ESTIMATE - NOT VERIFIED. The producer\'s own data is not verified, so the EU default value applies until it is.';
   // The standard PDF fonts cannot print other scripts. Say so instead of printing question marks.
-  const name = (text) => (/[\u0100-\uFFFF]/.test(String(text ?? '')) ? '(name in another script: see the Jira work item)' : String(text ?? ''));
+  const plain = (text) =>
+    String(text ?? '')
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/[\u201C\u201D]/g, '"')
+      .replace(/[\u2013\u2014]/g, '-')
+      // Latin letters outside the font lose their accents (Ş -> S); the rest of Latin-1 stays.
+      .replace(/[^\u0020-\u00FF\s]/g, (c) => ({ ı: 'i', İ: 'I', ł: 'l', Ł: 'L', đ: 'd', Đ: 'D', '€': 'EUR' })[c] || c.normalize('NFKD').replace(/[\u0300-\u036f]/g, ''));
+  const name = (text) => {
+    const shown = plain(text);
+    return /[^\u0020-\u00FF\s]/.test(shown) ? '(name in another script: see the Jira work item)' : shown;
+  };
   const date = now.toISOString().slice(0, 10);
   const product = request.product;
   const fuelTask = tasks.find((x) => x.kind === 'fuel');

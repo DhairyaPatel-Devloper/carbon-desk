@@ -37,7 +37,11 @@ export const Overview = ({ boot, reload, onOpen, goTo }) => {
           </Stack>
         </SectionMessage>
         <Row>
-          {boot.access.edit ? <Button appearance="primary" onClick={() => goTo('suppliers')}>Add your first supplier</Button> : null}
+          {boot.access.edit ? (
+            <Button appearance="primary" onClick={() => goTo(!boot.suppliers.length ? 'suppliers' : !boot.products.length ? 'products' : 'requests')}>
+              {!boot.suppliers.length ? 'Add your first supplier' : !boot.products.length ? 'Add your first product' : 'Start a request'}
+            </Button>
+          ) : null}
           {boot.access.admin && !boot.sampleLoaded ? <LoadingButton isLoading={busy === 'loadSample'} onClick={() => sample('loadSample')}>Load the sample exporter</LoadingButton> : null}
         </Row>
         {boot.access.admin && !boot.sampleLoaded ? (
