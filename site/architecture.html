@@ -13,8 +13,8 @@
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=Inter:wght@400;600&amp;display=swap">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..700&amp;display=swap">
+<link rel="stylesheet" href="assets/site.css?v=113">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
@@ -23,29 +23,23 @@
     <a class="brand" href="./"><img src="assets/logo.svg" alt="" width="30" height="30">Carbon Desk</a>
     <nav class="nav" aria-label="Pages">
       <a href="./">Overview</a>
-      <a href="guide.html">Judge guide</a>
+      <a href="guide.html">Guide</a>
       <a href="architecture.html">Architecture</a>
       <a href="method.html">Method</a>
-      <a href="demo/">Live preview</a>
+      <a href="demo/">Demo</a>
     </nav>
   </div>
 </header>
 <div class="pagehead"><div class="wrap">
-  <p class="eyebrow">How it is built</p>
   <h1>Architecture</h1>
   <p>Carbon Desk is one Forge app. Everything runs on Atlassian, the app calls no outside service, and the official data it needs is bundled with it.</p>
-</div></div>
-
-<main id="main">
-<section style="padding:26px 0 18px">
-  <div class="wrap">
     <ul class="toc">
       <li><a href="#parts">The parts</a></li><li><a href="#request">One request</a></li><li><a href="#supplier">The supplier form</a></li><li><a href="#number">The number</a></li>
       <li><a href="#agent">Agent and MCP</a></li><li><a href="#data">Data model</a></li><li><a href="#security">Security and privacy</a></li><li><a href="#code">Code and tests</a></li><li><a href="#pipeline">Pipeline</a></li><li><a href="#decisions">Decisions</a></li>
     </ul>
-  </div>
-</section>
+</div></div>
 
+<main id="main">
 <section id="parts">
   <div class="wrap">
     <h2>The parts</h2>
@@ -69,7 +63,7 @@
   </div>
 </section>
 
-<section id="request" class="tint">
+<section id="request">
   <div class="wrap">
     <h2>The life of one request</h2>
     <figure class="diagram">
@@ -77,9 +71,9 @@
       <figcaption><span>From the buyer's question to the data sheet</span><span class="swipe">Swipe sideways, or tap to open</span></figcaption>
     </figure>
     <div class="grid g3">
-      <div class="card"><h3>Create a request</h3><p>Screen, resolver, <code>createRequest</code>. The record is stored, the Jira work item is created as the signed-in user, then one task per data owner, side by side, and the link tokens.</p></div>
-      <div class="card"><h3>A supplier answers</h3><p>The web trigger checks the token hash and expiry and serves the form. The answer is validated and stored, the file is attached to the supplier's Jira task with a comment, and the task moves to in progress. It moves to done when someone accepts the answer.</p></div>
-      <div class="card"><h3>The result</h3><p><code>computeResult</code> builds the engine input from stored data, then <code>compare</code>, <code>trajectory</code> and <code>whatIf</code> return the numbers with their sources.</p></div>
+      <div class="item"><h3>Create a request</h3><p>Screen, resolver, <code>createRequest</code>. The record is stored, the Jira work item is created as the signed-in user, then one task per data owner, side by side, and the link tokens.</p></div>
+      <div class="item"><h3>A supplier answers</h3><p>The web trigger checks the token hash and expiry and serves the form. The answer is validated and stored, the file is attached to the supplier's Jira task with a comment, and the task moves to in progress. It moves to done when someone accepts the answer.</p></div>
+      <div class="item"><h3>The result</h3><p><code>computeResult</code> builds the engine input from stored data, then <code>compare</code>, <code>trajectory</code> and <code>whatIf</code> return the numbers with their sources.</p></div>
     </div>
   </div>
 </section>
@@ -93,15 +87,15 @@
       <figcaption><span>How a supplier answers without a Jira account</span><span class="swipe">Swipe sideways, or tap to open</span></figcaption>
     </figure>
     <div class="grid g2">
-      <div class="card"><h3>The link</h3><p>A random 256-bit token; only its SHA-256 hash is stored. It opens one task of one request. It stops working after 21 days, when a new link is made, when the answer is accepted, or when the request is removed. A wrong or old link always gets the same "not valid" page.</p></div>
-      <div class="card"><h3>What a supplier sends</h3><p>Everything is checked again on the server: numbers in range, country and production route from the official lists. A file must begin and end like a PDF, JPEG or PNG and be under 3 MB. A link takes at most 20 answers.</p></div>
-      <div class="card"><h3>The page</h3><p>No outside scripts, images or frames (strict Content-Security-Policy), never cached, no referrer. It shows the asking company, the material and its customs code, the year and the due date, and nothing about other suppliers.</p></div>
-      <div class="card"><h3>What counts</h3><p>Nothing a supplier types changes the declarable number by itself. A figure counts only when the supplier calls it verified, a proof file for that very answer is attached, and someone on the team accepts it.</p></div>
+      <div class="item"><h3>The link</h3><p>A random 256-bit token; only its SHA-256 hash is stored. It opens one task of one request. It stops working after 21 days, when a new link is made, when the answer is accepted, or when the request is removed. A wrong or old link always gets the same "not valid" page.</p></div>
+      <div class="item"><h3>What a supplier sends</h3><p>Everything is checked again on the server: numbers in range, country and production route from the official lists. A file must begin and end like a PDF, JPEG or PNG and be under 3 MB. A link takes at most 20 answers.</p></div>
+      <div class="item"><h3>The page</h3><p>No outside scripts, images or frames (strict Content-Security-Policy), never cached, no referrer. It shows the asking company, the material and its customs code, the year and the due date, and nothing about other suppliers.</p></div>
+      <div class="item"><h3>What counts</h3><p>Nothing a supplier types changes the declarable number by itself. A figure counts only when the supplier calls it verified, a proof file for that very answer is attached, and someone on the team accepts it.</p></div>
     </div>
   </div>
 </section>
 
-<section id="number" class="tint">
+<section id="number">
   <div class="wrap">
     <h2>The number</h2>
     <p class="sub">The engine is plain JavaScript with no Forge imports. It returns three figures for every request and says which of them can be declared.</p>
@@ -118,7 +112,7 @@
     <h2>The Rovo agent and the MCP tools</h2>
     <p class="sub">One set of six tools serves both. They call the same services and the same engine as the screens, under the asking person's own Jira permissions.</p>
     <figure class="diagram">
-      <div class="scroll"><a href="assets/diagrams/agent-mcp.svg"><img src="assets/diagrams/agent-mcp.svg" alt="A person in Rovo chat reaches the Carbon Desk agent; an outside MCP client reaches the Atlassian MCP server. Both call the same six tools: list-carbon-requests, explain-carbon-request, eu-default-lookup, what-if-supplier-figure and create-carbon-task. The tools call the same services and engine as the screens." width="1200" height="600" loading="lazy"></a></div>
+      <div class="scroll"><a href="assets/diagrams/agent-mcp.svg"><img src="assets/diagrams/agent-mcp.svg" alt="A person in Rovo chat reaches the Carbon Desk agent; an outside MCP client reaches the Atlassian MCP server. Both call the same six tools: list-carbon-requests, explain-carbon-request, eu-default-lookup, what-if-supplier-figure, create-carbon-task and add-supplier. The tools call the same services and engine as the screens." width="1200" height="600" loading="lazy"></a></div>
       <figcaption><span>Two ways in, one set of tools</span><span class="swipe">Swipe sideways, or tap to open</span></figcaption>
     </figure>
     <div class="tablewrap"><table>
@@ -136,7 +130,7 @@
   </div>
 </section>
 
-<section id="data" class="tint">
+<section id="data">
   <div class="wrap">
     <h2>Data model</h2>
     <p class="sub">Forge key-value storage, one record per thing. Proof files and data sheets are not stored by the app; they are attachments on the Jira work items.</p>
@@ -161,10 +155,10 @@
   <div class="wrap">
     <h2>Security and privacy</h2>
     <div class="grid g2">
-      <div class="card"><h3>Jira's permissions decide</h3><p>Screens act as the signed-in user, so Jira refuses anything that user may not do. Browsing the project shows the numbers; creating work allows changes; settings need an administrator.</p></div>
-      <div class="card"><h3>Nothing leaves Atlassian</h3><p>No server of our own, no database of our own, no analytics, no outside API, no AI model call. The only thing that leaves Jira is the page a supplier sees on their own private link.</p></div>
-      <div class="card"><h3>Two things act as the app</h3><p>Storing a supplier's answer (comment, proof file, status) and the daily reminder comment, because no user is signed in at that moment.</p></div>
-      <div class="card"><h3>Reviewed before submission</h3><p>A security review and a quality review were run against the code, twice. The findings were fixed or listed as known, with regression tests for the attacks.</p></div>
+      <div class="item"><h3>Jira's permissions decide</h3><p>Screens act as the signed-in user, so Jira refuses anything that user may not do. Browsing the project shows the numbers; creating work allows changes; settings need an administrator.</p></div>
+      <div class="item"><h3>Nothing leaves Atlassian</h3><p>No server of our own, no database of our own, no analytics, no outside API, no AI model call. The only thing that leaves Jira is the page a supplier sees on their own private link.</p></div>
+      <div class="item"><h3>Two things act as the app</h3><p>Storing a supplier's answer (comment, proof file, status) and the daily reminder comment, because no user is signed in at that moment.</p></div>
+      <div class="item"><h3>Reviewed before submission</h3><p>A security review and a quality review were run against the code, twice. The findings were fixed or listed as known, with regression tests for the attacks.</p></div>
     </div>
     <h3>Permissions the app asks for</h3>
     <div class="tablewrap"><table>
@@ -179,7 +173,7 @@
   </div>
 </section>
 
-<section id="code" class="tint">
+<section id="code">
   <div class="wrap">
     <h2>Code and tests</h2>
     <pre><code>app/
@@ -198,12 +192,12 @@
   test/               192 tests (node:test)
 tools/                import scripts for the Commission's workbooks, the CI helper
 site/                 this site</code></pre>
-    <div class="note ok"><p><b>The rule that keeps it testable:</b> outside the screens, only the Forge entry points (<code>index.js</code> and the development-only <code>selftest.js</code>), <code>store/forge-store.js</code> and <code>jira/forge-transport.js</code> import Forge packages. Services take a store and a Jira client as arguments, so the same code runs in Forge, in the tests, in the local preview and in the live preview on this site.</p></div>
+    <div class="note"><p><b>The rule that keeps it testable:</b> outside the screens, only the Forge entry points (<code>index.js</code> and the development-only <code>selftest.js</code>), <code>store/forge-store.js</code> and <code>jira/forge-transport.js</code> import Forge packages. Services take a store and a Jira client as arguments, so the same code runs in Forge, in the tests, in the local preview and in the live preview on this site.</p></div>
     <div class="grid g2">
-      <div class="card"><h3>Engine</h3><p>Unit tests with hand-worked numbers and the Commission's worked examples, matched within 0.002.</p></div>
-      <div class="card"><h3>Services and form</h3><p>Unit tests on an in-memory store and a stand-in Jira at the transport level, so the real client code is tested.</p></div>
-      <div class="card"><h3>Screens</h3><p>Rendered in the tests with the real backend calls and clicked through: load the sample, accept a figure, create a task.</p></div>
-      <div class="card"><h3>The deployed app</h3><p>A smoke check runs inside Forge on a real Jira site: storage, Jira calls as the app, and the public form from outside with a file upload.</p></div>
+      <div class="item"><h3>Engine</h3><p>Unit tests with hand-worked numbers and the Commission's worked examples, matched within 0.002.</p></div>
+      <div class="item"><h3>Services and form</h3><p>Unit tests on an in-memory store and a stand-in Jira at the transport level, so the real client code is tested.</p></div>
+      <div class="item"><h3>Screens</h3><p>Rendered in the tests with the real backend calls and clicked through: load the sample, accept a figure, create a task.</p></div>
+      <div class="item"><h3>The deployed app</h3><p>A smoke check runs inside Forge on a real Jira site: storage, Jira calls as the app, and the public form from outside with a file upload.</p></div>
     </div>
   </div>
 </section>
@@ -219,7 +213,7 @@ site/                 this site</code></pre>
   </div>
 </section>
 
-<section id="decisions" class="tint">
+<section id="decisions">
   <div class="wrap">
     <h2>Decisions and their price</h2>
     <div class="tablewrap"><table>
@@ -249,7 +243,7 @@ site/                 this site</code></pre>
       <p>Sample data: EU values are official; factory and supplier figures are illustrative. Carbon Desk prepares numbers; it is not legal advice and does not replace an accredited verifier.</p>
     </div>
     <nav aria-label="Links">
-      <a href="guide.html">Judge guide</a><a href="architecture.html">Architecture</a><a href="method.html">Method</a><a href="demo/">Live preview</a>
+      <a href="guide.html">Judge guide</a><a href="architecture.html">Architecture</a><a href="method.html">Method</a><a href="demo/">Demo</a>
       <a data-link="video" hidden>Video</a><a data-link="devpost" hidden>Devpost</a><a data-link="repo" hidden>Source</a>
     </nav>
   </div>

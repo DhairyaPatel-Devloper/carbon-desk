@@ -2,83 +2,84 @@
 <title id="t">The life of one buyer request</title>
 <desc id="d">Eight steps from the buyer&#x27;s question to the data sheet: create the request, one task per data owner, collect data, check and accept, calculate, act, hand over.</desc>
 <style>
-:root { --bg:#ffffff; --ink:#172b4d; --soft:#505f79; --line:#8792a2; --frame:#c3cad5;
-  --app:#e3f6ec; --app-s:#1f9d67; --atl:#e9f2ff; --atl-s:#0c66e4; --per:#f4f5f7; --per-s:#8c95a3;
-  --ext:#fff4d1; --ext-s:#c99700; --sto:#f1edff; --sto-s:#6e5dc6; --ok:#1f845a; --warn:#a56a00; --bad:#c9372c; }
-@media (prefers-color-scheme: dark) { :root { --bg:#0f1d2c; --ink:#e9eff6; --soft:#a9b7c7; --line:#7c8ea3; --frame:#3a4d63;
-  --app:#12352a; --app-s:#3dd68c; --atl:#10294d; --atl-s:#6fb1ff; --per:#1a2838; --per-s:#7f92a8;
-  --ext:#3a2e0c; --ext-s:#ffb020; --sto:#2a2350; --sto-s:#a99cf5; --ok:#3dd68c; --warn:#ffb020; --bad:#ff7a6b; } }
-svg { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+:root { --bg:#ffffff; --ink:#1b2a34; --soft:#4a5b67; --line:#1b2a34; --frame:#8496a2;
+  --app:#eaeef0; --app-s:#1b2a34; --atl:#ffffff; --atl-s:#0b57c9; --per:#ffffff; --per-s:#8496a2;
+  --ext:#ffffff; --ext-s:#b81f35; --sto:#eaeef0; --sto-s:#8496a2; --ok:#08704a; --warn:#4a5b67; --bad:#b81f35; }
+@media (prefers-color-scheme: dark) { :root { --bg:#16222b; --ink:#edf2f5; --soft:#b3c1cb; --line:#b3c1cb; --frame:#6f8391;
+  --app:#263742; --app-s:#b3c1cb; --atl:#16222b; --atl-s:#86b8ff; --per:#16222b; --per-s:#6f8391;
+  --ext:#16222b; --ext-s:#ff8d95; --sto:#263742; --sto-s:#6f8391; --ok:#5fd6a2; --warn:#b3c1cb; --bad:#ff8d95; } }
+svg { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
 .bg { fill: var(--bg); }
-.t { fill: var(--ink); font-size: 17px; font-weight: 650; }
-.s { fill: var(--soft); font-size: 13.5px; }
+.t { fill: var(--ink); font-size: 17px; font-weight: 700; }
+.s { fill: var(--soft); font-size: 14px; }
 .m { fill: var(--soft); font-size: 12.5px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .h { fill: var(--ink); font-size: 22px; font-weight: 700; }
-.fl { fill: var(--soft); font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-.al { fill: var(--ink); font-size: 13px; paint-order: stroke; stroke: var(--bg); stroke-width: 6px; stroke-linejoin: round; }
+.fl { fill: var(--soft); font-size: 14px; }
+.al { fill: var(--ink); font-size: 13.5px; paint-order: stroke; stroke: var(--bg); stroke-width: 6px; stroke-linejoin: round; }
 .big { fill: var(--ink); font-size: 26px; font-weight: 700; }
-.box { stroke-width: 1.6; }
+.box { stroke-width: 1.5; }
 .app { fill: var(--app); stroke: var(--app-s); } .atl { fill: var(--atl); stroke: var(--atl-s); }
 .per { fill: var(--per); stroke: var(--per-s); } .ext { fill: var(--ext); stroke: var(--ext-s); } .sto { fill: var(--sto); stroke: var(--sto-s); }
-.frame { fill: none; stroke: var(--frame); stroke-width: 1.6; stroke-dasharray: 7 6; }
-.arr { fill: none; stroke: var(--line); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.dash { stroke-dasharray: 6 6; }
+.frame { fill: none; stroke: var(--frame); stroke-width: 1.2; stroke-dasharray: 26 6 5 6; }
+.arr { fill: none; stroke: var(--line); stroke-width: 1.4; stroke-linejoin: miter; }
+.dash { stroke-dasharray: 7 5; }
 .head { fill: var(--line); }
-.life { stroke: var(--frame); stroke-width: 1.6; stroke-dasharray: 3 6; }
-.num { fill: var(--atl-s); } .numt { fill: var(--bg); font-size: 14px; font-weight: 700; }
+.life { stroke: var(--frame); stroke-width: 1.2; stroke-dasharray: 26 6 5 6; }
+.num { fill: var(--ink); } .numt { fill: var(--bg); font-size: 14px; font-weight: 700; }
+.bar1 { fill: var(--bad); } .bar2 { fill: var(--ink); } .bar3 { fill: var(--ok); }
 .ok { fill: var(--ok); } .warn { fill: var(--warn); } .bad { fill: var(--bad); }
 </style>
-<rect width="1200" height="520" rx="16" class="bg"/>
-<rect x="40" y="70" width="250" height="118" rx="12" class="box per"/>
+<rect width="1200" height="520" rx="0" class="bg"/>
+<rect x="40" y="70" width="250" height="118" rx="0" class="box per"/>
 <text x="56" y="98" class="t" text-anchor="start"></text>
 <circle cx="68" cy="100" r="13" class="num"/>
 <text x="68" y="105" class="numt" text-anchor="middle">1</text>
 <text x="90" y="106" class="t" text-anchor="start">Buyer asks</text>
 <text x="56" y="138" class="s" text-anchor="start">An EU buyer asks for the</text>
 <text x="56" y="158" class="s" text-anchor="start">carbon number of an order.</text>
-<rect x="330" y="70" width="250" height="118" rx="12" class="box app"/>
+<rect x="330" y="70" width="250" height="118" rx="0" class="box app"/>
 <text x="346" y="98" class="t" text-anchor="start"></text>
 <circle cx="358" cy="100" r="13" class="num"/>
 <text x="358" y="105" class="numt" text-anchor="middle">2</text>
 <text x="380" y="106" class="t" text-anchor="start">Create a request</text>
 <text x="346" y="138" class="s" text-anchor="start">One Jira work item, created</text>
 <text x="346" y="158" class="s" text-anchor="start">as the signed-in user.</text>
-<rect x="620" y="70" width="250" height="118" rx="12" class="box atl"/>
+<rect x="620" y="70" width="250" height="118" rx="0" class="box atl"/>
 <text x="636" y="98" class="t" text-anchor="start"></text>
 <circle cx="648" cy="100" r="13" class="num"/>
 <text x="648" y="105" class="numt" text-anchor="middle">3</text>
 <text x="670" y="106" class="t" text-anchor="start">One task per owner</text>
 <text x="636" y="138" class="s" text-anchor="start">Fuel, tonnes produced, and</text>
 <text x="636" y="158" class="s" text-anchor="start">one task for each supplier.</text>
-<rect x="910" y="70" width="250" height="118" rx="12" class="box app"/>
+<rect x="910" y="70" width="250" height="118" rx="0" class="box app"/>
 <text x="926" y="98" class="t" text-anchor="start"></text>
 <circle cx="938" cy="100" r="13" class="num"/>
 <text x="938" y="105" class="numt" text-anchor="middle">4</text>
 <text x="960" y="106" class="t" text-anchor="start">Collect the data</text>
 <text x="926" y="138" class="s" text-anchor="start">The team enters its own.</text>
 <text x="926" y="158" class="s" text-anchor="start">Suppliers get a private link.</text>
-<rect x="910" y="320" width="250" height="118" rx="12" class="box atl"/>
+<rect x="910" y="320" width="250" height="118" rx="0" class="box atl"/>
 <text x="926" y="348" class="t" text-anchor="start"></text>
 <circle cx="938" cy="350" r="13" class="num"/>
 <text x="938" y="355" class="numt" text-anchor="middle">5</text>
 <text x="960" y="356" class="t" text-anchor="start">Check and accept</text>
 <text x="926" y="388" class="s" text-anchor="start">Proof sits on the Jira task.</text>
 <text x="926" y="408" class="s" text-anchor="start">A person accepts or returns it.</text>
-<rect x="620" y="320" width="250" height="118" rx="12" class="box app"/>
+<rect x="620" y="320" width="250" height="118" rx="0" class="box app"/>
 <text x="636" y="348" class="t" text-anchor="start"></text>
 <circle cx="648" cy="350" r="13" class="num"/>
 <text x="648" y="355" class="numt" text-anchor="middle">6</text>
 <text x="670" y="356" class="t" text-anchor="start">See the number</text>
 <text x="636" y="388" class="s" text-anchor="start">Three figures, each labelled</text>
 <text x="636" y="408" class="s" text-anchor="start">estimate or declarable.</text>
-<rect x="330" y="320" width="250" height="118" rx="12" class="box atl"/>
+<rect x="330" y="320" width="250" height="118" rx="0" class="box atl"/>
 <text x="346" y="348" class="t" text-anchor="start"></text>
 <circle cx="358" cy="350" r="13" class="num"/>
 <text x="358" y="355" class="numt" text-anchor="middle">7</text>
 <text x="380" y="356" class="t" text-anchor="start">Act on it</text>
 <text x="346" y="388" class="s" text-anchor="start">Actions ranked by euro per</text>
 <text x="346" y="408" class="s" text-anchor="start">tonne become Jira tasks.</text>
-<rect x="40" y="320" width="250" height="118" rx="12" class="box per"/>
+<rect x="40" y="320" width="250" height="118" rx="0" class="box per"/>
 <text x="56" y="348" class="t" text-anchor="start"></text>
 <circle cx="68" cy="350" r="13" class="num"/>
 <text x="68" y="355" class="numt" text-anchor="middle">8</text>
