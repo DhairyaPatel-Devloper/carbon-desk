@@ -12,7 +12,7 @@ the bill getting smaller as proof arrives.
 ![A mill makes steel, a factory makes bolts from it, a buyer in Europe pays a CO2 bill. EUR 40,848 with no proof, EUR 14,067 when the factory and one mill can prove their figures.](site/assets/diagrams/problem.svg)
 
 **Try it:** [demo in your browser](https://carbon-desk.bydhairya.cv/demo/) (sample data, no Jira needed) ·
-[five-minute judge guide](docs/JUDGE_GUIDE.md) · [docs site](https://carbon-desk.bydhairya.cv)
+[five-minute judge guide](docs/JUDGE_GUIDE.md) · [docs site](https://carbon-desk.bydhairya.cv) · [demo video](https://youtu.be/7ENgXDH4Dpg) (5 minutes)
 
 Built on Atlassian Forge for Codegeist 2026, category **Apps for Specialized Industries** (manufacturing).
 
